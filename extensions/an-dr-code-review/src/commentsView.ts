@@ -113,7 +113,7 @@ export class CodeReviewCommentsProvider implements vscode.TreeDataProvider<vscod
             return [new EmptyStateItem(scoped ? `No comments for ${scoped.label}` : 'No review comments yet')];
         }
 
-        if (this.commentsViewAsList || groups.length === 1) {
+        if (this.commentsViewAsList) {
             return groups.flatMap((group) => group.entries.map((entry) => new CommentItem(entry)));
         }
 
