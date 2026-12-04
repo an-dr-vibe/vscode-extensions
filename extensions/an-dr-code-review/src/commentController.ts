@@ -45,6 +45,18 @@ class ReviewComment implements vscode.Comment {
     }
 }
 
+/** What the Markdown preview script attaches to the block that was right-clicked. */
+type PreviewCommentContext = {
+    anDrReviewSource?: string;
+    anDrReviewLine?: number;
+    anDrReviewQuote?: string;
+};
+
+/** Turns selected preview text into a Markdown quote that starts the comment. */
+function quoteBlock(text: string): string {
+    return text.split(/\r?\n/).map((line) => `> ${line}`).join('\n');
+}
+
 type ExportBehavior = {
     showDocument: boolean;
     showNotification: boolean;
@@ -378,6 +390,8 @@ export function activateCommentController(context: vscode.ExtensionContext): voi
     };
 
     const threadToId = new WeakMap<vscode.CommentThread, string>();
+    // Text selected in the Markdown preview, quoted at the top of the thread's first comment.
+    const pendingQuotes = new WeakMap<vscode.CommentThread, string>();
     const idToThread = new Map<string, vscode.CommentThread>();
 
     // Restores run one after another; two overlapping runs would each recreate every
@@ -450,10 +464,13 @@ export function activateCommentController(context: vscode.ExtensionContext): voi
         if (!root) {
             return;
         }
-        const body = reply.text.trim();
-        if (!body) {
+        const text = reply.text.trim();
+        if (!text) {
             return;
         }
+        const quote = pendingQuotes.get(reply.thread);
+        pendingQuotes.delete(reply.thread);
+        const body = quote ? `${quoteBlock(quote)}\n\n${text}` : text;
         const range = reply.thread.range;
         if (!range) {
             return;
@@ -642,7 +659,43 @@ export function activateCommentController(context: vscode.ExtensionContext): voi
         thread.dispose();
     }
 
+    // Opens the Markdown source beside the preview with an empty thread on the right-clicked
+    // block's line; the comment is typed there and saved like any other.
+    async function handleAddFromPreview(args: PreviewCommentContext | undefined): Promise<void> {
+        const source = args?.anDrReviewSource;
+        if (!source) {
+            vscode.window.showWarningMessage('Code Review: could not tell which file this preview shows.');
+            return;
+        }
+        const uri = vscode.Uri.parse(source);
+        const root = vscode.workspace.workspaceFolders?.[0]?.uri;
+        const rootPrefix = root && (root.path.endsWith('/') ? root.path : `${root.path}/`);
+        if (uri.scheme !== 'file' || !rootPrefix || !uri.path.startsWith(rootPrefix)) {
+            vscode.window.showWarningMessage('Code Review: only Markdown files inside the workspace can be commented.');
+            return;
+        }
+        const doc = await vscode.workspace.openTextDocument(uri);
+        const line = Math.min(Math.max(args?.anDrReviewLine ?? 0, 0), Math.max(doc.lineCount - 1, 0));
+        const range = new vscode.Range(line, 0, line, 0);
+        await vscode.window.showTextDocument(doc, {
+            viewColumn: vscode.ViewColumn.Beside,
+            selection: range,
+            preserveFocus: false,
+        });
+        const thread = ctrl.createCommentThread(uri, range, []);
+        thread.label = 'Code Review';
+        thread.canReply = true;
+        thread.collapsibleState = vscode.CommentThreadCollapsibleState.Expanded;
+        const quote = args?.anDrReviewQuote?.trim();
+        if (quote) {
+            pendingQuotes.set(thread, quote);
+            const preview = quote.length > 60 ? `${quote.slice(0, 57)}...` : quote;
+            thread.label = `Code Review: quoting "${preview.replace(/\s+/g, ' ')}"`;
+        }
+    }
+
     context.subscriptions.push(
+        vscode.commands.registerCommand('an-dr-code-review.addCommentFromPreview', (args: PreviewCommentContext) => handleAddFromPreview(args)),
         vscode.commands.registerCommand('an-dr-code-review.submitComment', (reply: vscode.CommentReply) => handleSubmit(reply)),
         vscode.commands.registerCommand('an-dr-code-review.deleteComment', (comment: ReviewComment) => handleDeleteComment(comment)),
         vscode.commands.registerCommand('an-dr-code-review.resolveThread', (thread: vscode.CommentThread) => setResolved(thread, true)),

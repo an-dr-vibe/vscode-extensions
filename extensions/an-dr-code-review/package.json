@@ -280,6 +280,11 @@
         "title": "Show Comments as List",
         "icon": "$(list-flat)",
         "category": "Code Review"
+      },
+      {
+        "command": "an-dr-code-review.addCommentFromPreview",
+        "title": "Add Review Comment",
+        "category": "Code Review"
       }
     ],
     "keybindings": [
@@ -332,6 +337,10 @@
         },
         {
           "command": "an-dr-code-review.cancelEditComment",
+          "when": "false"
+        },
+        {
+          "command": "an-dr-code-review.addCommentFromPreview",
           "when": "false"
         }
       ],
@@ -613,6 +622,13 @@
           "when": "view == anDrCodeReviewChanges && viewItem == file && config.codeReview.openChangesWithDifftool",
           "group": "1_open"
         }
+      ],
+      "webview/context": [
+        {
+          "command": "an-dr-code-review.addCommentFromPreview",
+          "group": "navigation",
+          "when": "webviewId == 'markdown.preview'"
+        }
       ]
     },
     "configuration": {
@@ -779,7 +795,10 @@
           "description": "Show a command that opens the selected change in the external git difftool."
         }
       }
-    }
+    },
+    "markdown.previewScripts": [
+      "./preview/comment-context.js"
+    ]
   },
   "scripts": {
     "compile": "tsc -p ./",
