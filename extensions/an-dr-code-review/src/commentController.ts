@@ -57,6 +57,23 @@ function quoteBlock(text: string): string {
     return text.split(/\r?\n/).map((line) => `> ${line}`).join('\n');
 }
 
+/** Creates a comment with the configured author, as the inline editor does. */
+export function newStoredComment(body: string): StoredComment {
+    const cfg = vscode.workspace.getConfiguration('codeReview');
+    return {
+        id: randomUUID(),
+        ...(cfg.get<boolean>('showAuthor', false) && { author: getAuthor() }),
+        body,
+        timestamp: new Date().toISOString(),
+    };
+}
+
+/**
+ * Rebuilds the editor's comment threads from the stored data. Set once the controller is
+ * active; called by views that change the data outside the editor's comment widgets.
+ */
+export let reloadCommentThreads: () => Promise<void> = async () => undefined;
+
 type ExportBehavior = {
     showDocument: boolean;
     showNotification: boolean;
@@ -434,6 +451,7 @@ export function activateCommentController(context: vscode.ExtensionContext): voi
         }
     }
 
+    reloadCommentThreads = restoreThreads;
     void restoreThreads();
     scheduleDerivedFilesSync();
     context.subscriptions.push(onDidChangeReviewData(scheduleDerivedFilesSync));
@@ -500,13 +518,7 @@ export function activateCommentController(context: vscode.ExtensionContext): voi
             reply.thread.contextValue = 'unresolved';
         }
 
-        const cfg = vscode.workspace.getConfiguration('codeReview');
-        const newComment: StoredComment = {
-            id: randomUUID(),
-            ...(cfg.get<boolean>('showAuthor', false) && { author: getAuthor() }),
-            body,
-            timestamp: new Date().toISOString(),
-        };
+        const newComment = newStoredComment(body);
         stored.comments.push(newComment);
         await saveReviewData(data);
 

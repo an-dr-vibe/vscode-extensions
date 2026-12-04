@@ -285,6 +285,17 @@
         "command": "an-dr-code-review.addCommentFromPreview",
         "title": "Add Review Comment",
         "category": "Code Review"
+      },
+      {
+        "command": "an-dr-code-review.openReviewBrowser",
+        "title": "Open in Review Browser",
+        "category": "Code Review",
+        "icon": "$(comment)"
+      },
+      {
+        "command": "an-dr-code-review.addCommentInBrowser",
+        "title": "Add Review Comment",
+        "category": "Code Review"
       }
     ],
     "keybindings": [
@@ -341,6 +352,14 @@
         },
         {
           "command": "an-dr-code-review.addCommentFromPreview",
+          "when": "false"
+        },
+        {
+          "command": "an-dr-code-review.openReviewBrowser",
+          "when": "resourceExtname =~ /^\\.html?$/"
+        },
+        {
+          "command": "an-dr-code-review.addCommentInBrowser",
           "when": "false"
         }
       ],
@@ -628,6 +647,18 @@
           "command": "an-dr-code-review.addCommentFromPreview",
           "group": "navigation",
           "when": "webviewId == 'markdown.preview'"
+        },
+        {
+          "command": "an-dr-code-review.addCommentInBrowser",
+          "group": "navigation",
+          "when": "webviewId == 'anDrReviewBrowser'"
+        }
+      ],
+      "editor/title": [
+        {
+          "command": "an-dr-code-review.openReviewBrowser",
+          "when": "resourceExtname =~ /^\\.html?$/",
+          "group": "navigation"
         }
       ]
     },
@@ -798,6 +829,21 @@
     },
     "markdown.previewScripts": [
       "./preview/comment-context.js"
+    ],
+    "customEditors": [
+      {
+        "viewType": "anDrReviewBrowser",
+        "displayName": "Review Browser",
+        "selector": [
+          {
+            "filenamePattern": "*.html"
+          },
+          {
+            "filenamePattern": "*.htm"
+          }
+        ],
+        "priority": "option"
+      }
     ]
   },
   "scripts": {

@@ -1,4 +1,4 @@
-import { ExtensionContext, window, Disposable, commands, extensions } from 'vscode';
+import { ExtensionContext, window, Disposable, commands, extensions, workspace, Uri, Range, Selection, TextEditorRevealType } from 'vscode';
 
 import { COMMAND_NAMESPACE, CONTEXT_NAMESPACE, TREE_COMPARE_TITLE, VIEW_ID } from './constants'
 import { GitTreeCompareProvider } from './treeProvider';
@@ -6,6 +6,18 @@ import { createGit } from './gitHelper';
 import { toDisposable } from './git/util';
 import { GitExtension } from './typings/git';
 import { CommentsSelection } from '../commentsView';
+import { FileCommentEntry } from '../reviewStore';
+
+async function openFileAtLine(entry: FileCommentEntry): Promise<void> {
+    const root = workspace.workspaceFolders?.[0]?.uri;
+    if (!root) {
+        return;
+    }
+    const range = new Range(entry.line, 0, entry.endLine, 0);
+    const editor = await window.showTextDocument(await workspace.openTextDocument(Uri.joinPath(root, entry.file)));
+    editor.selection = new Selection(range.start, range.end);
+    editor.revealRange(range, TextEditorRevealType.InCenter);
+}
 
 export function activate(context: ExtensionContext, onSelectedSelectionChange?: (selection: CommentsSelection | undefined) => void) {
     const disposables: Disposable[] = [];
@@ -115,8 +127,16 @@ export function activate(context: ExtensionContext, onSelectedSelectionChange?: 
     commands.registerCommand(COMMAND_NAMESPACE + '.openChangesWithDifftool', node => {
         runAfterInit(() => provider!.openChangesWithDifftool(node));
     });
-    commands.registerCommand(COMMAND_NAMESPACE + '.openCommentLocation', entry => {
-        runAfterInit(() => provider!.openCommentLocation(entry));
+    // Review Browser threads open there; others open through the changes tree when it is
+    // ready, else as a plain file, so a workspace without git still opens its comments.
+    commands.registerCommand(COMMAND_NAMESPACE + '.openCommentLocation', async (entry: FileCommentEntry) => {
+        if (entry.inBrowser) {
+            await commands.executeCommand(COMMAND_NAMESPACE + '.revealInReviewBrowser', entry.file, entry.threadId);
+        } else if (provider) {
+            await provider.openCommentLocation(entry);
+        } else {
+            await openFileAtLine(entry);
+        }
     });
 
     createGit(gitApi, outputChannel).then(async git => {

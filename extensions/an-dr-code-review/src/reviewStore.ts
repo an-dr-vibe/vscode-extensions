@@ -16,6 +16,10 @@ export interface StoredThread {
     endLine: number;
     resolved: boolean;
     comments: StoredComment[];
+    /** Rendered text the thread was made on in the Review Browser, used to place its marker. */
+    anchor?: string;
+    /** For a comment on a picture in the Review Browser: its src and the clicked spot, 0 to 1. */
+    image?: { src: string; x: number; y: number };
 }
 
 export interface ReviewData {
@@ -24,6 +28,9 @@ export interface ReviewData {
 }
 
 export interface FileCommentEntry {
+    threadId: string;
+    /** The thread was made in the Review Browser and can be shown there. */
+    inBrowser: boolean;
     file: string;
     line: number;
     endLine: number;
@@ -320,6 +327,8 @@ export function getCommentsForFiles(data: ReviewData, files?: Iterable<string>):
         const entries = groups.get(thread.file) ?? [];
         for (const comment of thread.comments) {
             entries.push({
+                threadId: thread.id,
+                inBrowser: Boolean(thread.anchor || thread.image),
                 file: thread.file,
                 line: thread.line,
                 endLine: thread.endLine,

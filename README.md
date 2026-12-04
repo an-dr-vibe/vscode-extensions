@@ -190,11 +190,26 @@ colored `A`, `D`, `M`, and other Git status badges when label colors are unavail
 Comments can also start in the Markdown preview: right-click a paragraph, heading, list
 item, or table and pick **Add Review Comment**. The Markdown source opens beside the preview
 with a new thread on that block's line. Text selected in the preview is quoted at the top of
-the comment. The Integrated Browser cannot be commented, because VS Code offers no way to
-add items to its menu.
+the comment.
+
+Local HTML files are reviewed in place in the **Review Browser**, an editor for `.html`
+files: pick it in the editor selector or **Open With...** (it can be set as the default
+there), or run **Open in Review Browser**. Right-click a block and pick **Add Review
+Comment**: a comment box opens on the page, with the selected text quoted. Blocks with a
+thread get a highlight and a 💬 marker that opens the thread to read, reply, resolve, or
+reopen it, and to delete a comment with its 🗑 button (deleting the last one removes the
+thread). A comment on a picture is pinned to the spot clicked, shown as a 📍 marker
+there. Each thread is also stored on the HTML source line where its text or picture starts, so it
+shows in the Comments view and the exports; clicking such a thread there
+reopens the page scrolled to it, with the thread open. The page re-renders as the file changes,
+unsaved edits included. VS Code's Integrated
+Browser cannot be commented, because VS Code offers no way to add items to its menu, and
+remote web pages are out of scope.
 
 The Comments view lists every comment in the workspace, or only those under the file or
-folder selected in the Changes tree. Each comment in the inline widget has **Edit** and **Delete** buttons. Edited comments
+folder selected in the Changes tree. In tree mode comments are grouped under their file, even when only
+one file has comments. Clicking a comment opens its file at the line, also in a workspace
+without git. Each comment in the inline widget has **Edit** and **Delete** buttons. Edited comments
 are labelled `edited`. The Comments view's title bar has a **Clear All Comments**
 button, which asks for confirmation before it removes every comment in the workspace.
 Before clearing, it saves the review as `cleared/code-review-cleared-<YYYY-MM-DD_hh-mm>.md`
@@ -232,6 +247,7 @@ leaves it for you to fix.
 - `Export Review to Markdown`
 - `Export Review to Jira`
 - `Clear All Comments`
+- `Open in Review Browser`
 - `Change Base...`
 - `Refresh Changes`
 

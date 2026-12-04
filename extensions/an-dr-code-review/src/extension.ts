@@ -3,6 +3,7 @@ import { activateCommentController } from './commentController';
 import { activate as activateTreeCompare } from './gitTreeCompare/extension';
 import { CodeReviewCommentsProvider, registerCommentsView } from './commentsView';
 import { CodeReviewFileDecorationProvider } from './explorerDecorations';
+import { registerReviewBrowser } from './reviewBrowser';
 
 export function activate(context: vscode.ExtensionContext): void {
     const updateSubmitKeyContext = async () => {
@@ -21,6 +22,7 @@ export function activate(context: vscode.ExtensionContext): void {
     );
 
     activateCommentController(context);
+    registerReviewBrowser(context);
     const commentsProvider = new CodeReviewCommentsProvider();
     const explorerDecorationProvider = new CodeReviewFileDecorationProvider();
     context.subscriptions.push(
