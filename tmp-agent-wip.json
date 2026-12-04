@@ -1,0 +1,257 @@
+{
+  "schemaVersion": 1,
+  "sections": {
+    "workflow": {
+      "schemaVersion": 1,
+      "flow": "Vibe",
+      "phase": "HANDOVER",
+      "baseBranch": "main",
+      "baseCommit": "4c2daa7b53726caa924bfc6c44a001b8d653a11c",
+      "featureBranch": "feat/code-review-preview-comments",
+      "requirements": {
+        "goal": "Add review comments from the Markdown preview (and spike the Integrated Browser) in an-dr-code-review",
+        "constraints": null,
+        "done": null,
+        "outOfScope": null
+      },
+      "currentIncrementId": null,
+      "commitBaseline": null,
+      "increments": [],
+      "requests": [],
+      "questions": [],
+      "approvals": [
+        {
+          "gate": "result-approved",
+          "incrementId": null,
+          "note": "finish and deliver what was there",
+          "approvedAt": "2026-12-04T12:12:16.6770410Z"
+        }
+      ],
+      "history": [
+        {
+          "at": "2026-12-04T07:36:17.8733790Z",
+          "action": "start",
+          "detail": "Started Vibe workflow."
+        },
+        {
+          "at": "2026-12-04T07:37:53.4014330Z",
+          "action": "set-branch",
+          "detail": "Reassigned work branch None -> feat/code-review-preview-comments."
+        },
+        {
+          "at": "2026-12-04T07:37:53.6456420Z",
+          "action": "add-note",
+          "detail": "Notebook #1 (dead-end)."
+        },
+        {
+          "at": "2026-12-04T07:37:53.9106930Z",
+          "action": "advance",
+          "detail": "Advanced from BUILD to VERIFY."
+        },
+        {
+          "at": "2026-12-04T07:37:54.1676020Z",
+          "action": "advance",
+          "detail": "Advanced from VERIFY to COMMIT."
+        },
+        {
+          "at": "2026-12-04T07:37:54.4300050Z",
+          "action": "advance",
+          "detail": "Advanced from COMMIT to HANDOVER."
+        },
+        {
+          "at": "2026-12-04T07:39:34.4054590Z",
+          "action": "return-to-build",
+          "detail": "Returned from HANDOVER to BUILD."
+        },
+        {
+          "at": "2026-12-04T07:40:19.5116520Z",
+          "action": "advance",
+          "detail": "Advanced from BUILD to VERIFY."
+        },
+        {
+          "at": "2026-12-04T07:40:19.7647120Z",
+          "action": "advance",
+          "detail": "Advanced from VERIFY to COMMIT."
+        },
+        {
+          "at": "2026-12-04T07:40:23.4368980Z",
+          "action": "advance",
+          "detail": "Advanced from COMMIT to HANDOVER."
+        },
+        {
+          "at": "2026-12-04T07:45:31.1765710Z",
+          "action": "return-to-build",
+          "detail": "Returned from HANDOVER to BUILD."
+        },
+        {
+          "at": "2026-12-04T07:45:40.1671700Z",
+          "action": "advance",
+          "detail": "Advanced from BUILD to VERIFY."
+        },
+        {
+          "at": "2026-12-04T07:45:40.4365400Z",
+          "action": "advance",
+          "detail": "Advanced from VERIFY to COMMIT."
+        },
+        {
+          "at": "2026-12-04T07:45:40.6913590Z",
+          "action": "advance",
+          "detail": "Advanced from COMMIT to HANDOVER."
+        },
+        {
+          "at": "2026-12-04T07:46:03.5137120Z",
+          "action": "return-to-build",
+          "detail": "Returned from HANDOVER to BUILD."
+        },
+        {
+          "at": "2026-12-04T07:46:03.9348790Z",
+          "action": "advance",
+          "detail": "Advanced from BUILD to VERIFY."
+        },
+        {
+          "at": "2026-12-04T07:46:04.2046700Z",
+          "action": "advance",
+          "detail": "Advanced from VERIFY to COMMIT."
+        },
+        {
+          "at": "2026-12-04T07:46:04.4735770Z",
+          "action": "advance",
+          "detail": "Advanced from COMMIT to HANDOVER."
+        },
+        {
+          "at": "2026-12-04T07:50:15.4697090Z",
+          "action": "return-to-build",
+          "detail": "Returned from HANDOVER to BUILD."
+        },
+        {
+          "at": "2026-12-04T07:50:15.8755590Z",
+          "action": "advance",
+          "detail": "Advanced from BUILD to VERIFY."
+        },
+        {
+          "at": "2026-12-04T07:50:16.1280020Z",
+          "action": "advance",
+          "detail": "Advanced from VERIFY to COMMIT."
+        },
+        {
+          "at": "2026-12-04T07:50:16.3862880Z",
+          "action": "advance",
+          "detail": "Advanced from COMMIT to HANDOVER."
+        },
+        {
+          "at": "2026-12-04T07:52:54.3605940Z",
+          "action": "return-to-build",
+          "detail": "Returned from HANDOVER to BUILD."
+        },
+        {
+          "at": "2026-12-04T07:52:54.6185340Z",
+          "action": "add-note",
+          "detail": "Notebook #2 (result)."
+        },
+        {
+          "at": "2026-12-04T07:52:54.9194640Z",
+          "action": "advance",
+          "detail": "Advanced from BUILD to VERIFY."
+        },
+        {
+          "at": "2026-12-04T07:52:55.1749010Z",
+          "action": "advance",
+          "detail": "Advanced from VERIFY to COMMIT."
+        },
+        {
+          "at": "2026-12-04T07:52:55.4238650Z",
+          "action": "advance",
+          "detail": "Advanced from COMMIT to HANDOVER."
+        },
+        {
+          "at": "2026-12-04T08:15:52.8155090Z",
+          "action": "return-to-build",
+          "detail": "Returned from HANDOVER to BUILD."
+        },
+        {
+          "at": "2026-12-04T08:15:53.2001970Z",
+          "action": "advance",
+          "detail": "Advanced from BUILD to VERIFY."
+        },
+        {
+          "at": "2026-12-04T08:15:53.4507090Z",
+          "action": "advance",
+          "detail": "Advanced from VERIFY to COMMIT."
+        },
+        {
+          "at": "2026-12-04T08:15:53.7055730Z",
+          "action": "advance",
+          "detail": "Advanced from COMMIT to HANDOVER."
+        },
+        {
+          "at": "2026-12-04T08:58:46.5336080Z",
+          "action": "return-to-build",
+          "detail": "Returned from HANDOVER to BUILD."
+        },
+        {
+          "at": "2026-12-04T08:58:46.9248930Z",
+          "action": "advance",
+          "detail": "Advanced from BUILD to VERIFY."
+        },
+        {
+          "at": "2026-12-04T08:58:47.1836640Z",
+          "action": "advance",
+          "detail": "Advanced from VERIFY to COMMIT."
+        },
+        {
+          "at": "2026-12-04T08:58:47.4396820Z",
+          "action": "advance",
+          "detail": "Advanced from COMMIT to HANDOVER."
+        },
+        {
+          "at": "2026-12-04T09:18:27.0967630Z",
+          "action": "return-to-build",
+          "detail": "Returned from HANDOVER to BUILD."
+        },
+        {
+          "at": "2026-12-04T09:18:46.2695750Z",
+          "action": "advance",
+          "detail": "Advanced from BUILD to VERIFY."
+        },
+        {
+          "at": "2026-12-04T09:18:46.5254050Z",
+          "action": "advance",
+          "detail": "Advanced from VERIFY to COMMIT."
+        },
+        {
+          "at": "2026-12-04T09:18:46.7740700Z",
+          "action": "advance",
+          "detail": "Advanced from COMMIT to HANDOVER."
+        },
+        {
+          "at": "2026-12-04T12:12:16.6770730Z",
+          "action": "approve",
+          "detail": "Approved result-approved during HANDOVER."
+        },
+        {
+          "at": "2026-12-04T12:12:16.9394460Z",
+          "action": "finish",
+          "detail": "Handed over; waiting for integration."
+        }
+      ],
+      "handoff": {},
+      "notebook": [
+        {
+          "number": 1,
+          "at": "2026-12-04T07:37:53.6456210Z",
+          "kind": "dead-end",
+          "text": "Integrated Browser: VS Code 1.148 has no menu contribution point for it (only webview/context), so extensions cannot add a comment item there"
+        },
+        {
+          "number": 2,
+          "at": "2026-12-04T07:52:54.6185100Z",
+          "kind": "result",
+          "text": "Review Browser compose did nothing: the injected head script hit a null document.body; loading it with defer fixes it (jsdom head-load test)"
+        }
+      ],
+      "finishedAt": "2026-12-04T12:12:16.9394180Z",
+      "createdAt": "2026-12-04T07:36:17.8673290Z",
+      "updatedAt": "2026-12-04T12:12:16.9394530Z"
+    }
+  }
+}
