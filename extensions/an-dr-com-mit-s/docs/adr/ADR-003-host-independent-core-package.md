@@ -1,5 +1,7 @@
 # ADR-003: A host-independent core in a nested workspace package
 
+Superseded by [ADR-004](ADR-004-take-the-shared-packages-from-the-commits-submodule.md).
+
 ## Problem
 
 The tab's Git access, view model and webview are wanted in a second host — a

@@ -4,8 +4,8 @@ import * as fs from "node:fs";
 import { GitRepoSet } from "@an-dr/commits-core/types";
 
 import { Config } from "@/config";
-import { createRepoManager } from "@/extension/repoManager";
 import { ExtensionState } from "@/extensionState";
+import { createRepoManager } from "@/repoManager";
 import { StatusBarItem } from "@/statusBarItem";
 
 import { makeRepo } from "@tests/backend/helpers";
@@ -219,30 +219,28 @@ suite("repoManager", () => {
     });
   });
 
-  suite("sendRepos / registerViewCallback", () => {
-    test("calls the view callback with sorted repos and count", () => {
+  suite("sendRepos / onDidChangeRepos", () => {
+    test("calls each listener with the sorted repos", () => {
       const { manager } = makeManager({
         "/z": { columnWidths: null },
         "/a": { columnWidths: null }
       });
       let cbRepos: GitRepoSet | null = null;
-      let cbCount = -1;
-      manager.registerViewCallback((r, n) => {
+      manager.onDidChangeRepos((r) => {
         cbRepos = r;
-        cbCount = n;
       });
       manager.sendRepos();
       assert.deepStrictEqual(Object.keys(cbRepos!), ["/a", "/z"]);
-      assert.strictEqual(cbCount, 2);
     });
 
-    test("does not call the callback after deregistering", () => {
+    test("does not call a listener after it is disposed", () => {
       const { manager } = makeManager({ "/a": { columnWidths: null } });
       let called = false;
-      manager.registerViewCallback(() => {
-        called = true;
-      });
-      manager.deregisterViewCallback();
+      manager
+        .onDidChangeRepos(() => {
+          called = true;
+        })
+        .dispose();
       manager.sendRepos();
       assert.strictEqual(called, false);
     });

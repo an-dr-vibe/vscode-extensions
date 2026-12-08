@@ -17,6 +17,7 @@ function makeConfig(overrides: Partial<WebviewHtmlConfig> = {}): WebviewHtmlConf
     avatarSize: () => "Normal",
     avatarShape: () => "Circle",
     dateFormat: () => "Date & Time",
+    timeFormat: () => "system",
     fetchAvatars: () => false,
     graphColours: () => ["#0085d9", "#d9008f"],
     graphStyle: () => "rounded",

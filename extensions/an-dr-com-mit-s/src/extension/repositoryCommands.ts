@@ -3,8 +3,8 @@ import { getPathFromStr } from "@an-dr/commits-core/backend/utils/path";
 import * as vscode from "vscode";
 
 import { Config } from "@/config";
-import { RepoManager } from "@/extension/repoManager";
 import { GitStatusMonitor } from "@/gitStatusMonitor";
+import { RepoManager } from "@/repoManager";
 import { getSortedRepositoryPaths, showErrorMessage } from "@/utils";
 
 /** Creates repository lifecycle handlers backed by the replacement's own state. */

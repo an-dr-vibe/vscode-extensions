@@ -1,4 +1,4 @@
-import type { RepoInProgressState } from "@an-dr/commits-core/backend/queries/repoInProgress";
+import type { RepoInProgressState } from "@an-dr/commits-core/backend/types";
 import type { RequestMessage, ResponseMessage } from "@an-dr/commits-core/types";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -38,7 +38,7 @@ function createHarness() {
     workingTreeStatus: null
   }));
   const repoFileWatcher = { start: vi.fn() };
-  const runRemoteOperation = vi.fn(async () => {});
+  const runRemoteOperation = vi.fn(async (): Promise<string | null> => null);
   const runInProgressOperation = vi.fn(async () => {});
   registerMessageHandlers(bridge as never, {
     config: { gitPath: () => "git-custom" } as never,
@@ -50,6 +50,7 @@ function createHarness() {
     avatarManager: {} as never,
     repoFileWatcher: repoFileWatcher as never,
     runRemoteOperation,
+    credentialGit: () => gitClient.getInstance() as never,
     runInProgressOperation
   });
   return {

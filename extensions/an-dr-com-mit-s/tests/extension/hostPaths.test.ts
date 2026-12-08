@@ -3,7 +3,7 @@ import * as path from "node:path";
 import { describe, expect, it } from "vitest";
 import * as vscode from "vscode";
 
-import { buildExtensionUri, getPathFromUri } from "@/extension/utils/hostPaths";
+import { buildExtensionUri, getPathFromUri } from "@/host/hostPaths";
 
 /**
  * These helpers speak VS Code's Uri type, which is why they sit in the host

@@ -1,6 +1,6 @@
 import * as vscode from "vscode";
 
-import { isSecretPrompt } from "./askpassProtocol";
+import { isSecretPrompt } from "@/askpass/askpassProtocol";
 
 /**
  * Asks the user a credential question Git raised, masking the input when Git

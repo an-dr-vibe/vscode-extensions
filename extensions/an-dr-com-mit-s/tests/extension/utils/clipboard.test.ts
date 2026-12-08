@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import * as vscode from "vscode";
 
-import { copyToClipboard } from "@/extension/utils/clipboard";
+import { copyToClipboard } from "@/host/clipboard";
 
 describe("copyToClipboard", () => {
   it("writes text and reports success", async () => {

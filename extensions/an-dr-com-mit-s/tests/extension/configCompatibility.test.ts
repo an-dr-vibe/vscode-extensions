@@ -23,7 +23,7 @@ const mock = vi.hoisted(() => {
 
 vi.mock("vscode", () => ({ workspace: mock.workspace }));
 
-import { config } from "@/extension/utils/vscodeConfigPort";
+import { config } from "@/host/vscodeConfigPort";
 
 describe("compatibility configuration", () => {
   beforeEach(() => {

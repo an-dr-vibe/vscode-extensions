@@ -9,7 +9,7 @@ import {
   ASKPASS_PIPE_ENV,
   type AskpassRequest,
   type AskpassResponse
-} from "./askpassProtocol";
+} from "@/askpass/askpassProtocol";
 
 /** Answers one credential question, or null when the user dismisses it. */
 export type CredentialPrompt = (prompt: string) => Promise<string | null>;

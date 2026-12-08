@@ -1,4 +1,4 @@
-import type { RepoInProgressState } from "@an-dr/commits-core/backend/queries/repoInProgress";
+import type { RepoInProgressState } from "@an-dr/commits-core/backend/types";
 import { RepoInProgressBanner } from "@an-dr/commits-core/webview/repoInProgressBanner";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 

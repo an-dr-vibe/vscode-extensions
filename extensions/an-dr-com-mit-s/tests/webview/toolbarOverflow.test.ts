@@ -10,7 +10,7 @@ const IDS = ["refreshBtn", "resetBtn", "pullBtn", "pushBtn"];
 function makeButtons(overrides: Record<string, boolean> = {}) {
   return IDS.map((id) => ({
     id,
-    icon: toolbarIcons.refresh,
+    icon: toolbarIcons.search,
     title: id,
     visible: overrides[id] !== false,
     onClick: vi.fn()
@@ -105,7 +105,7 @@ describe("Toolbar overflow", () => {
       new Toolbar().setButtons([
         {
           id: "pullBtn",
-          icon: toolbarIcons.arrowDown,
+          icon: toolbarIcons.search,
           title: "fetch/pull",
           visible: true,
           onClick: single,
@@ -134,7 +134,7 @@ describe("Toolbar overflow", () => {
       new Toolbar().setButtons([
         {
           id: "pullBtn",
-          icon: toolbarIcons.arrowDown,
+          icon: toolbarIcons.search,
           title: "fetch/pull",
           visible: true,
           onClick: single,

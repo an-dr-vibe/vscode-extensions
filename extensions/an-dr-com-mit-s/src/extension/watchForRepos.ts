@@ -1,13 +1,13 @@
 import { findGitRepos } from "@an-dr/commits-core/backend/queries/repoSearch";
 import * as vscode from "vscode";
 
-import { EXTENSION_NAME, getConfigKey, getVersionedStateKey } from "@/extension/constant/const";
+import { EXTENSION_NAME, getConfigKey, getVersionedStateKey } from "@/constant/const";
 import type { InitExtension } from "@/extension/initExtension";
 import { createMaxDepthTracker } from "@/extension/maxDepthTracker";
 import { registerPublicCommands } from "@/extension/publicCommands";
 import { selectGitRepository } from "@/extension/repositoryCommands";
-import { config } from "@/extension/utils/vscodeConfigPort";
-import { vscodeWorkspacePort } from "@/extension/utils/vscodeHostPorts";
+import { config } from "@/host/vscodeConfigPort";
+import { vscodeWorkspacePort } from "@/host/vscodeHostPorts";
 import { StatusBarItem } from "@/statusBarItem";
 
 type WatcherState = {

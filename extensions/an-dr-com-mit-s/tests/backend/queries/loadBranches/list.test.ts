@@ -51,7 +51,7 @@ describe("loadBranches", () => {
       currentRepo: simpleRepo,
       gitPath: "git"
     });
-    expect(result).toEqual({
+    expect(result).toMatchObject({
       branches: expect.any(Array),
       head: "main",
       hard: false,
@@ -77,7 +77,7 @@ describe("loadBranches", () => {
       currentRepo: detachedRepo,
       gitPath: "git"
     });
-    expect(result).toEqual({
+    expect(result).toMatchObject({
       branches: expect.any(Array),
       head: null,
       hard: false,
@@ -93,7 +93,7 @@ describe("loadBranches", () => {
       currentRepo: repoWithRemote,
       gitPath: "git"
     });
-    expect(result).toEqual({
+    expect(result).toMatchObject({
       branches: expect.any(Array),
       head: expect.any(String),
       hard: false,
@@ -109,7 +109,7 @@ describe("loadBranches", () => {
       currentRepo: repoWithRemote,
       gitPath: "git"
     });
-    expect(result).toEqual({
+    expect(result).toMatchObject({
       branches: expect.any(Array),
       head: expect.any(String),
       hard: false,
@@ -140,11 +140,27 @@ describe("loadBranches", () => {
       currentRepo: simpleRepo,
       gitPath: "git"
     });
-    expect(result).toEqual({
+    expect(result).toMatchObject({
       branches: expect.any(Array),
       head: expect.any(String),
       hard: true,
       isRepo: true
     });
+  });
+
+  it("reports upstreams, remote URLs, the default remote and tags for the panel", async () => {
+    git(["branch", "--set-upstream-to=origin/main", "main"], repoWithRemote);
+    git(["config", "remote.pushDefault", "origin"], repoWithRemote);
+    git(["tag", "v1.0"], repoWithRemote);
+    const result = await loadBranches(simpleGit(repoWithRemote), {
+      showRemoteBranches: true,
+      hard: false,
+      currentRepo: repoWithRemote,
+      gitPath: "git"
+    });
+    expect(result.upstreams).toEqual({ main: "origin/main" });
+    expect(Object.keys(result.remotes ?? {})).toEqual(["origin"]);
+    expect(result.defaultRemote).toBe("origin");
+    expect(result.tags).toEqual(["v1.0"]);
   });
 });

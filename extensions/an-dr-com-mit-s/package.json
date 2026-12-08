@@ -32,7 +32,8 @@
   },
   "publisher": "an-dr",
   "workspaces": [
-    "packages/*"
+    "vendor/commits/packages/core",
+    "vendor/commits/packages/webview-shell"
   ],
   "main": "./out/extension.js",
   "scripts": {
@@ -55,9 +56,11 @@
   },
   "dependencies": {
     "@an-dr/commits-core": "*",
+    "@an-dr/commits-webview-shell": "*",
     "simple-git": "^3.36.0"
   },
   "devDependencies": {
+    "@tabler/icons-webfont": "^3.55.0",
     "@types/mocha": "^10.0.10",
     "@types/node": "~20.19.43",
     "@types/vscode": "~1.98.0",
@@ -150,6 +153,13 @@
           "command": "an-dr-com-mit-s.push",
           "group": "navigation",
           "when": "scmProvider == git && config.an-dr-com-mit-s.scmButtons.push"
+        }
+      ],
+      "view/title": [
+        {
+          "command": "an-dr-com-mit-s.view",
+          "group": "navigation",
+          "when": "view == an-dr-com-mit-s.sidebar"
         }
       ]
     },
@@ -253,6 +263,21 @@
           "default": "Author Date",
           "description": "%config.dateType%"
         },
+        "an-dr-com-mit-s.timeFormat": {
+          "type": "string",
+          "enum": [
+            "system",
+            "12h",
+            "24h"
+          ],
+          "enumDescriptions": [
+            "Follow the display language.",
+            "12-hour clock.",
+            "24-hour clock."
+          ],
+          "default": "system",
+          "description": "Hour cycle of the times in the commit date column."
+        },
         "an-dr-com-mit-s.fetchAvatars": {
           "type": "boolean",
           "default": false,
@@ -311,6 +336,21 @@
           "type": "boolean",
           "default": true,
           "description": "%config.showStatusBarItem%"
+        },
+        "an-dr-com-mit-s.statusBarButtons.fetch": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show a Fetch button in the status bar while a repository is open."
+        },
+        "an-dr-com-mit-s.statusBarButtons.pull": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show a Pull button in the status bar while a repository is open."
+        },
+        "an-dr-com-mit-s.statusBarButtons.push": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show a Push button in the status bar while a repository is open."
         },
         "an-dr-com-mit-s.statusBarIconOnly": {
           "type": "boolean",
@@ -510,6 +550,17 @@
           "description": "Keyboard shortcut that refreshes the Commits view while it has focus."
         }
       }
+    },
+    "views": {
+      "scm": [
+        {
+          "type": "webview",
+          "id": "an-dr-com-mit-s.sidebar",
+          "name": "Commits",
+          "icon": "resources/webview-icon.svg",
+          "contextualTitle": "Commits"
+        }
+      ]
     }
   },
   "activationEvents": [

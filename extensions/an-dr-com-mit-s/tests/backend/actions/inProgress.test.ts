@@ -5,7 +5,7 @@ import {
   type InProgressAction,
   runInProgressOperation
 } from "@an-dr/commits-core/backend/actions/inProgress";
-import type { RepoInProgressType } from "@an-dr/commits-core/backend/queries/repoInProgress";
+import type { RepoInProgressType } from "@an-dr/commits-core/backend/types";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { git, makeRepo } from "@tests/backend/helpers";

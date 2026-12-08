@@ -23,7 +23,8 @@ describe("createBranch", () => {
   it("creates a new branch at the given commit", async () => {
     await createBranch(simpleGit(repo), {
       branchName: "new-branch",
-      commitHash
+      commitHash,
+      force: false
     });
 
     const listed = cp
@@ -35,15 +36,27 @@ describe("createBranch", () => {
 
   it("throws when the branch already exists", async () => {
     await expect(
-      createBranch(simpleGit(repo), { branchName: "main", commitHash })
+      createBranch(simpleGit(repo), { branchName: "main", commitHash, force: false })
     ).rejects.toThrow();
+  });
+
+  it("moves an existing branch when forced", async () => {
+    await createBranch(simpleGit(repo), { branchName: "moved", commitHash, force: false });
+    cp.execFileSync("git", ["commit", "--allow-empty", "-m", "next"], { cwd: repo });
+    const next = cp.execFileSync("git", ["rev-parse", "HEAD"], { cwd: repo }).toString().trim();
+
+    await createBranch(simpleGit(repo), { branchName: "moved", commitHash: next, force: true });
+
+    const moved = cp.execFileSync("git", ["rev-parse", "moved"], { cwd: repo }).toString().trim();
+    expect(moved).toBe(next);
   });
 
   it("throws when the commit hash is invalid", async () => {
     await expect(
       createBranch(simpleGit(repo), {
         branchName: "bad-branch",
-        commitHash: "deadbeefdeadbeefdeadbeefdeadbeefdeadbeef"
+        commitHash: "deadbeefdeadbeefdeadbeefdeadbeefdeadbeef",
+        force: false
       })
     ).rejects.toThrow();
   });

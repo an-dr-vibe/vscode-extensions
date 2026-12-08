@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { isLevelEnabled, type LogLevel } from "@/extension/utils/logger";
+import { isLevelEnabled, type LogLevel } from "@/host/logger";
 
 const LEVELS: LogLevel[] = ["Debug", "Info", "Warning", "Error"];
 

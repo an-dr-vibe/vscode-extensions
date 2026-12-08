@@ -1,15 +1,14 @@
 import { getNonce } from "@an-dr/commits-core/backend/utils/nonce";
 import { GitGraphViewState } from "@an-dr/commits-core/types";
+import { buildGraphShell, createLocalizedStrings } from "@an-dr/commits-webview-shell";
 import * as vscode from "vscode";
 
 import { Config } from "@/config";
-import { buildExtensionUri } from "@/extension/utils/hostPaths";
+import { EXTENSION_NAME } from "@/constant/const";
+import { loadFileIcons } from "@/extension/fileIcons";
 import { ExtensionState } from "@/extensionState";
-
-import { EXTENSION_NAME } from "./constant/const";
-import { loadFileIcons } from "./fileIcons";
-import { getWebviewLocalizedStrings } from "./l10n/webviewL10n";
-import { RepoManager } from "./repoManager";
+import { buildExtensionUri } from "@/host/hostPaths";
+import { RepoManager } from "@/repoManager";
 
 /**
  * Safely escape JSON for embedding in HTML script tags.
@@ -39,6 +38,7 @@ export type WebviewHtmlConfig = Pick<
   | "columnVisibility"
   | "committedVisual"
   | "dateFormat"
+  | "timeFormat"
   | "fetchAvatars"
   | "graphColours"
   | "graphStyle"
@@ -70,7 +70,7 @@ export function buildWebviewHtml(opts: {
 }): { html: string; isGraphLoaded: boolean } {
   const { webview, config, extensionPath, extensionState, repoManager } = opts;
   const nonce = getNonce();
-  const l10nStrings = getWebviewLocalizedStrings();
+  const l10nStrings = createLocalizedStrings(vscode.l10n.t);
   const viewState: GitGraphViewState = {
     autoCenterCommitDetailsView: config.autoCenterCommitDetailsView(),
     committedVisual: config.committedVisual(),
@@ -78,6 +78,7 @@ export function buildWebviewHtml(opts: {
     avatarSize: config.avatarSize(),
     avatarShape: config.avatarShape(),
     dateFormat: config.dateFormat(),
+    timeFormat: config.timeFormat(),
     fetchAvatars: config.fetchAvatars() && extensionState.isAvatarStorageAvailable(),
     fileIcons: loadFileIcons(),
     uiDensity: config.uiDensity(),
@@ -104,74 +105,13 @@ export function buildWebviewHtml(opts: {
     colorParams += '[data-color="' + i + '"]{--git-graph-color:var(--git-graph-color' + i + ");} ";
   }
 
-  const mediaUri = (file: string) =>
-    webview.asWebviewUri(buildExtensionUri(extensionPath, "media", file));
   const compiledOutputUri = (file: string) =>
     webview.asWebviewUri(buildExtensionUri(extensionPath, "out", file));
 
   let body: string;
   if (numRepos > 0) {
     body = `<body style="${colorVars}">
-		<div id="view" tabindex="-1">
-		<div id="topBar">
-			<div id="sidebarTop">
-				<div id="repoSelect" class="dropdown"></div>
-			</div>
-			<div id="controls">
-				<div id="controlsLeft">
-					<div id="sidebarToggleBtn" class="iconBtn" title="${vscode.l10n.t("Toggle Branch Panel")}"></div>
-					<div id="findBtn" class="iconBtn" title="${vscode.l10n.t("Find Commits")}"></div>
-					<span id="commitFilterControl"><input id="commitFilter" type="search" spellcheck="false" placeholder="${vscode.l10n.t("Filter commits...")}" title="${vscode.l10n.t("Filter by message, author, email, or hash")}"></span>
-				</div>
-				<div id="controlsBtns">
-					<div id="refreshBtn" class="iconBtn" title="${vscode.l10n.t("Refresh")}"></div>
-					<div id="resetBtn" class="iconBtn" title="${vscode.l10n.t("Reset to HEAD")}"></div>
-					<div id="pullBtn" class="iconBtn"></div>
-					<div id="pushBtn" class="iconBtn" title="${vscode.l10n.t("Push Current Branch")}"></div>
-					<div id="moreBtn" class="iconBtn" title="${vscode.l10n.t("More Actions")}"></div>
-				</div>
-			</div>
-		</div>
-		<div id="findWidget" aria-hidden="true">
-			<input id="findInput" type="search" spellcheck="false" placeholder="${vscode.l10n.t("Find commits...")}">
-			<span id="findMatchCount" aria-live="polite"></span>
-			<button id="findPreviousBtn" title="${vscode.l10n.t("Previous Match")}" aria-label="${vscode.l10n.t("Previous Match")}">↑</button>
-			<button id="findNextBtn" title="${vscode.l10n.t("Next Match")}" aria-label="${vscode.l10n.t("Next Match")}">↓</button>
-			<button id="findCloseBtn" title="${vscode.l10n.t("Close")}" aria-label="${vscode.l10n.t("Close")}">×</button>
-		</div>
-		<aside id="branchPanelSidebar">
-			<div id="branchPanel"></div>
-			<div id="branchPanelResizeHandle"></div>
-		</aside>
-		<div id="repoInProgressBanner"></div>
-		<div id="content">
-			<div id="commitGraph"></div>
-			<div id="commitTable"></div>
-		</div>
-		<div id="footer"></div>
-		</div>
-		<div id="filesPanel"></div>
-		<div id="fullDiffPanel">
-			<div id="fullDiffResizeHandle"></div>
-			<div id="fullDiffHeader">
-				<span id="fullDiffFilename"></span>
-				<span id="fullDiffControls">
-					<button id="fullDiffMode-unified" title="${vscode.l10n.t("Unified full file view")}">${vscode.l10n.t("Unified")}</button>
-					<button id="fullDiffMode-sideBySide" title="${vscode.l10n.t("Side by side full file view")}">${vscode.l10n.t("Split")}</button>
-					<button id="fullDiffMode-raw" title="${vscode.l10n.t("Raw git diff output")}">${vscode.l10n.t("Raw")}</button>
-					<button id="fullDiffCompactBtn" title="${vscode.l10n.t("Fold long runs of unchanged lines")}">${vscode.l10n.t("Compact")}</button>
-					<button id="fullDiffPrevChangeBtn" title="${vscode.l10n.t("Previous Change")}" aria-label="${vscode.l10n.t("Previous Change")}">▲</button>
-					<span id="fullDiffChangeCounter" aria-live="polite"></span>
-					<button id="fullDiffNextChangeBtn" title="${vscode.l10n.t("Next Change")}" aria-label="${vscode.l10n.t("Next Change")}">▼</button>
-				</span>
-				<button id="fullDiffCloseBtn" title="${vscode.l10n.t("Close")}" aria-label="${vscode.l10n.t("Close")}">×</button>
-			</div>
-			<div id="fullDiffContent"></div>
-		</div>
-		<ul id="contextMenu"></ul>
-		<div id="dialogBacking"></div>
-		<div id="dialog"></div>
-		<div id="scrollShadow"></div>
+		${buildGraphShell(vscode.l10n.t)}
 		<script nonce="${nonce}">var viewState = ${escapeJsonForHtml(viewState)};</script>
 		<script nonce="${nonce}">var l10n = ${escapeJsonForHtml(l10nStrings)};</script>
 		<script src="${compiledOutputUri("web.min.js")}"></script>
@@ -188,12 +128,13 @@ export function buildWebviewHtml(opts: {
 	<html lang="en">
 		<head>
 			<meta charset="UTF-8">
-			<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src ${webview.cspSource} 'unsafe-inline'; script-src ${webview.cspSource} 'nonce-${nonce}'; img-src data:;">
+			<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src ${webview.cspSource} 'unsafe-inline'; font-src data:; script-src ${webview.cspSource} 'nonce-${nonce}'; img-src data:;">
 			<meta name="viewport" content="width=device-width, initial-scale=1.0">
-			<link rel="stylesheet" type="text/css" href="${mediaUri("main.css")}">
-			<link rel="stylesheet" type="text/css" href="${mediaUri("dropdown.css")}">
+			<link rel="stylesheet" type="text/css" href="${compiledOutputUri("main.css")}">
+			<link rel="stylesheet" type="text/css" href="${compiledOutputUri("dropdown.css")}">
+			<link rel="stylesheet" type="text/css" href="${compiledOutputUri("tabler-icons.css")}">
 			<title>${EXTENSION_NAME}</title>
-			<style>${colorParams}"</style>
+			<style>${colorParams}</style>
 		</head>
 		${body}
 	</html>`;

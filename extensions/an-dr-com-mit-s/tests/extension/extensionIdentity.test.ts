@@ -9,7 +9,7 @@ import {
   shouldReadStagingLegacyState,
   STAGING_EXTENSION_ID,
   TARGET_EXTENSION_ID
-} from "@/extension/constant/const";
+} from "@/constant/const";
 
 describe("extension identity", () => {
   it("keeps staging and target identities distinct until cutover", () => {

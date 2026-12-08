@@ -1,4 +1,4 @@
-import { simpleGit } from "simple-git";
+import { SimpleGit, simpleGit } from "simple-git";
 import * as vscode from "vscode";
 
 import { GitStatusMonitor } from "@/gitStatusMonitor";
@@ -47,16 +47,22 @@ function buildChildEnvironment(env: Readonly<Record<string, string>>) {
  * we set is always our own helper inside the extension directory, never
  * anything a repository can influence.
  */
+export function createCredentialGit(gitPath: () => string) {
+  return (repo: string, env: Readonly<Record<string, string>>): SimpleGit =>
+    simpleGit({
+      baseDir: repo,
+      binary: gitPath(),
+      trimmed: false,
+      unsafe: { allowUnsafeAskPass: true }
+    }).env(buildChildEnvironment(env));
+}
+
+/** Runs fetch, pull, or push through a credential-carrying Git instance. */
 export function runRemoteOperationWithGit(gitPath: () => string): RunRemoteOperation {
+  const credentialGit = createCredentialGit(gitPath);
   return async (operation, repo, env) => {
     try {
-      const git = simpleGit({
-        baseDir: repo,
-        binary: gitPath(),
-        trimmed: false,
-        unsafe: { allowUnsafeAskPass: true }
-      }).env(buildChildEnvironment(env));
-      await git.raw([operation]);
+      await credentialGit(repo, env).raw([operation]);
       return null;
     } catch (error) {
       return error instanceof Error ? error.message : String(error);
@@ -76,29 +82,33 @@ export function createRemoteCommands(
   askpassEnv: AskpassEnvironment,
   run: RunRemoteOperation
 ) {
-  async function execute(operation: RemoteOperation) {
+  /** Runs the operation and answers with Git's failure text, or null. */
+  async function runQuietly(operation: RemoteOperation): Promise<string | null> {
     const repo = statusMonitor.getStatus().repo;
     if (repo === null) {
-      await showErrorMessage(
-        vscode.l10n.t("Select a Git repository before running {0}.", operation)
-      );
-      return;
+      return vscode.l10n.t("Select a Git repository before running {0}.", operation);
     }
-
     const error = await vscode.window.withProgress(
       { location: vscode.ProgressLocation.SourceControl, title: operation },
       () => run(operation, repo, askpassEnv())
     );
+    statusMonitor.refreshStatus();
+    return error;
+  }
 
+  /** The palette and status bar path: failures surface as a notification. */
+  async function execute(operation: RemoteOperation) {
+    const error = await runQuietly(operation);
     if (error !== null) {
       await showErrorMessage(vscode.l10n.t("Git {0} failed: {1}", operation, error));
     }
-    statusMonitor.refreshStatus();
   }
 
   return {
     fetch: () => execute("fetch"),
     pull: () => execute("pull"),
-    push: () => execute("push")
+    push: () => execute("push"),
+    /** The webview path: the view reports the failure itself. */
+    runQuietly
   };
 }

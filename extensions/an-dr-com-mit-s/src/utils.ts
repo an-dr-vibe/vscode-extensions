@@ -3,10 +3,10 @@ import * as path from "node:path";
 import { GitRepoSet } from "@an-dr/commits-core/types";
 import * as vscode from "vscode";
 
+import { EXTENSION_ID } from "@/constant/const";
 import { DataSource } from "@/dataSource";
 import { encodeDiffDocUri } from "@/diffDocProvider";
-import { EXTENSION_ID } from "@/extension/constant/const";
-import { vscodeUiPort } from "@/extension/utils/vscodeUiPort";
+import { vscodeUiPort } from "@/host/vscodeUiPort";
 
 export type ErrorInfo = string | null;
 

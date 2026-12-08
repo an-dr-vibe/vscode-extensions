@@ -9,7 +9,11 @@
  */
 import * as net from "node:net";
 
-import { ASKPASS_PIPE_ENV, type AskpassRequest, type AskpassResponse } from "./askpassProtocol";
+import {
+  ASKPASS_PIPE_ENV,
+  type AskpassRequest,
+  type AskpassResponse
+} from "@/askpass/askpassProtocol";
 
 function requestCredential(pipe: string, prompt: string): Promise<string | null> {
   return new Promise((resolve, reject) => {

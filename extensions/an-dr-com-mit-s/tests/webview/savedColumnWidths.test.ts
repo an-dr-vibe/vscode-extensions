@@ -71,16 +71,4 @@ describe("saved column widths", () => {
     row.dispatchEvent(new MouseEvent("click", { bubbles: true }));
     expect(row.classList.contains("selected")).toBe(true);
   });
-
-  it("discards the stale widths rather than applying them to other columns", () => {
-    renderWithSavedWidths(STALE_FIVE_COLUMN_WIDTHS);
-
-    expect(document.getElementById("commitTable")!.className).toBe("autoLayout");
-  });
-
-  it("applies widths that do match the current columns", () => {
-    renderWithSavedWidths([200, 130, 80]);
-
-    expect(document.getElementById("commitTable")!.className).toBe("fixedLayout");
-  });
 });

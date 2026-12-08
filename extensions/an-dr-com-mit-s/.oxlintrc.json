@@ -7,7 +7,14 @@
     "oxlint/style.config.json"
   ],
   "jsPlugins": [{ "name": "import-js", "specifier": "eslint-plugin-import" }],
-  "ignorePatterns": [".pnpm-store/**", ".idea/**", "out/**", "node_modules/**", "*.config.js"],
+  "ignorePatterns": [
+    "vendor/**",
+    ".pnpm-store/**",
+    ".idea/**",
+    "out/**",
+    "node_modules/**",
+    "*.config.js"
+  ],
   "env": {
     "node": true
   },
@@ -81,7 +88,7 @@
       }
     },
     {
-      "files": ["src/webview/**/*.ts", "packages/core/src/webview/**/*.ts"],
+      "files": ["src/webview/**/*.ts", "vendor/commits/packages/core/src/webview/**/*.ts"],
       "env": {
         "node": false,
         "browser": true
@@ -97,7 +104,7 @@
     {
       // The core must run without VS Code present. Importing vscode here would
       // compile and pass tests, and only fail when a non-VS Code host loads it.
-      "files": ["packages/core/**/*.ts"],
+      "files": ["vendor/commits/packages/core/**/*.ts"],
       "rules": {
         "eslint/no-restricted-imports": ["error", { "paths": ["vscode"] }]
       }

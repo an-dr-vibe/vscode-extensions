@@ -4,10 +4,10 @@ import * as vscode from "vscode";
 
 import { Config } from "@/config";
 import { CurrentUserIdentity, DataSource } from "@/dataSource";
-import { RepoManager } from "@/extension/repoManager";
-import { getPathFromUri } from "@/extension/utils/hostPaths";
-import { logger } from "@/extension/utils/logger";
-import { vscodeConfigPort } from "@/extension/utils/vscodeConfigPort";
+import { getPathFromUri } from "@/host/hostPaths";
+import { logger } from "@/host/logger";
+import { vscodeConfigPort } from "@/host/vscodeConfigPort";
+import { RepoManager } from "@/repoManager";
 import { getRelativeTimeDiff } from "@/utils";
 
 /**

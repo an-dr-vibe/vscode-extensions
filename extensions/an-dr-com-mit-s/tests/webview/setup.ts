@@ -2,9 +2,22 @@ import * as path from "node:path";
 
 import type * as GG from "@an-dr/commits-core/types";
 import { setWebviewHost } from "@an-dr/commits-core/webview/utils/host";
+import { createLocalizedStrings } from "@an-dr/commits-webview-shell";
+import * as vscode from "vscode";
 
-import { getWebviewLocalizedStrings } from "@/extension/l10n/webviewL10n";
 import { buildWebviewHtml, WebviewHtmlConfig } from "@/extension/webviewHtml";
+
+/**
+ * jsdom has no layout engine and so no ResizeObserver; the view observes panel
+ * sizes to lay itself out, which a test without layout never needs to see.
+ */
+if (typeof globalThis.ResizeObserver === "undefined") {
+  globalThis.ResizeObserver = class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  };
+}
 
 /**
  * Presents a view state as the configuration the HTML builder reads, so a test
@@ -20,6 +33,7 @@ function viewStateConfig(viewState: GG.GitGraphViewState): WebviewHtmlConfig {
     columnVisibility: () => viewState.columnVisibility,
     committedVisual: () => viewState.committedVisual,
     dateFormat: () => viewState.dateFormat,
+    timeFormat: () => viewState.timeFormat,
     fetchAvatars: () => viewState.fetchAvatars,
     graphColours: () => viewState.graphColours,
     graphStyle: () => viewState.graphStyle,
@@ -93,7 +107,7 @@ export function setupHtml(viewState: GG.GitGraphViewState) {
   document.body.innerHTML = body[1].replace(/<script[\s\S]*?<\/script>/g, "");
 
   (global as unknown as { viewState: GG.GitGraphViewState }).viewState = viewState;
-  global["l10n"] = getWebviewLocalizedStrings();
+  global["l10n"] = createLocalizedStrings(vscode.l10n.t);
 }
 
 /**
@@ -101,7 +115,7 @@ export function setupHtml(viewState: GG.GitGraphViewState) {
  * without touching the DOM.
  */
 export function setupL10n() {
-  global["l10n"] = getWebviewLocalizedStrings();
+  global["l10n"] = createLocalizedStrings(vscode.l10n.t);
 }
 
 export function receive(msg: GG.ResponseMessage) {

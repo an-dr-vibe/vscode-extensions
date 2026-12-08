@@ -30,13 +30,15 @@ afterAll(() => {
 
 describe("pushTag", () => {
   it("pushes an existing tag to origin", async () => {
-    await pushTag(simpleGit(repo), { tagName: "v1.0" });
+    await pushTag(simpleGit(repo), { tagName: "v1.0", remote: "origin" });
 
     const tags = cp.execFileSync("git", ["tag", "-l"], { cwd: bare }).toString().trim();
     expect(tags).toBe("v1.0");
   });
 
   it("throws when the tag does not exist locally", async () => {
-    await expect(pushTag(simpleGit(repo), { tagName: "v99.0-nonexistent" })).rejects.toThrow();
+    await expect(
+      pushTag(simpleGit(repo), { tagName: "v99.0-nonexistent", remote: "origin" })
+    ).rejects.toThrow();
   });
 });

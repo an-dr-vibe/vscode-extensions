@@ -14,7 +14,9 @@
     "esModuleInterop": true,
     "baseUrl": ".",
     "paths": {
-      "@an-dr/commits-core/*": ["packages/core/src/*"],
+      "@an-dr/commits-core/*": ["vendor/commits/packages/core/src/*"],
+      "@an-dr/commits-webview-shell/assets/*": ["vendor/commits/packages/webview-shell/assets/*"],
+      "@an-dr/commits-webview-shell/*": ["vendor/commits/packages/webview-shell/src/*"],
       "@/*": ["src/*"],
       "@tests/*": ["tests/*"]
     }

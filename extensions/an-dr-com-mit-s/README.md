@@ -22,6 +22,12 @@ Git Graph project.
 - **Tag actions**: Create, delete, and push tags
 - **Commit actions**: Checkout, cherry-pick, revert, and reset
 - **Avatar support**: Optional avatars from GitHub, GitLab, or Gravatar
+- **Working tree**: Stage, unstage, discard, and commit from the uncommitted row
+- **Remotes**: Push branches (optionally with `--force-with-lease`), pull or delete remote branches, and add, rename, or remove remotes
+- **Drag and drop**: Drag a branch or tag badge onto a commit to move, reset, or rebase onto it
+- **Submodules**: A banner flags uninitialized or out-of-date submodules and updates them
+- **Source Control sidebar**: The same graph as a **Commits** view in the Source Control sidebar, beside VS Code's own
+- **Status bar**: Fetch, pull, and push buttons beside the branch item
 - **Multi-repo**: Work with multiple repositories in one workspace
 - **Devcontainer ready**: Works in remote and container environments
 
@@ -42,28 +48,26 @@ All settings use the `an-dr-com-mit-s` prefix.
 | `maxDepthOfRepoSearch`        | `0`             | Folder depth for repo search                        |
 | `showCurrentBranchByDefault`  | `false`         | Show only current branch on open                    |
 | `showStatusBarItem`           | `true`          | Show status bar button                              |
+| `statusBarButtons.fetch`      | `true`          | Show a Fetch button in the status bar               |
+| `statusBarButtons.pull`       | `true`          | Show a Pull button in the status bar                |
+| `statusBarButtons.push`       | `true`          | Show a Push button in the status bar                |
+| `timeFormat`                  | `"system"`      | `"system"`, `"12h"`, or `"24h"` in the date column  |
 | `statusBarIconOnly`           | `true`          | Hide the branch label; retain icon and dirty counts |
 | `showUncommittedChanges`      | `true`          | Show uncommitted changes node                       |
 | `tabIconColourTheme`          | `"colour"`      | `"colour"` or `"grey"`                              |
 
 ## Installation
 
-This extension is excluded from the repository's `install.ps1` while its MIT
-transition is in progress — it carries a `.installignore` file, so the installer
-skips it and removes any link an earlier run created.
-
-To work on it, build it directly:
+The view, its protocol, and the Git backend come from the [Commits](https://github.com/an-dr/commits) repository's shared packages, checked out at `vendor/commits` (see [ADR-004](docs/adr/ADR-004-take-the-shared-packages-from-the-commits-submodule.md)). The repository's `install.ps1` checks the submodule out and builds the extension. To build it by hand:
 
 ```sh
+git submodule update --init vendor/commits
 npm install
 npm run compile
 npm test
 ```
 
-To run it in the editor, delete `.installignore` and re-run `./install.ps1` from
-the repository root, then use **an-dr: Commits (MIT): View Git Graph** from the
-Command Palette. Expect it to sit alongside `an-dr: Commits`, which it does not
-yet replace.
+Open the graph with **an-dr: Commits (MIT): View Git Graph** from the Command Palette, the status bar item, or the **Commits** view in the Source Control sidebar.
 
 ## License
 

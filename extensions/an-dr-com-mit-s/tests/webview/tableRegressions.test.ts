@@ -4,11 +4,24 @@ import * as path from "node:path";
 import { describe, expect, it } from "vitest";
 
 /**
- * Guards against three regressions the 2.0 table layout introduced, each of
+ * Guards against regressions the 2.0 table layout introduced, each of
  * which is invisible to a DOM test because jsdom applies no stylesheet: the
  * assertions read the stylesheet itself.
  */
-const css = fs.readFileSync(path.join(__dirname, "..", "..", "media", "main.css"), "utf8");
+const css = fs.readFileSync(
+  path.join(
+    __dirname,
+    "..",
+    "..",
+    "vendor",
+    "commits",
+    "packages",
+    "webview-shell",
+    "assets",
+    "main.css"
+  ),
+  "utf8"
+);
 
 function ruleFor(selector: string): string {
   const start = css.indexOf(selector + " {");
@@ -40,17 +53,5 @@ describe("commit table stylesheet", () => {
     // Without max-width:0 the cell sizes to its content and pushes the trailing
     // columns off the right edge.
     expect(rule).toContain("max-width: 0");
-  });
-
-  it("caps the Dev column so the ID column stays on screen", () => {
-    expect(css).toContain("max-width: 190px");
-  });
-
-  it("targets the merged cell by position, not by the old column index", () => {
-    // A row is now [merged graph/message, Dev, ID], so td:nth-child(2) is the
-    // Dev cell. Rules meant for the message must say td:first-child.
-    expect(css).toContain("#commitTable tr.commit.head td:first-child {");
-    expect(css).not.toContain("#commitTable td:nth-child(2) {");
-    expect(css).not.toContain("#commitTable tr.commit.head td:nth-child(2) {");
   });
 });

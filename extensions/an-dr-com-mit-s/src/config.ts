@@ -1,9 +1,9 @@
 import { DateType } from "@an-dr/commits-core/backend/types";
 import type { ConfigChangeEvent, ConfigPort } from "@an-dr/commits-core/host/port";
-import { DateFormat, GraphStyle } from "@an-dr/commits-core/types";
+import { DateFormat, GitGraphViewState, GraphStyle } from "@an-dr/commits-core/types";
 
-import { EXTENSION_ID, TARGET_EXTENSION_ID } from "./extension/constant/const";
-import { LogLevel } from "./extension/utils/logger";
+import { EXTENSION_ID, TARGET_EXTENSION_ID } from "@/constant/const";
+import { LogLevel } from "@/host/logger";
 
 type TabIconColourTheme = "colour" | "grey";
 
@@ -72,6 +72,7 @@ export function createConfig(port: ConfigPort) {
       ),
     dateFormat: (): DateFormat => getConfig("dateFormat", "Date & Time"),
     dateType: (): DateType => getConfig("dateType", "Author Date"),
+    timeFormat: (): GitGraphViewState["timeFormat"] => getConfig("timeFormat", "system"),
     fetchAvatars: (): boolean =>
       getCompatibleConfig("fetchAvatars", "repository.commits.fetchAvatars", false),
     graphColours: (): string[] =>
@@ -87,6 +88,8 @@ export function createConfig(port: ConfigPort) {
     maxDepthOfRepoSearch: (): number => getConfig("maxDepthOfRepoSearch", 0),
     showCurrentBranchByDefault: (): boolean => getConfig("showCurrentBranchByDefault", false),
     showStatusBarItem: (): boolean => getConfig("showStatusBarItem", true),
+    statusBarButton: (operation: "fetch" | "pull" | "push"): boolean =>
+      getConfig(`statusBarButtons.${operation}`, true),
     statusBarIconOnly: (): boolean =>
       getCompatibleConfig("statusBarIconOnly", "statusBarIconOnly", true),
     showUncommittedChanges: (): boolean => getConfig("showUncommittedChanges", true),

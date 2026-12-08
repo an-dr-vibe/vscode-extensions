@@ -7,13 +7,14 @@ import * as url from "node:url";
 import { getRemoteUrl } from "@an-dr/commits-core/backend/utils/git";
 import { AvatarCache, ResponseMessage } from "@an-dr/commits-core/types";
 
-import { ExtensionState } from "./extensionState";
+import { ExtensionState } from "@/extensionState";
 
 export class AvatarManager {
   private readonly gitPath: () => string;
   private readonly extensionState: ExtensionState;
   private readonly avatarStorageFolder: string;
-  private postToWebview: ((msg: ResponseMessage) => void) | null = null;
+  /** Every open graph view; avatars are global, so each one receives them. */
+  private readonly webviews = new Set<(msg: ResponseMessage) => void>();
   private avatars: AvatarCache;
   private queue: AvatarRequestQueue;
   private remoteSourceCache: { [repo: string]: RemoteSource } = {};
@@ -64,12 +65,10 @@ export class AvatarManager {
     }
   }
 
+  /** Sends avatars to a view until the returned handle is disposed. */
   public registerBridge(post: (msg: ResponseMessage) => void) {
-    this.postToWebview = post;
-  }
-
-  public deregisterBridge() {
-    this.postToWebview = null;
+    this.webviews.add(post);
+    return { dispose: () => this.webviews.delete(post) };
   }
 
   public removeAvatarFromCache(email: string) {
@@ -347,13 +346,13 @@ export class AvatarManager {
   }
 
   private sendAvatarToWebView(email: string, onError: () => void) {
-    if (this.postToWebview !== null) {
+    if (this.webviews.size > 0) {
       fs.readFile(this.avatarStorageFolder + "/" + this.avatars[email].image, (err, data) => {
         if (err) {
           onError();
-        } else if (this.postToWebview !== null) {
-          // Send avatar to the webview as a base64 encoded data uri
-          this.postToWebview({
+        } else {
+          // Send avatar to the webviews as a base64 encoded data uri
+          const message: ResponseMessage = {
             command: "fetchAvatar",
             email: email,
             image:
@@ -361,7 +360,10 @@ export class AvatarManager {
               this.avatars[email].image!.split(".")[1] +
               ";base64," +
               data.toString("base64")
-          });
+          };
+          for (const post of this.webviews) {
+            post(message);
+          }
         }
       });
     }

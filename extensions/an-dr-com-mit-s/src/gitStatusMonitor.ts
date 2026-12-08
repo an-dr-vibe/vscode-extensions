@@ -4,10 +4,10 @@ import type { GitChangeCounts } from "@an-dr/commits-core/data-source/models";
 import type { WorkspacePort } from "@an-dr/commits-core/host/port";
 
 import { DataSource } from "@/dataSource";
-import { RepoManager } from "@/extension/repoManager";
-import { vscodeWatcherPort } from "@/extension/utils/vscodeHostPorts";
 import { ExtensionState } from "@/extensionState";
+import { vscodeWatcherPort } from "@/host/vscodeHostPorts";
 import { RepoFileWatcher } from "@/repoFileWatcher";
+import { RepoManager } from "@/repoManager";
 import { StatusBarItem } from "@/statusBarItem";
 import { getSortedRepositoryPaths } from "@/utils";
 

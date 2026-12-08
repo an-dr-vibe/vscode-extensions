@@ -16,6 +16,7 @@ function makeViewState(overrides: Partial<GG.GitGraphViewState> = {}): GG.GitGra
     avatarSize: "Normal",
     avatarShape: "Circle",
     dateFormat: "Date & Time",
+    timeFormat: "system",
     fetchAvatars: false,
     fileIcons: {},
     uiDensity: "Big",
@@ -103,20 +104,19 @@ describe("tab appearance", () => {
   });
 
   describe("columnVisibility", () => {
-    // The graph gutter and the message share one cell spanning two columns, so
-    // a row always has one fewer <td> than the header has <th>.
-    it("renders all four columns by default", async () => {
+    // The graph gutter and the message share one cell spanning two columns,
+    // under one Graph header, so a row has as many <td> as the header has <th>.
+    it("renders every column by default", async () => {
       await render(makeViewState());
 
-      expect(document.querySelectorAll("#tableColHeaders th")).toHaveLength(4);
+      expect(document.querySelectorAll("#tableColHeaders th")).toHaveLength(3);
       expect(document.querySelector("tr.commit")?.querySelectorAll("td")).toHaveLength(3);
-      expect(document.querySelector("tr.commit td")?.getAttribute("colspan")).toBe("2");
     });
 
     it("drops the Dev column and its cells together", async () => {
       await render(makeViewState({ columnVisibility: { Committed: false, ID: true } }));
 
-      expect(document.querySelectorAll("#tableColHeaders th")).toHaveLength(3);
+      expect(document.querySelectorAll("#tableColHeaders th")).toHaveLength(2);
       // Every row must lose the same cell, or the table misaligns.
       expect(document.querySelector("tr.commit")?.querySelectorAll("td")).toHaveLength(2);
       expect(document.querySelector(".committedCol")).toBeNull();
@@ -125,7 +125,7 @@ describe("tab appearance", () => {
     it("drops the ID column and its cells together", async () => {
       await render(makeViewState({ columnVisibility: { Committed: true, ID: false } }));
 
-      expect(document.querySelectorAll("#tableColHeaders th")).toHaveLength(3);
+      expect(document.querySelectorAll("#tableColHeaders th")).toHaveLength(2);
       expect(document.querySelector("tr.commit")?.querySelectorAll("td")).toHaveLength(2);
       // The abbreviated hash lived in the dropped column.
       expect(document.querySelector("tr.commit")?.textContent).not.toContain("abc123de");
@@ -134,7 +134,7 @@ describe("tab appearance", () => {
     it("drops both optional columns at once", async () => {
       await render(makeViewState({ columnVisibility: { Committed: false, ID: false } }));
 
-      expect(document.querySelectorAll("#tableColHeaders th")).toHaveLength(2);
+      expect(document.querySelectorAll("#tableColHeaders th")).toHaveLength(1);
       expect(document.querySelector("tr.commit")?.querySelectorAll("td")).toHaveLength(1);
     });
 

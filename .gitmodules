@@ -1,0 +1,4 @@
+[submodule "extensions/an-dr-com-mit-s/vendor/commits"]
+	path = extensions/an-dr-com-mit-s/vendor/commits
+	url = https://github.com/an-dr/commits.git
+	shallow = true

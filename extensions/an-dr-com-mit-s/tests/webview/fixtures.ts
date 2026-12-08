@@ -19,6 +19,7 @@ export function viewStateFixture(
     avatarSize: "Normal",
     avatarShape: "Circle",
     dateFormat: "Date & Time",
+    timeFormat: "system",
     fetchAvatars: false,
     fileIcons: {},
     uiDensity: "Normal",

@@ -3,9 +3,9 @@ import type { GitRepoSet } from "@an-dr/commits-core/types";
 import { describe, expect, it, vi } from "vitest";
 
 import type { DataSource } from "@/dataSource";
-import type { RepoManager } from "@/extension/repoManager";
 import type { ExtensionState } from "@/extensionState";
 import { GitStatusMonitor } from "@/gitStatusMonitor";
+import type { RepoManager } from "@/repoManager";
 import type { StatusBarItem } from "@/statusBarItem";
 
 function createRepoManager(initial: GitRepoSet) {

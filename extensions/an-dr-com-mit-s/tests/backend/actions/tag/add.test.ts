@@ -25,7 +25,8 @@ describe("addTag", () => {
       tagName: "v1.0-lw",
       commitHash,
       lightweight: true,
-      message: ""
+      message: "",
+      force: false
     });
 
     const tagName = cp
@@ -40,7 +41,8 @@ describe("addTag", () => {
       tagName: "v1.0",
       commitHash,
       lightweight: false,
-      message: "Release v1.0"
+      message: "Release v1.0",
+      force: false
     });
 
     const tagType = cp
@@ -56,7 +58,8 @@ describe("addTag", () => {
         tagName: "v1.0-lw",
         commitHash,
         lightweight: true,
-        message: ""
+        message: "",
+        force: false
       })
     ).rejects.toThrow();
   });
@@ -67,7 +70,8 @@ describe("addTag", () => {
         tagName: "v2.0",
         commitHash: "deadbeefdeadbeefdeadbeefdeadbeefdeadbeef",
         lightweight: true,
-        message: ""
+        message: "",
+        force: false
       })
     ).rejects.toThrow();
   });

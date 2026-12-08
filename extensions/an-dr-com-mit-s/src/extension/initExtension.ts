@@ -1,106 +1,37 @@
 import * as path from "path";
 
-import { GitClient, gitClientFactory } from "@an-dr/commits-core/backend/gitClient";
+import { gitClientFactory } from "@an-dr/commits-core/backend/gitClient";
 import { findGitRepos } from "@an-dr/commits-core/backend/queries/repoSearch";
 import * as vscode from "vscode";
 
 import { createAskpass } from "@/askpass/askpass";
 import { promptForCredential } from "@/askpass/credentialPrompt";
 import { AvatarManager } from "@/avatarManager";
+import { EXTENSION_ID, getCommandId } from "@/constant/const";
 import { DataSource } from "@/dataSource";
 import { DiffDocProvider } from "@/diffDocProvider";
-import { EXTENSION_ID, EXTENSION_NAME, getCommandId } from "@/extension/constant/const";
+import { registerGraphViews } from "@/extension/graphViews";
 import { createMaxDepthTracker } from "@/extension/maxDepthTracker";
-import { registerMessageHandlers } from "@/extension/messageHandler";
 import { registerPublicCommands } from "@/extension/publicCommands";
-import { createRemoteCommands, runRemoteOperationWithGit } from "@/extension/remoteOperations";
-import { createRepoManager, RepoManager } from "@/extension/repoManager";
+import {
+  createCredentialGit,
+  createRemoteCommands,
+  runRemoteOperationWithGit
+} from "@/extension/remoteOperations";
 import { createRepositoryCommands } from "@/extension/repositoryCommands";
-import { buildExtensionUri } from "@/extension/utils/hostPaths";
-import { logger } from "@/extension/utils/logger";
-import { config, vscodeConfigPort } from "@/extension/utils/vscodeConfigPort";
-import { vscodeWatcherPort, vscodeWorkspacePort } from "@/extension/utils/vscodeHostPorts";
-import { createVscodeStoragePort } from "@/extension/utils/vscodeStoragePort";
-import { WebviewBridge, webviewBridgeFactory } from "@/extension/webviewBridge";
-import { createWebviewPanel, WebviewPanel } from "@/extension/webviewPanel";
 import { ExtensionState } from "@/extensionState";
 import { GitStatusMonitor } from "@/gitStatusMonitor";
+import { logger } from "@/host/logger";
+import { config, vscodeConfigPort } from "@/host/vscodeConfigPort";
+import { vscodeWorkspacePort } from "@/host/vscodeHostPorts";
+import { createVscodeStoragePort } from "@/host/vscodeStoragePort";
 import { InlineBlameController } from "@/inlineBlame";
-import { RepoFileWatcher } from "@/repoFileWatcher";
+import { createRepoManager } from "@/repoManager";
+import { StatusBarButtons } from "@/statusBarButtons";
 import { StatusBarItem } from "@/statusBarItem";
 import { showErrorMessage } from "@/utils";
 
 export type InitExtension = typeof initExtension;
-
-function registerViewCommand(
-  ctx: vscode.ExtensionContext,
-  repoManager: RepoManager,
-  extensionState: ExtensionState,
-  avatarManager: AvatarManager,
-  gitClient: GitClient,
-  dataSource: DataSource,
-  gitStatusMonitor: GitStatusMonitor,
-  remoteCommands: ReturnType<typeof createRemoteCommands>
-) {
-  let currentPanel: WebviewPanel | undefined;
-  ctx.subscriptions.push(
-    vscode.commands.registerCommand(getCommandId("view"), () => {
-      if (currentPanel) {
-        currentPanel.reveal(vscode.window.activeTextEditor?.viewColumn);
-        return;
-      }
-
-      const vsPanel = vscode.window.createWebviewPanel(
-        EXTENSION_ID,
-        EXTENSION_NAME,
-        vscode.window.activeTextEditor?.viewColumn ?? vscode.ViewColumn.One,
-        {
-          enableScripts: true,
-          localResourceRoots: [
-            buildExtensionUri(ctx.extensionPath, "media"),
-            buildExtensionUri(ctx.extensionPath, "out")
-          ]
-        }
-      );
-
-      let bridge!: WebviewBridge;
-      const repoFileWatcher = new RepoFileWatcher(vscodeWatcherPort, () => {
-        if (vsPanel.visible) {
-          bridge.post({ command: "refresh" });
-        }
-      });
-      bridge = webviewBridgeFactory(vsPanel.webview, repoFileWatcher);
-      avatarManager.registerBridge(bridge.post.bind(bridge));
-
-      const { onPanelShown } = registerMessageHandlers(bridge, {
-        config,
-        gitClient,
-        dataSource,
-        gitStatusMonitor,
-        repoManager,
-        extensionState,
-        avatarManager,
-        repoFileWatcher,
-        runRemoteOperation: (operation) => remoteCommands[operation]()
-      });
-
-      currentPanel = createWebviewPanel({
-        panel: vsPanel,
-        bridge,
-        config,
-        repoFileWatcher,
-        extensionPath: ctx.extensionPath,
-        extensionState,
-        avatarManager,
-        repoManager,
-        onDispose: () => {
-          currentPanel = undefined;
-        },
-        onPanelShown
-      });
-    })
-  );
-}
 
 export function initExtension(
   ctx: vscode.ExtensionContext,
@@ -163,22 +94,41 @@ export function initExtension(
       () => askpassEnv,
       runRemoteOperationWithGit(config.gitPath)
     );
-    registerViewCommand(
-      ctx,
-      repoManager,
-      extensionState,
-      avatarManager,
-      gitClient,
-      dataSource,
-      gitStatusMonitor,
-      remoteCommands
+    const statusBarButtons = new StatusBarButtons(config);
+    statusBarButtons.setHasRepos(repos.length > 0);
+    ctx.subscriptions.push(
+      statusBarButtons,
+      repoManager.onDidChangeRepos((current) =>
+        statusBarButtons.setHasRepos(Object.keys(current).length > 0)
+      ),
+      vscodeConfigPort.onDidChange((e) => {
+        if (e.affects(EXTENSION_ID, "statusBarButtons")) {
+          statusBarButtons.refresh();
+        }
+      })
+    );
+
+    const credentialGit = createCredentialGit(config.gitPath);
+    ctx.subscriptions.push(
+      ...registerGraphViews(ctx, {
+        config,
+        extensionPath: ctx.extensionPath,
+        extensionState,
+        avatarManager,
+        repoManager,
+        gitStatusMonitor,
+        runRemoteOperation: (operation) => remoteCommands.runQuietly(operation),
+        credentialGit: (repo) => credentialGit(repo, askpassEnv)
+      })
     );
     ctx.subscriptions.push(
       ...registerPublicCommands(
         ctx,
         {
           ...createRepositoryCommands(repoManager, gitStatusMonitor, config),
-          ...remoteCommands
+          fetch: remoteCommands.fetch,
+          pull: remoteCommands.pull,
+          push: remoteCommands.push
         },
         dataSource,
         new Set(["view", "clearAvatarCache"])

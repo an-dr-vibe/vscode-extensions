@@ -4,7 +4,7 @@ import { getPathFromStr } from "@an-dr/commits-core/backend/utils/path";
 import type { KeyValueStore, StoragePort } from "@an-dr/commits-core/host/port";
 import { Avatar, AvatarCache, GitRepoSet } from "@an-dr/commits-core/types";
 
-import { getVersionedStateKey, shouldReadStagingLegacyState } from "./extension/constant/const";
+import { getVersionedStateKey, shouldReadStagingLegacyState } from "@/constant/const";
 
 const AVATAR_STORAGE_FOLDER = "/avatars";
 const AVATAR_CACHE = "avatarCache";

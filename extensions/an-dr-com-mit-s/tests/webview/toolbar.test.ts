@@ -90,7 +90,8 @@ describe("tab toolbar", () => {
         .querySelector<HTMLElement>('[data-value="feature"]')!
         .dispatchEvent(new MouseEvent("contextmenu", { bubbles: true }));
 
-      expect(document.querySelectorAll("#contextMenu .contextMenuItem")).toHaveLength(5);
+      // Checkout, rename, push, push to, delete, merge, copy name.
+      expect(document.querySelectorAll("#contextMenu .contextMenuItem")).toHaveLength(7);
       expect(document.getElementById("contextMenu")!.textContent).toContain(l10n.renameBranch);
       expect(document.getElementById("contextMenu")!.textContent).toContain(l10n.deleteBranch);
       expect(document.getElementById("contextMenu")!.textContent).toContain(l10n.merge);
@@ -124,8 +125,9 @@ describe("tab toolbar", () => {
         hard: true,
         isRepo: true
       });
+      // The branch's own row; the HEAD row above it carries the same value.
       document
-        .querySelector<HTMLElement>('[data-value="main"]')!
+        .querySelector<HTMLElement>('.branchPanelItem:not(.branchPanelHeadRow)[data-value="main"]')!
         .dispatchEvent(new MouseEvent("contextmenu", { bubbles: true }));
 
       const menu = document.getElementById("contextMenu")!.textContent!;
@@ -222,12 +224,14 @@ describe("tab toolbar", () => {
         "resetBtn",
         "pullBtn",
         "pushBtn",
-        "moreBtn"
+        "moreBtn",
+        "filesPanelToggleBtn"
       ]);
       // Icon-only: the label lives in the tooltip, never as visible text.
       for (const button of buttons) {
         expect(button.textContent).toBe("");
-        expect(button.querySelector("svg")).not.toBeNull();
+        // A Tabler glyph or an inline SVG; either way, no visible text.
+        expect(button.querySelector("svg, i.ti"), button.id).not.toBeNull();
         expect(button.title).not.toBe("");
       }
     });

@@ -5,10 +5,8 @@ import * as path from "node:path";
 import type { GitClient } from "@an-dr/commits-core/backend/gitClient";
 import { loadBranches } from "@an-dr/commits-core/backend/queries/loadBranches";
 import { loadCommits } from "@an-dr/commits-core/backend/queries/loadCommits";
-import {
-  getRepoInProgressState,
-  RepoInProgressState
-} from "@an-dr/commits-core/backend/queries/repoInProgress";
+import { getRepoInProgressState } from "@an-dr/commits-core/backend/queries/repoInProgress";
+import type { RepoInProgressState } from "@an-dr/commits-core/backend/types";
 import { getPathFromStr } from "@an-dr/commits-core/backend/utils/path";
 import {
   BlameLineInfo,

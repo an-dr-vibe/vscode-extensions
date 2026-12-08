@@ -31,6 +31,16 @@ if (-not (Test-Path $VscodeExtensions)) {
     New-Item -ItemType Directory -Path $VscodeExtensions | Out-Null
 }
 
+# Some extensions build from code in a submodule (an-dr-com-mit-s takes the shared
+# Commits packages from extensions/an-dr-com-mit-s/vendor/commits). Check them out
+# here, non-recursively: the extensions need no submodule of a submodule.
+if (-not $SkipBuild -and (Test-Path (Join-Path $RepoDir '.gitmodules'))) {
+    git -C $RepoDir submodule update --init
+    if ($LASTEXITCODE -ne 0) {
+        Write-Host "  Submodule checkout failed; run 'git submodule update --init' and retry." -ForegroundColor Yellow
+    }
+}
+
 # ── helpers ───────────────────────────────────────────────────────────────────
 
 function Test-ManagedLink ([string]$Path) {

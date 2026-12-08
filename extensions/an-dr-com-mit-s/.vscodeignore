@@ -9,7 +9,6 @@
 !CHANGELOG.md
 !package.nls*.json
 !out/
-!media/
 !l10n/
 
 !resources/icon.png

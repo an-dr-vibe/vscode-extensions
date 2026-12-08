@@ -1,8 +1,8 @@
 import * as vscode from "vscode";
 
+import { getCommandId } from "@/constant/const";
 import { DataSource } from "@/dataSource";
 import { decodeDiffDocUri, DiffDocProvider } from "@/diffDocProvider";
-import { getCommandId } from "@/extension/constant/const";
 import { openFile, showErrorMessage } from "@/utils";
 
 export const PUBLIC_COMMAND_NAMES = [
