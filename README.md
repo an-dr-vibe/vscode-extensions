@@ -411,6 +411,11 @@ Use it for work in progress that should not load in the editor yet. The file's c
 are ignored — put a comment inside saying why, and delete the file to re-enable the
 extension.
 
+Uninstalling a linked extension from VS Code does not keep it out: VS Code only marks its
+folder in `~/.vscode/extensions/.obsolete`, and `install.ps1` clears that mark for every
+extension it links. Run it with VS Code closed for that: a running VS Code writes the
+mark back. Use `.installignore` to keep one out.
+
 ### When a build fails
 
 If an extension's `npm install` or `npm run compile` fails — or the build finishes but the
