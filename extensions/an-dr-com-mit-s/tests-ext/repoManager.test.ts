@@ -33,25 +33,18 @@ async function removeRepoDirectory(repo: string) {
  * at runtime — the external-repo API was added without updating this stub and
  * broke every test in the suite before that was caught.
  */
-type RepoManagerState = Pick<
-  ExtensionState,
-  "getRepos" | "saveRepos" | "getExternalRepos" | "saveExternalRepos"
->;
+type RepoManagerState = Pick<ExtensionState, "getRepos" | "saveRepos">;
 type RepoManagerStatusBar = Pick<StatusBarItem, "setNumRepos">;
 type RepoManagerConfig = Pick<Config, "gitPath">;
 
-function makeManager(initialRepos: GitRepoSet = {}, initialExternalRepos: string[] = []) {
-  const store = { repos: { ...initialRepos }, externalRepos: [...initialExternalRepos] };
+function makeManager(initialRepos: GitRepoSet = {}) {
+  const store = { repos: { ...initialRepos } };
   let saveCount = 0;
   const extensionState: RepoManagerState = {
     getRepos: () => store.repos,
     saveRepos: (r: GitRepoSet) => {
       store.repos = r;
       saveCount++;
-    },
-    getExternalRepos: () => store.externalRepos,
-    saveExternalRepos: (repos: string[]) => {
-      store.externalRepos = repos;
     }
   };
   // StatusBarItem is a class with private fields, so a structural Pick cannot
@@ -137,6 +130,13 @@ suite("repoManager", () => {
       });
       manager.setRepos(["/ws/a"]);
       assert.strictEqual(store.repos["/ws/b"], undefined);
+    });
+
+    test("keeps a repo added by hand this session across a rescan", () => {
+      const { manager, store } = makeManager();
+      manager.addRepo("/elsewhere/x", true);
+      manager.setRepos(["/ws/a"]);
+      assert.deepStrictEqual(Object.keys(store.repos).toSorted(), ["/elsewhere/x", "/ws/a"]);
     });
 
     test("persists once after setting", () => {

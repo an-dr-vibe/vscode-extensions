@@ -2,7 +2,6 @@ import { findGitRepos } from "@an-dr/commits-core/backend/queries/repoSearch";
 import { getGitVersion } from "@an-dr/commits-core/backend/utils/git";
 import * as vscode from "vscode";
 
-import { getVersionedStateKey } from "@/constant/const";
 import { initExtension } from "@/extension/initExtension";
 import { watchForRepos } from "@/extension/watchForRepos";
 import { logger } from "@/host/logger";
@@ -35,9 +34,7 @@ export async function activate(ctx: vscode.ExtensionContext) {
 
   const paths = vscodeWorkspacePort.getRootPaths();
   logger.log(`Searching workspace for new repos (${paths.length} folder(s)) ...`);
-  const discovered = await findGitRepos(paths, gitPath, config.maxDepthOfRepoSearch());
-  const savedExternal = ctx.workspaceState.get<string[]>(getVersionedStateKey("externalRepos"), []);
-  const repoDirs = mergeStartupRepos(discovered, savedExternal);
+  const repoDirs = await findGitRepos(paths, gitPath, config.maxDepthOfRepoSearch());
 
   if (repoDirs.length > 0) {
     logger.log(`Found ${repoDirs.length} repo(s)`);
@@ -52,8 +49,3 @@ export async function activate(ctx: vscode.ExtensionContext) {
 }
 
 export function deactivate() {}
-
-/** Merges workspace discoveries with repositories persisted outside the workspace. */
-export function mergeStartupRepos(discovered: string[], savedExternal: string[]) {
-  return [...new Set([...discovered, ...savedExternal])];
-}
