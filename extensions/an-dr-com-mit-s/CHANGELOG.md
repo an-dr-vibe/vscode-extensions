@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+### Changed
+
+- The Commits sidebar has its own icon in the Activity Bar instead of sitting in the Source Control sidebar
+
+### Added
+
+- Open, fetch, pull, and push buttons in the sidebar's title bar
+- A badge on the Activity Bar icon counting uncommitted changes
+
 ## [3.0.0] - 2026-07-30
 
 The MIT-licensed rebuild of **an-dr: Commits**, derived solely from

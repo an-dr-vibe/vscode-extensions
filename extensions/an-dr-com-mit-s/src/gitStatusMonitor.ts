@@ -16,7 +16,7 @@ const EMPTY_COUNTS: GitChangeCounts = { modified: 0, deleted: 0 };
 type StatusWatcher = Pick<RepoFileWatcher, "start" | "stop">;
 
 /** Last known status of the repository represented by the status bar. */
-interface RepoStatus {
+export interface RepoStatus {
   readonly repo: string | null;
   readonly branchName: string | null;
   readonly counts: GitChangeCounts;
@@ -32,6 +32,7 @@ export class GitStatusMonitor {
   private branchName: string | null = null;
   private counts: GitChangeCounts = EMPTY_COUNTS;
   private refreshSequence = 0;
+  private readonly statusListeners = new Set<(status: RepoStatus) => void>();
 
   constructor(
     private readonly dataSource: DataSource,
@@ -52,6 +53,20 @@ export class GitStatusMonitor {
   /** Returns the last status emitted to the status bar. */
   public getStatus(): RepoStatus {
     return { repo: this.activeRepo, branchName: this.branchName, counts: this.counts };
+  }
+
+  /** Subscribes to every status the status bar is given, such as the sidebar's badge. */
+  public onDidChangeStatus(listener: (status: RepoStatus) => void) {
+    this.statusListeners.add(listener);
+    return { dispose: () => this.statusListeners.delete(listener) };
+  }
+
+  private publish() {
+    this.statusBarItem.setRepoStatus(this.branchName, this.counts);
+    const status = this.getStatus();
+    for (const listener of this.statusListeners) {
+      listener(status);
+    }
   }
 
   /** Makes a known repository the status target and persists the selection. */
@@ -100,7 +115,7 @@ export class GitStatusMonitor {
     this.branchName = null;
     this.counts = EMPTY_COUNTS;
     this.refreshSequence++;
-    this.statusBarItem.setRepoStatus(null, EMPTY_COUNTS);
+    this.publish();
     if (next === null) {
       this.watcher.stop();
       return;
@@ -140,6 +155,6 @@ export class GitStatusMonitor {
 
     this.branchName = head?.branchName || null;
     this.counts = counts ?? EMPTY_COUNTS;
-    this.statusBarItem.setRepoStatus(this.branchName, this.counts);
+    this.publish();
   }
 }
