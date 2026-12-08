@@ -136,6 +136,24 @@ describe("tab toolbar", () => {
       expect(menu).not.toContain(l10n.merge);
       expect(menu).not.toContain(l10n.checkoutBranch);
     });
+
+    it("treats the HEAD row as the current branch", () => {
+      receive({
+        command: "loadBranches",
+        branches: ["main", "feature"],
+        head: "main",
+        hard: true,
+        isRepo: true
+      });
+      document
+        .querySelector<HTMLElement>(".branchPanelHeadRow")!
+        .dispatchEvent(new MouseEvent("contextmenu", { bubbles: true }));
+
+      const menu = document.getElementById("contextMenu")!.textContent!;
+      expect(menu).not.toContain(l10n.deleteBranch);
+      expect(menu).not.toContain(l10n.merge);
+      expect(menu).not.toContain(l10n.checkoutBranch);
+    });
   });
 
   describe("in-progress operation actions", () => {
