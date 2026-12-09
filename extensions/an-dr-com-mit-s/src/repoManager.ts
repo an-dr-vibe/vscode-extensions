@@ -102,15 +102,13 @@ export function createRepoManager(
         continue;
       }
       scannedRoots.add(root);
-      void submoduleStatus(simpleGit({ baseDir: root, binary: config.gitPath() })).then(
-        (found) => {
-          const before = JSON.stringify(submodules.get(root) ?? []);
-          submodules.set(root, found);
-          if (JSON.stringify(found) !== before && repos[root] !== undefined) {
-            publish();
-          }
+      void submoduleStatus(simpleGit({ baseDir: root, binary: config.gitPath() })).then((found) => {
+        const before = JSON.stringify(submodules.get(root) ?? []);
+        submodules.set(root, found);
+        if (JSON.stringify(found) !== before && repos[root] !== undefined) {
+          publish();
         }
-      );
+      });
     }
   }
 

@@ -177,7 +177,10 @@ describe("GitStatusMonitor", () => {
     const statusBar = { setRepoStatus: vi.fn() };
     const monitor = new GitStatusMonitor(
       dataSource as unknown as DataSource,
-      { getLastActiveRepo: () => "C:/repo", setLastActiveRepo: vi.fn() } as unknown as ExtensionState,
+      {
+        getLastActiveRepo: () => "C:/repo",
+        setLastActiveRepo: vi.fn()
+      } as unknown as ExtensionState,
       repos.manager,
       statusBar as unknown as StatusBarItem,
       idleWorkspace(),
