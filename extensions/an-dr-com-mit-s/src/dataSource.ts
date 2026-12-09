@@ -2,7 +2,7 @@ import { spawn } from "node:child_process";
 import * as fs from "node:fs/promises";
 import * as path from "node:path";
 
-import type { GitClient } from "@an-dr/commits-core-backend/gitClient";
+import { createGit, type GitClient } from "@an-dr/commits-core-backend/gitClient";
 import { parseBlameIncrementalOutput } from "@an-dr/commits-core-backend/parsers/parsers";
 import { loadBranches } from "@an-dr/commits-core-backend/queries/loadBranches";
 import { loadCommits } from "@an-dr/commits-core-backend/queries/loadCommits";
@@ -15,7 +15,6 @@ import {
   GitWorkingTreeChange,
   HeadInfo
 } from "@an-dr/commits-core-protocol/models";
-import { simpleGit } from "simple-git";
 import type { FileStatusResult, SimpleGit } from "simple-git";
 import * as vscode from "vscode";
 
@@ -47,10 +46,6 @@ function toLines(stdout: string): string[] {
     .split(/\r?\n/)
     .map((line) => line.trim())
     .filter((line) => line !== "");
-}
-
-function createGit(repo: string, gitPath: string) {
-  return simpleGit({ baseDir: repo, binary: gitPath, maxConcurrentProcesses: 6, trimmed: false });
 }
 
 function mapStatus(code: string): GitWorkingTreeChange["status"] {
