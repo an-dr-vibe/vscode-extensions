@@ -11,6 +11,10 @@
 - Open, fetch, pull, and push buttons in the sidebar's title bar
 - A badge on the Activity Bar icon counting uncommitted changes
 
+### Fixed
+
+- Fetch, pull, push, and submodule update work when VS Code was started with a Git wrapper's environment
+
 ## [3.0.0] - 2026-07-30
 
 The MIT-licensed rebuild of **an-dr: Commits**, derived solely from
