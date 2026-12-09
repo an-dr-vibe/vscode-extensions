@@ -3,16 +3,16 @@ import {
   createBranch,
   deleteBranch,
   renameBranch
-} from "@an-dr/commits-core/backend/actions/branch";
+} from "@an-dr/commits-core-backend/actions/branch";
 import {
   checkoutCommit,
   cherrypickCommit,
   rebase,
   resetToCommit,
   revertCommit
-} from "@an-dr/commits-core/backend/actions/commit";
-import { runInProgressOperation } from "@an-dr/commits-core/backend/actions/inProgress";
-import { mergeBranch, mergeCommit } from "@an-dr/commits-core/backend/actions/merge";
+} from "@an-dr/commits-core-backend/actions/commit";
+import { runInProgressOperation } from "@an-dr/commits-core-backend/actions/inProgress";
+import { mergeBranch, mergeCommit } from "@an-dr/commits-core-backend/actions/merge";
 import {
   addRemote,
   deleteRemoteBranch,
@@ -22,25 +22,25 @@ import {
   renameRemote,
   setDefaultRemote,
   setRemoteUrl
-} from "@an-dr/commits-core/backend/actions/remote";
-import { updateSubmodules } from "@an-dr/commits-core/backend/actions/submodule";
-import { addTag, deleteTag, pushTag } from "@an-dr/commits-core/backend/actions/tag";
+} from "@an-dr/commits-core-backend/actions/remote";
+import { updateSubmodules } from "@an-dr/commits-core-backend/actions/submodule";
+import { addTag, deleteTag, pushTag } from "@an-dr/commits-core-backend/actions/tag";
 import {
   commitChanges,
   discardFiles,
   stageFiles,
   unstageFiles
-} from "@an-dr/commits-core/backend/actions/workingTree";
-import { GitClient } from "@an-dr/commits-core/backend/gitClient";
-import { commitComparison } from "@an-dr/commits-core/backend/queries/commitComparison";
-import { commitDetails } from "@an-dr/commits-core/backend/queries/commitDetails";
-import { fullDiffContent } from "@an-dr/commits-core/backend/queries/fullDiffContent";
-import { submoduleStatus } from "@an-dr/commits-core/backend/queries/submoduleStatus";
-import { workingTreeChanges } from "@an-dr/commits-core/backend/queries/workingTreeChanges";
-import type { RepoInProgressType } from "@an-dr/commits-core/backend/types";
-import { GitFileChangeType } from "@an-dr/commits-core/backend/types";
-import { abbrevCommit } from "@an-dr/commits-core/backend/utils/string";
-import { RequestMessage, ResponseMessage } from "@an-dr/commits-core/types";
+} from "@an-dr/commits-core-backend/actions/workingTree";
+import { GitClient } from "@an-dr/commits-core-backend/gitClient";
+import { commitComparison } from "@an-dr/commits-core-backend/queries/commitComparison";
+import { commitDetails } from "@an-dr/commits-core-backend/queries/commitDetails";
+import { fullDiffContent } from "@an-dr/commits-core-backend/queries/fullDiffContent";
+import { submoduleStatus } from "@an-dr/commits-core-backend/queries/submoduleStatus";
+import { workingTreeChanges } from "@an-dr/commits-core-backend/queries/workingTreeChanges";
+import { abbrevCommit } from "@an-dr/commits-core-backend/utils/string";
+import type { RepoInProgressType } from "@an-dr/commits-core-protocol/git";
+import { GitFileChangeType } from "@an-dr/commits-core-protocol/git";
+import { RequestMessage, ResponseMessage } from "@an-dr/commits-core-protocol/types";
 import type { SimpleGit } from "simple-git";
 import * as vscode from "vscode";
 

@@ -4,8 +4,8 @@ import * as http from "node:http";
 import * as https from "node:https";
 import * as url from "node:url";
 
-import { getRemoteUrl } from "@an-dr/commits-core/backend/utils/git";
-import { AvatarCache, ResponseMessage } from "@an-dr/commits-core/types";
+import { getRemoteUrl } from "@an-dr/commits-core-backend/utils/git";
+import { AvatarCache, ResponseMessage } from "@an-dr/commits-core-protocol/types";
 
 import { ExtensionState } from "@/extensionState";
 

@@ -42,7 +42,10 @@ const SHARED_PACKAGES = path.join(__dirname, "vendor", "commits", "packages");
 
 /** Package specifier prefix → the folder it resolves into. */
 const SHARED_ALIASES = [
-  ["@an-dr/commits-core/", path.join(SHARED_PACKAGES, "core", "src")],
+  ["@an-dr/commits-core-protocol/", path.join(SHARED_PACKAGES, "core-protocol", "src")],
+  ["@an-dr/commits-core-backend/", path.join(SHARED_PACKAGES, "core-backend", "src")],
+  ["@an-dr/commits-core-ui-widgets/", path.join(SHARED_PACKAGES, "core-ui-widgets", "src")],
+  ["@an-dr/commits-core-ui-graph-view/", path.join(SHARED_PACKAGES, "core-ui-graph-view", "src")],
   ["@an-dr/commits-webview-shell/assets/", path.join(SHARED_PACKAGES, "webview-shell", "assets")],
   ["@an-dr/commits-webview-shell/", path.join(SHARED_PACKAGES, "webview-shell", "src")]
 ];
@@ -66,12 +69,16 @@ function copyWebviewStyles() {
  * The class-to-codepoint map comes from the shared shell, as the app's does.
  */
 function writeTablerIconsCss() {
-  const icons = JSON.parse(
-    fs.readFileSync(
-      path.join(SHARED_PACKAGES, "webview-shell", "assets", "tabler-icons.json"),
-      "utf8"
-    )
-  );
+  const icons = {
+    ...JSON.parse(
+      fs.readFileSync(
+        path.join(SHARED_PACKAGES, "webview-shell", "assets", "tabler-icons.json"),
+        "utf8"
+      )
+    ),
+    // The sidebar's pull button; the graph tab folds pull into its fetch menu.
+    "ti-arrow-down": "\\ea16"
+  };
   const font = fs.readFileSync(
     require.resolve("@tabler/icons-webfont/dist/fonts/tabler-icons.woff2")
   );
@@ -85,12 +92,20 @@ function writeTablerIconsCss() {
   fs.writeFileSync(path.join(__dirname, "out", "tabler-icons.css"), css);
 }
 
+/** Ships the sidebar's stylesheet, which lays the shared widgets out as stacked sections. */
+function copySidebarStyles() {
+  fs.copyFileSync(
+    path.join(__dirname, "src", "webview", "sidebar", "sidebar.css"),
+    path.join(__dirname, "out", "sidebar.css")
+  );
+}
+
 const aliasPlugin = {
   name: "alias",
   setup(build) {
     // The shared packages are not folders under src, so they resolve by
     // package name and keep their own boundary.
-    build.onResolve({ filter: /^@an-dr\/commits-(core|webview-shell)\// }, async (args) => {
+    build.onResolve({ filter: /^@an-dr\/commits-(core-[a-z-]+|webview-shell)\// }, async (args) => {
       const [prefix, folder] = SHARED_ALIASES.find(([p]) => args.path.startsWith(p));
       const resolved = path.join(folder, args.path.slice(prefix.length));
       return build.resolve(resolved, { kind: args.kind, resolveDir: path.dirname(resolved) });
@@ -104,7 +119,7 @@ const aliasPlugin = {
 
 /** Stops with the fix when the vendor/commits submodule was never checked out. */
 function requireSharedPackages() {
-  if (!fs.existsSync(path.join(SHARED_PACKAGES, "core", "src"))) {
+  if (!fs.existsSync(path.join(SHARED_PACKAGES, "core-backend", "src"))) {
     console.error(
       "✘ vendor/commits is empty. Check out the shared packages first:\n" +
         "    git submodule update --init extensions/an-dr-com-mit-s/vendor/commits"
@@ -143,6 +158,19 @@ async function main() {
     plugins: [aliasPlugin, esbuildProblemMatcherPlugin]
   });
 
+  const sidebar = await esbuild.context({
+    entryPoints: ["src/webview/sidebar/main.ts"],
+    bundle: true,
+    format: "iife",
+    minify: production,
+    sourcemap: !production,
+    sourcesContent: false,
+    target: "es2020",
+    outfile: "out/sidebar.js",
+    logLevel: "silent",
+    plugins: [aliasPlugin, esbuildProblemMatcherPlugin]
+  });
+
   // Git spawns this one as its own process, so it is a separate entry point
   // rather than part of the extension bundle.
   const askpass = await esbuild.context({
@@ -162,14 +190,17 @@ async function main() {
   copyAskpassShellWrapper();
   copyWebviewStyles();
   writeTablerIconsCss();
+  copySidebarStyles();
 
   if (watch) {
-    await Promise.all([extension.watch(), webview.watch(), askpass.watch()]);
+    await Promise.all([extension.watch(), webview.watch(), sidebar.watch(), askpass.watch()]);
   } else {
     await extension.rebuild();
     await extension.dispose();
     await webview.rebuild();
     await webview.dispose();
+    await sidebar.rebuild();
+    await sidebar.dispose();
     await askpass.rebuild();
     await askpass.dispose();
   }

@@ -1,4 +1,4 @@
-import { escapeHtml, unescapeHtml } from "@an-dr/commits-core/webview/utils/html";
+import { escapeHtml, unescapeHtml } from "@an-dr/commits-core-ui-widgets/utils/html";
 import { describe, expect, it } from "vitest";
 
 describe("escapeHtml", () => {

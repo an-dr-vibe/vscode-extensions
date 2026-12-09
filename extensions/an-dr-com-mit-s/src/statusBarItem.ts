@@ -1,4 +1,4 @@
-import type { GitChangeCounts } from "@an-dr/commits-core/data-source/models";
+import type { GitChangeCounts } from "@an-dr/commits-core-protocol/models";
 import * as vscode from "vscode";
 
 import { Config } from "@/config";

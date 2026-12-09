@@ -1,7 +1,7 @@
 import {
   getCommittedAuthorInitials,
   getCommittedInitialsBackgroundColor
-} from "@an-dr/commits-core/webview/utils/committedColumn";
+} from "@an-dr/commits-core-ui-widgets/utils/committedColumn";
 import { describe, expect, it } from "vitest";
 
 describe("getCommittedAuthorInitials", () => {

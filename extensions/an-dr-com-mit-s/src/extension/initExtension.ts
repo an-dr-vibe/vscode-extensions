@@ -1,7 +1,7 @@
 import * as path from "path";
 
-import { gitClientFactory } from "@an-dr/commits-core/backend/gitClient";
-import { findGitRepos } from "@an-dr/commits-core/backend/queries/repoSearch";
+import { gitClientFactory } from "@an-dr/commits-core-backend/gitClient";
+import { findGitRepos } from "@an-dr/commits-core-backend/queries/repoSearch";
 import * as vscode from "vscode";
 
 import { createAskpass } from "@/askpass/askpass";

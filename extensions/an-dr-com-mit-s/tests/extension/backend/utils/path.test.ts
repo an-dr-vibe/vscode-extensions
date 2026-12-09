@@ -2,7 +2,7 @@ import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
 
-import { doesPathExist, getPathFromStr, isDirectory } from "@an-dr/commits-core/backend/utils/path";
+import { doesPathExist, getPathFromStr, isDirectory } from "@an-dr/commits-core-backend/utils/path";
 import { afterEach, describe, expect, it } from "vitest";
 
 const cleanup: string[] = [];

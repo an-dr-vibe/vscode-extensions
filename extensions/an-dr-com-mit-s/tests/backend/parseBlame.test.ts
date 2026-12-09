@@ -1,4 +1,4 @@
-import { parseBlameIncrementalOutput } from "@an-dr/commits-core/data-source/parsers";
+import { parseBlameIncrementalOutput } from "@an-dr/commits-core-backend/parsers/parsers";
 import { describe, expect, it } from "vitest";
 
 const HASH = "a".repeat(40);

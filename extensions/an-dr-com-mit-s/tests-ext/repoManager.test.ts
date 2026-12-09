@@ -1,7 +1,7 @@
 import * as assert from "node:assert";
 import * as fs from "node:fs";
 
-import { GitRepoSet } from "@an-dr/commits-core/types";
+import { GitRepoSet } from "@an-dr/commits-core-protocol/types";
 
 import { Config } from "@/config";
 import { ExtensionState } from "@/extensionState";

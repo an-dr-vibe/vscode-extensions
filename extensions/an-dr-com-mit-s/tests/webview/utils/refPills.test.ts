@@ -1,4 +1,4 @@
-import { renderTagPill } from "@an-dr/commits-core/webview/utils/refPills";
+import { renderTagPill } from "@an-dr/commits-core-ui-widgets/utils/refPills";
 import { describe, expect, it } from "vitest";
 
 describe("renderTagPill", () => {

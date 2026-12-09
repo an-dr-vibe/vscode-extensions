@@ -14,14 +14,15 @@ describe("observeExternalUrls", () => {
       '<a href="https://example.test/docs"><span id="label">Documentation</span></a>';
     // resetModules gives this import a fresh module graph, so the transport
     // has to be installed into that graph rather than an earlier one.
-    const { setWebviewHost } = await import("@an-dr/commits-core/webview/utils/host");
+    const { setWebviewHost } = await import("@an-dr/commits-core-ui-widgets/utils/host");
     setWebviewHost({
       postMessage: (message) => void vscode.sentMessages.push(message),
       getState: () => null,
       setState: () => undefined,
       getStyleValue: () => ""
     });
-    const { observeExternalUrls } = await import("@an-dr/commits-core/webview/observers/urlEvents");
+    const { observeExternalUrls } =
+      await import("@an-dr/commits-core-ui-graph-view/observers/urlEvents");
     const dispose = observeExternalUrls();
     const event = new MouseEvent("click", { bubbles: true, cancelable: true });
 
@@ -39,14 +40,15 @@ describe("observeExternalUrls", () => {
     document.body.innerHTML = '<a id="link" href="command:unsafe">Unsupported</a>';
     // resetModules gives this import a fresh module graph, so the transport
     // has to be installed into that graph rather than an earlier one.
-    const { setWebviewHost } = await import("@an-dr/commits-core/webview/utils/host");
+    const { setWebviewHost } = await import("@an-dr/commits-core-ui-widgets/utils/host");
     setWebviewHost({
       postMessage: (message) => void vscode.sentMessages.push(message),
       getState: () => null,
       setState: () => undefined,
       getStyleValue: () => ""
     });
-    const { observeExternalUrls } = await import("@an-dr/commits-core/webview/observers/urlEvents");
+    const { observeExternalUrls } =
+      await import("@an-dr/commits-core-ui-graph-view/observers/urlEvents");
     observeExternalUrls();
     const event = new MouseEvent("click", { bubbles: true, cancelable: true });
     const link = document.getElementById("link")!;

@@ -1,5 +1,5 @@
-import type { WorkspacePort } from "@an-dr/commits-core/host/port";
-import type { GitRepoSet } from "@an-dr/commits-core/types";
+import type { WorkspacePort } from "@an-dr/commits-core-protocol/host/port";
+import type { GitRepoSet } from "@an-dr/commits-core-protocol/types";
 import { describe, expect, it, vi } from "vitest";
 
 import type { DataSource } from "@/dataSource";

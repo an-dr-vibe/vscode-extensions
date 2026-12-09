@@ -1,4 +1,4 @@
-import { abbrevCommit } from "@an-dr/commits-core/backend/utils/string";
+import { abbrevCommit } from "@an-dr/commits-core-backend/utils/string";
 import { describe, expect, it } from "vitest";
 
 describe("abbrevCommit", () => {

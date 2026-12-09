@@ -3,7 +3,7 @@ import {
   hideContextMenuIfOpen,
   isContextMenuOpen,
   showContextMenu
-} from "@an-dr/commits-core/webview/contextMenu";
+} from "@an-dr/commits-core-ui-widgets/contextMenu";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { viewStateFixture } from "./fixtures";

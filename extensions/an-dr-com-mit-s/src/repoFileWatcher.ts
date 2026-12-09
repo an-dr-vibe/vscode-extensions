@@ -1,4 +1,4 @@
-import type { Disposable, WatcherPort } from "@an-dr/commits-core/host/port";
+import type { Disposable, WatcherPort } from "@an-dr/commits-core-protocol/host/port";
 
 const fileChangeRegex =
   /(^\.git\/(config|index|HEAD|refs\/stash|refs\/heads\/.*|refs\/remotes\/.*|refs\/tags\/.*)$)|(^(?!\.git).*$)|(^\.git[^/]+$)/;

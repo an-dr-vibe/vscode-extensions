@@ -14,7 +14,10 @@
     "esModuleInterop": true,
     "baseUrl": ".",
     "paths": {
-      "@an-dr/commits-core/*": ["vendor/commits/packages/core/src/*"],
+      "@an-dr/commits-core-protocol/*": ["vendor/commits/packages/core-protocol/src/*"],
+      "@an-dr/commits-core-backend/*": ["vendor/commits/packages/core-backend/src/*"],
+      "@an-dr/commits-core-ui-widgets/*": ["vendor/commits/packages/core-ui-widgets/src/*"],
+      "@an-dr/commits-core-ui-graph-view/*": ["vendor/commits/packages/core-ui-graph-view/src/*"],
       "@an-dr/commits-webview-shell/assets/*": ["vendor/commits/packages/webview-shell/assets/*"],
       "@an-dr/commits-webview-shell/*": ["vendor/commits/packages/webview-shell/src/*"],
       "@/*": ["src/*"],

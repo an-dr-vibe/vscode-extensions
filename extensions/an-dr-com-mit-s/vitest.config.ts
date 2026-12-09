@@ -4,8 +4,20 @@ import { defineConfig } from "vitest/config";
 
 const alias = [
   {
-    find: /^@an-dr\/commits-core\//,
-    replacement: path.resolve(__dirname, "vendor/commits/packages/core/src") + "/"
+    find: /^@an-dr\/commits-core-protocol\//,
+    replacement: path.resolve(__dirname, "vendor/commits/packages/core-protocol/src") + "/"
+  },
+  {
+    find: /^@an-dr\/commits-core-backend\//,
+    replacement: path.resolve(__dirname, "vendor/commits/packages/core-backend/src") + "/"
+  },
+  {
+    find: /^@an-dr\/commits-core-ui-widgets\//,
+    replacement: path.resolve(__dirname, "vendor/commits/packages/core-ui-widgets/src") + "/"
+  },
+  {
+    find: /^@an-dr\/commits-core-ui-graph-view\//,
+    replacement: path.resolve(__dirname, "vendor/commits/packages/core-ui-graph-view/src") + "/"
   },
   {
     find: /^@an-dr\/commits-webview-shell\/assets\//,

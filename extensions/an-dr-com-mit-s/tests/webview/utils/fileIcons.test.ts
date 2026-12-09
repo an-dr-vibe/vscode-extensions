@@ -1,4 +1,4 @@
-import { resolveFileIcon } from "@an-dr/commits-core/webview/utils/fileIcons";
+import { resolveFileIcon } from "@an-dr/commits-core-ui-widgets/utils/fileIcons";
 import { describe, expect, it } from "vitest";
 
 const icons = {

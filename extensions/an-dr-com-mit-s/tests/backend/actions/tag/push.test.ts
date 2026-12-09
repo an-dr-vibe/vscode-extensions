@@ -3,7 +3,7 @@ import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
 
-import { pushTag } from "@an-dr/commits-core/backend/actions/tag";
+import { pushTag } from "@an-dr/commits-core-backend/actions/tag";
 import { simpleGit } from "simple-git";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 

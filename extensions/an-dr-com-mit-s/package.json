@@ -32,7 +32,10 @@
   },
   "publisher": "an-dr",
   "workspaces": [
-    "vendor/commits/packages/core",
+    "vendor/commits/packages/core-protocol",
+    "vendor/commits/packages/core-backend",
+    "vendor/commits/packages/core-ui-widgets",
+    "vendor/commits/packages/core-ui-graph-view",
     "vendor/commits/packages/webview-shell"
   ],
   "main": "./out/extension.js",
@@ -55,7 +58,10 @@
     "l10n:check": "npm run l10n:export && git diff --exit-code ./l10n/bundle.l10n.json && node scripts/check-l10n.js"
   },
   "dependencies": {
-    "@an-dr/commits-core": "*",
+    "@an-dr/commits-core-backend": "*",
+    "@an-dr/commits-core-protocol": "*",
+    "@an-dr/commits-core-ui-graph-view": "*",
+    "@an-dr/commits-core-ui-widgets": "*",
     "@an-dr/commits-webview-shell": "*",
     "simple-git": "^3.36.0"
   },
@@ -159,21 +165,6 @@
         {
           "command": "an-dr-com-mit-s.view",
           "group": "navigation@0",
-          "when": "view == an-dr-com-mit-s.sidebar"
-        },
-        {
-          "command": "an-dr-com-mit-s.fetch",
-          "group": "navigation@1",
-          "when": "view == an-dr-com-mit-s.sidebar"
-        },
-        {
-          "command": "an-dr-com-mit-s.pull",
-          "group": "navigation@2",
-          "when": "view == an-dr-com-mit-s.sidebar"
-        },
-        {
-          "command": "an-dr-com-mit-s.push",
-          "group": "navigation@3",
           "when": "view == an-dr-com-mit-s.sidebar"
         }
       ]

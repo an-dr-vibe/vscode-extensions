@@ -1,5 +1,5 @@
-import type { GitCommitNode } from "@an-dr/commits-core/backend/types";
-import { UNCOMMITTED } from "@an-dr/commits-core/webview/utils/graphConstants";
+import type { GitCommitNode } from "@an-dr/commits-core-protocol/git";
+import { UNCOMMITTED } from "@an-dr/commits-core-ui-widgets/utils/graphConstants";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 
 import { viewStateFixture } from "./fixtures";

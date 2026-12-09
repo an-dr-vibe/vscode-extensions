@@ -1,8 +1,8 @@
 import * as fs from "node:fs";
 
-import { getPathFromStr } from "@an-dr/commits-core/backend/utils/path";
-import type { KeyValueStore, StoragePort } from "@an-dr/commits-core/host/port";
-import { Avatar, AvatarCache, GitRepoSet } from "@an-dr/commits-core/types";
+import { getPathFromStr } from "@an-dr/commits-core-backend/utils/path";
+import type { KeyValueStore, StoragePort } from "@an-dr/commits-core-protocol/host/port";
+import { Avatar, AvatarCache, GitRepoSet } from "@an-dr/commits-core-protocol/types";
 
 import { getVersionedStateKey, shouldReadStagingLegacyState } from "@/constant/const";
 

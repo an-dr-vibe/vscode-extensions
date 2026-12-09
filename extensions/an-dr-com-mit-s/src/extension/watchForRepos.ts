@@ -1,4 +1,4 @@
-import { findGitRepos } from "@an-dr/commits-core/backend/queries/repoSearch";
+import { findGitRepos } from "@an-dr/commits-core-backend/queries/repoSearch";
 import * as vscode from "vscode";
 
 import { EXTENSION_NAME, getConfigKey, getVersionedStateKey } from "@/constant/const";

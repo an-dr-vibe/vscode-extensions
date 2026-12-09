@@ -7,9 +7,9 @@ import {
   discardFiles,
   stageFiles,
   unstageFiles
-} from "@an-dr/commits-core/backend/actions/workingTree";
-import { fullDiffContent } from "@an-dr/commits-core/backend/queries/fullDiffContent";
-import { workingTreeChanges } from "@an-dr/commits-core/backend/queries/workingTreeChanges";
+} from "@an-dr/commits-core-backend/actions/workingTree";
+import { fullDiffContent } from "@an-dr/commits-core-backend/queries/fullDiffContent";
+import { workingTreeChanges } from "@an-dr/commits-core-backend/queries/workingTreeChanges";
 import { simpleGit } from "simple-git";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 

@@ -9,7 +9,7 @@
     "./webview/**/*.ts",
     "../src/extension/**/*.ts",
     "../src/webview/**/*.ts",
-    "../vendor/commits/packages/core/src/**/*.ts"
+    "../vendor/commits/packages/core-*/src/**/*.ts"
   ],
   "exclude": ["../vendor/commits/**/*.test.ts"]
 }

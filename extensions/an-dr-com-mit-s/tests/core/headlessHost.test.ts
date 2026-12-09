@@ -2,10 +2,10 @@ import * as cp from "node:child_process";
 import * as fs from "node:fs";
 import * as path from "node:path";
 
-import { commitComparison } from "@an-dr/commits-core/backend/queries/commitComparison";
-import { fullDiffContent } from "@an-dr/commits-core/backend/queries/fullDiffContent";
-import { loadCommits } from "@an-dr/commits-core/backend/queries/loadCommits";
-import { createMemoryHost } from "@an-dr/commits-core/host/memoryHost";
+import { createMemoryHost } from "@an-dr/commits-core-backend/host/memoryHost";
+import { commitComparison } from "@an-dr/commits-core-backend/queries/commitComparison";
+import { fullDiffContent } from "@an-dr/commits-core-backend/queries/fullDiffContent";
+import { loadCommits } from "@an-dr/commits-core-backend/queries/loadCommits";
 import { simpleGit } from "simple-git";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 

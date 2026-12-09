@@ -1,5 +1,5 @@
-import { findGitRepos } from "@an-dr/commits-core/backend/queries/repoSearch";
-import { getGitVersion } from "@an-dr/commits-core/backend/utils/git";
+import { findGitRepos } from "@an-dr/commits-core-backend/queries/repoSearch";
+import { getGitVersion } from "@an-dr/commits-core-backend/utils/git";
 import * as vscode from "vscode";
 
 import { initExtension } from "@/extension/initExtension";

@@ -1,4 +1,4 @@
-import type { GitClient } from "@an-dr/commits-core/backend/gitClient";
+import type { GitClient } from "@an-dr/commits-core-backend/gitClient";
 import { describe, expect, it, vi } from "vitest";
 
 import { DataSource } from "@/dataSource";

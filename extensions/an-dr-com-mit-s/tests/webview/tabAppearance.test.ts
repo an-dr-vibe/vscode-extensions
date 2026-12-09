@@ -1,5 +1,5 @@
-import type { GitCommitNode } from "@an-dr/commits-core/backend/types";
-import type * as GG from "@an-dr/commits-core/types";
+import type { GitCommitNode } from "@an-dr/commits-core-protocol/git";
+import type * as GG from "@an-dr/commits-core-protocol/types";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { createVscodeMock, receive, setupHtml } from "./setup";

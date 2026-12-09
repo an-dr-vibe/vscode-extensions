@@ -1,4 +1,7 @@
-import { CommitSelection, readSelectionGesture } from "@an-dr/commits-core/webview/commitSelection";
+import {
+  CommitSelection,
+  readSelectionGesture
+} from "@an-dr/commits-core-ui-graph-view/commitSelection";
 import { describe, expect, it } from "vitest";
 
 /** Table order runs newest-first, which is what makes index 2 older than 0. */

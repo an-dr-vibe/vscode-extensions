@@ -1,4 +1,8 @@
-import type { ConfigChangeEvent, ConfigPort, Disposable } from "@an-dr/commits-core/host/port";
+import type {
+  ConfigChangeEvent,
+  ConfigPort,
+  Disposable
+} from "@an-dr/commits-core-protocol/host/port";
 import * as vscode from "vscode";
 
 import { createConfig } from "@/config";

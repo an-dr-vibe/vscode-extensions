@@ -4,8 +4,8 @@ import * as path from "node:path";
 import {
   type InProgressAction,
   runInProgressOperation
-} from "@an-dr/commits-core/backend/actions/inProgress";
-import type { RepoInProgressType } from "@an-dr/commits-core/backend/types";
+} from "@an-dr/commits-core-backend/actions/inProgress";
+import type { RepoInProgressType } from "@an-dr/commits-core-protocol/git";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { git, makeRepo } from "@tests/backend/helpers";

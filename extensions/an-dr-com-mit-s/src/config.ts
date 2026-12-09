@@ -1,6 +1,6 @@
-import { DateType } from "@an-dr/commits-core/backend/types";
-import type { ConfigChangeEvent, ConfigPort } from "@an-dr/commits-core/host/port";
-import { DateFormat, GitGraphViewState, GraphStyle } from "@an-dr/commits-core/types";
+import { DateType } from "@an-dr/commits-core-protocol/git";
+import type { ConfigChangeEvent, ConfigPort } from "@an-dr/commits-core-protocol/host/port";
+import { DateFormat, GitGraphViewState, GraphStyle } from "@an-dr/commits-core-protocol/types";
 
 import { EXTENSION_ID, TARGET_EXTENSION_ID } from "@/constant/const";
 import { LogLevel } from "@/host/logger";

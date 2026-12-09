@@ -1,4 +1,4 @@
-import type { GitCommitNode } from "@an-dr/commits-core/backend/types";
+import type { GitCommitNode } from "@an-dr/commits-core-protocol/git";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { FIXTURE_REPO, viewStateFixture } from "./fixtures";

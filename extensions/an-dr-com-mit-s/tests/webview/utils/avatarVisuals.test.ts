@@ -2,7 +2,7 @@ import {
   getAuthorVisual,
   renderAuthorVisualHtml,
   type AvatarConfig
-} from "@an-dr/commits-core/webview/utils/avatarVisuals";
+} from "@an-dr/commits-core-ui-widgets/utils/avatarVisuals";
 import { describe, expect, it } from "vitest";
 
 const baseConfig: AvatarConfig = {
