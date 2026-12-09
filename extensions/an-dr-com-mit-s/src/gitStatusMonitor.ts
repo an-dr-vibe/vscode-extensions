@@ -19,7 +19,11 @@ type StatusWatcher = Pick<RepoFileWatcher, "start" | "stop">;
 export interface RepoStatus {
   readonly repo: string | null;
   readonly branchName: string | null;
+  /** HEAD's commit, for a detached HEAD's label; null when unknown. */
+  readonly headHash: string | null;
   readonly counts: GitChangeCounts;
+  /** Commits to push and to pull against the upstream; null without one. */
+  readonly sync: { ahead: number; behind: number } | null;
 }
 
 /** Tracks the selected repository and refreshes its branch and dirty counts. */
@@ -30,6 +34,8 @@ export class GitStatusMonitor {
   private selectedRepo: string | null;
   private activeRepo: string | null = null;
   private branchName: string | null = null;
+  private headHash: string | null = null;
+  private sync: RepoStatus["sync"] = null;
   private counts: GitChangeCounts = EMPTY_COUNTS;
   private refreshSequence = 0;
   private readonly statusListeners = new Set<(status: RepoStatus) => void>();
@@ -52,7 +58,13 @@ export class GitStatusMonitor {
 
   /** Returns the last status emitted to the status bar. */
   public getStatus(): RepoStatus {
-    return { repo: this.activeRepo, branchName: this.branchName, counts: this.counts };
+    return {
+      repo: this.activeRepo,
+      branchName: this.branchName,
+      headHash: this.headHash,
+      counts: this.counts,
+      sync: this.sync
+    };
   }
 
   /** Subscribes to every status the status bar is given, such as the sidebar's badge. */
@@ -62,8 +74,8 @@ export class GitStatusMonitor {
   }
 
   private publish() {
-    this.statusBarItem.setRepoStatus(this.branchName, this.counts);
     const status = this.getStatus();
+    this.statusBarItem.setRepoStatus(status);
     for (const listener of this.statusListeners) {
       listener(status);
     }
@@ -113,6 +125,8 @@ export class GitStatusMonitor {
 
     this.activeRepo = next;
     this.branchName = null;
+    this.headHash = null;
+    this.sync = null;
     this.counts = EMPTY_COUNTS;
     this.refreshSequence++;
     this.publish();
@@ -145,15 +159,18 @@ export class GitStatusMonitor {
       return;
     }
     const sequence = ++this.refreshSequence;
-    const [head, counts] = await Promise.all([
+    const [head, counts, sync] = await Promise.all([
       this.dataSource.getHeadInfo(repo),
-      this.dataSource.getStatusCounts(repo)
+      this.dataSource.getStatusCounts(repo),
+      this.dataSource.getAheadBehind(repo)
     ]);
     if (sequence !== this.refreshSequence) {
       return;
     }
 
     this.branchName = head?.branchName || null;
+    this.headHash = head?.headHash ?? null;
+    this.sync = sync;
     this.counts = counts ?? EMPTY_COUNTS;
     this.publish();
   }

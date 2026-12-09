@@ -1,10 +1,10 @@
+import { createGit } from "@an-dr/commits-core-backend/gitClient";
 import { submoduleStatus } from "@an-dr/commits-core-backend/queries/submoduleStatus";
 import { isGitRepository } from "@an-dr/commits-core-backend/utils/git";
 import { getPathFromStr } from "@an-dr/commits-core-backend/utils/path";
 import { evalPromises } from "@an-dr/commits-core-backend/utils/promise";
 import type { SubmoduleView } from "@an-dr/commits-core-protocol/models";
 import { GitRepoSet, GitRepoState } from "@an-dr/commits-core-protocol/types";
-import { simpleGit } from "simple-git";
 
 import { Config } from "@/config";
 import { ExtensionState } from "@/extensionState";
@@ -120,7 +120,7 @@ export function createRepoManager(
         continue;
       }
       scannedRoots.add(root);
-      void submoduleStatus(simpleGit({ baseDir: root, binary: config.gitPath() })).then((found) => {
+      void submoduleStatus(createGit(root, config.gitPath())).then((found) => {
         const before = JSON.stringify(submodules.get(root) ?? []);
         submodules.set(root, found);
         if (JSON.stringify(found) !== before && repos[root] !== undefined) {

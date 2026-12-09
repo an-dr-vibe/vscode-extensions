@@ -2,7 +2,7 @@ import { spawn } from "node:child_process";
 import * as fs from "node:fs/promises";
 import * as path from "node:path";
 
-import type { GitClient } from "@an-dr/commits-core-backend/gitClient";
+import { createGit, type GitClient } from "@an-dr/commits-core-backend/gitClient";
 import { parseBlameIncrementalOutput } from "@an-dr/commits-core-backend/parsers/parsers";
 import { loadBranches } from "@an-dr/commits-core-backend/queries/loadBranches";
 import { loadCommits } from "@an-dr/commits-core-backend/queries/loadCommits";
@@ -15,7 +15,6 @@ import {
   GitWorkingTreeChange,
   HeadInfo
 } from "@an-dr/commits-core-protocol/models";
-import { simpleGit } from "simple-git";
 import type { FileStatusResult, SimpleGit } from "simple-git";
 import * as vscode from "vscode";
 
@@ -47,10 +46,6 @@ function toLines(stdout: string): string[] {
     .split(/\r?\n/)
     .map((line) => line.trim())
     .filter((line) => line !== "");
-}
-
-function createGit(repo: string, gitPath: string) {
-  return simpleGit({ baseDir: repo, binary: gitPath, maxConcurrentProcesses: 6, trimmed: false });
 }
 
 function mapStatus(code: string): GitWorkingTreeChange["status"] {
@@ -122,6 +117,69 @@ export class DataSource {
       return { branchName, headHash, upstreamRemote, upstreamRef, remoteNames };
     } catch {
       return null;
+    }
+  }
+
+  /**
+   * Counts the commits HEAD has that its upstream lacks (ahead) and the other
+   * way round (behind). Null when the branch has no upstream or Git fails.
+   */
+  public async getAheadBehind(repo: string): Promise<{ ahead: number; behind: number } | null> {
+    const git = this.gitFactory(repo, this.getGitPath());
+    try {
+      const stdout = await git.raw(["rev-list", "--left-right", "--count", "HEAD...@{upstream}"]);
+      const [ahead, behind] = stdout.trim().split(/\s+/).map(Number);
+      return Number.isFinite(ahead) && Number.isFinite(behind) ? { ahead, behind } : null;
+    } catch {
+      return null;
+    }
+  }
+
+  /** Local and remote-tracking branch names, for a checkout picker. */
+  public async listBranches(repo: string): Promise<{ local: string[]; remote: string[] } | null> {
+    const git = this.gitFactory(repo, this.getGitPath());
+    try {
+      const stdout = await git.raw([
+        "for-each-ref",
+        "--format=%(refname)",
+        "refs/heads",
+        "refs/remotes"
+      ]);
+      const local: string[] = [];
+      const remote: string[] = [];
+      for (const ref of toLines(stdout)) {
+        if (ref.startsWith("refs/heads/")) {
+          local.push(ref.substring("refs/heads/".length));
+        } else if (!ref.endsWith("/HEAD")) {
+          remote.push(ref.substring("refs/remotes/".length));
+        }
+      }
+      return { local, remote };
+    } catch {
+      return null;
+    }
+  }
+
+  /**
+   * Checks out a branch: a local one as is, a remote one as a new local
+   * tracking branch, or a new branch from HEAD. Resolves to Git's error or null.
+   */
+  public async checkout(
+    repo: string,
+    target: { kind: "local" | "remote" | "new"; name: string }
+  ): Promise<string | null> {
+    const git = this.gitFactory(repo, this.getGitPath());
+    const args =
+      target.kind === "local"
+        ? ["checkout", target.name]
+        : target.kind === "remote"
+          ? ["checkout", "--track", target.name]
+          : ["checkout", "-b", target.name];
+    try {
+      await git.raw(args);
+      return null;
+    } catch (error) {
+      return error instanceof Error ? error.message : String(error);
     }
   }
 

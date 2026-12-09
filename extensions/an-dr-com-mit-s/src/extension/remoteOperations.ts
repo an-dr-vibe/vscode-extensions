@@ -24,7 +24,10 @@ export type RunRemoteOperation = (
  */
 const EXCLUDED_ENV_KEYS = new Set(["EDITOR", "GIT_EDITOR", "VISUAL", "PAGER", "GIT_PAGER"]);
 
-/** The child environment: the host's, minus editors, plus askpass. */
+/**
+ * The child environment: the host's, minus editors, plus askpass, with
+ * optional locks off like every other Git call (see gitEnvironment).
+ */
 function buildChildEnvironment(env: Readonly<Record<string, string>>) {
   const childEnv: Record<string, string> = {};
   for (const [key, value] of Object.entries(process.env)) {
@@ -32,7 +35,7 @@ function buildChildEnvironment(env: Readonly<Record<string, string>>) {
       childEnv[key] = value;
     }
   }
-  return { ...childEnv, ...env };
+  return { ...childEnv, GIT_OPTIONAL_LOCKS: "0", ...env };
 }
 
 /**

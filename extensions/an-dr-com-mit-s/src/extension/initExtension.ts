@@ -19,6 +19,7 @@ import {
   runRemoteOperationWithGit
 } from "@/extension/remoteOperations";
 import { createRepositoryCommands } from "@/extension/repositoryCommands";
+import { registerStatusBarCommands } from "@/extension/statusBarCommands";
 import { ExtensionState } from "@/extensionState";
 import { GitStatusMonitor } from "@/gitStatusMonitor";
 import { logger } from "@/host/logger";
@@ -27,7 +28,6 @@ import { vscodeWorkspacePort } from "@/host/vscodeHostPorts";
 import { createVscodeStoragePort } from "@/host/vscodeStoragePort";
 import { InlineBlameController } from "@/inlineBlame";
 import { createRepoManager } from "@/repoManager";
-import { StatusBarButtons } from "@/statusBarButtons";
 import { StatusBarItem } from "@/statusBarItem";
 import { showErrorMessage } from "@/utils";
 
@@ -94,19 +94,7 @@ export function initExtension(
       () => askpassEnv,
       runRemoteOperationWithGit(config.gitPath)
     );
-    const statusBarButtons = new StatusBarButtons(config);
-    statusBarButtons.setHasRepos(repos.length > 0);
-    ctx.subscriptions.push(
-      statusBarButtons,
-      repoManager.onDidChangeRepos((current) =>
-        statusBarButtons.setHasRepos(Object.keys(current).length > 0)
-      ),
-      vscodeConfigPort.onDidChange((e) => {
-        if (e.affects(EXTENSION_ID, "statusBarButtons")) {
-          statusBarButtons.refresh();
-        }
-      })
-    );
+    ctx.subscriptions.push(...registerStatusBarCommands(repoManager, gitStatusMonitor, dataSource));
 
     const credentialGit = createCredentialGit(config.gitPath);
     ctx.subscriptions.push(

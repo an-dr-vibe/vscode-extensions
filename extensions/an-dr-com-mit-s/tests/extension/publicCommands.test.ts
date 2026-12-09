@@ -76,7 +76,7 @@ describe("public commands", () => {
 
     await mock.registered.get("an-dr-com-mit-s.version")?.();
 
-    expect(mock.showInformationMessage).toHaveBeenCalledWith("an-dr: Commits (MIT) version 1.2.3", {
+    expect(mock.showInformationMessage).toHaveBeenCalledWith("an-dr: Commits version 1.2.3", {
       modal: true
     });
   });

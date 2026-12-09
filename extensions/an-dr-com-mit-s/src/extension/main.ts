@@ -19,7 +19,7 @@ export async function activate(ctx: vscode.ExtensionContext) {
       }
     })
   );
-  logger.log("Starting an-dr: Commits (MIT) ...");
+  logger.log("Starting an-dr: Commits ...");
 
   const gitPath = config.gitPath();
   const gitVersion = await getGitVersion(gitPath);
@@ -39,7 +39,7 @@ export async function activate(ctx: vscode.ExtensionContext) {
   if (repoDirs.length > 0) {
     logger.log(`Found ${repoDirs.length} repo(s)`);
     initExtension(ctx, repoDirs, statusBarItem);
-    logger.log("Started an-dr: Commits (MIT) - Ready to use!");
+    logger.log("Started an-dr: Commits - Ready to use!");
     return;
   }
 

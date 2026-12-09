@@ -1,6 +1,6 @@
 {
   "name": "an-dr-com-mit-s",
-  "displayName": "an-dr: Commits (MIT)",
+  "displayName": "an-dr: Commits",
   "version": "3.0.0",
   "description": "%description%",
   "categories": [
@@ -86,7 +86,7 @@
   "contributes": {
     "commands": [
       {
-        "category": "an-dr: Commits (MIT)",
+        "category": "an-dr: Commits",
         "command": "an-dr-com-mit-s.view",
         "title": "%command.view%",
         "icon": {
@@ -95,45 +95,45 @@
         }
       },
       {
-        "category": "an-dr: Commits (MIT)",
+        "category": "an-dr: Commits",
         "command": "an-dr-com-mit-s.addGitRepository",
         "title": "%command.addGitRepository%"
       },
       {
-        "category": "an-dr: Commits (MIT)",
+        "category": "an-dr: Commits",
         "command": "an-dr-com-mit-s.clearAvatarCache",
         "title": "%command.clearAvatarCache%"
       },
       {
-        "category": "an-dr: Commits (MIT)",
+        "category": "an-dr: Commits",
         "command": "an-dr-com-mit-s.fetch",
         "title": "%command.fetch%",
         "icon": "$(cloud-download)"
       },
       {
-        "category": "an-dr: Commits (MIT)",
+        "category": "an-dr: Commits",
         "command": "an-dr-com-mit-s.pull",
         "title": "%command.pull%",
         "icon": "$(arrow-down)"
       },
       {
-        "category": "an-dr: Commits (MIT)",
+        "category": "an-dr: Commits",
         "command": "an-dr-com-mit-s.push",
         "title": "%command.push%",
         "icon": "$(arrow-up)"
       },
       {
-        "category": "an-dr: Commits (MIT)",
+        "category": "an-dr: Commits",
         "command": "an-dr-com-mit-s.removeGitRepository",
         "title": "%command.removeGitRepository%"
       },
       {
-        "category": "an-dr: Commits (MIT)",
+        "category": "an-dr: Commits",
         "command": "an-dr-com-mit-s.version",
         "title": "%command.version%"
       },
       {
-        "category": "an-dr: Commits (MIT)",
+        "category": "an-dr: Commits",
         "command": "an-dr-com-mit-s.openFile",
         "title": "%command.openFile%"
       }
@@ -171,7 +171,7 @@
     },
     "configuration": {
       "type": "object",
-      "title": "an-dr: Commits (MIT)",
+      "title": "an-dr: Commits",
       "properties": {
         "an-dr-com-mit-s.autoCenterCommitDetailsView": {
           "type": "boolean",
@@ -343,43 +343,15 @@
           "default": true,
           "description": "%config.showStatusBarItem%"
         },
-        "an-dr-com-mit-s.statusBarButtons.fetch": {
-          "type": "boolean",
-          "default": true,
-          "description": "Show a Fetch button in the status bar while a repository is open."
-        },
-        "an-dr-com-mit-s.statusBarButtons.pull": {
-          "type": "boolean",
-          "default": true,
-          "description": "Show a Pull button in the status bar while a repository is open."
-        },
-        "an-dr-com-mit-s.statusBarButtons.push": {
-          "type": "boolean",
-          "default": true,
-          "description": "Show a Push button in the status bar while a repository is open."
-        },
         "an-dr-com-mit-s.statusBarIconOnly": {
           "type": "boolean",
-          "default": true,
-          "description": "Show only the status bar icon, without the extension name."
+          "default": false,
+          "description": "Show only icons in the repository and branch status bar items, without their names."
         },
         "an-dr-com-mit-s.showUncommittedChanges": {
           "type": "boolean",
           "default": true,
           "description": "%config.showUncommittedChanges%"
-        },
-        "an-dr-com-mit-s.tabIconColourTheme": {
-          "type": "string",
-          "enum": [
-            "colour",
-            "grey"
-          ],
-          "enumDescriptions": [
-            "%config.tabIconColourTheme.colour%",
-            "%config.tabIconColourTheme.grey%"
-          ],
-          "default": "colour",
-          "description": "%config.tabIconColourTheme%"
         },
         "an-dr-com-mit-s.blame.inlineMessageEnabled": {
           "type": "boolean",
@@ -563,7 +535,7 @@
           "type": "webview",
           "id": "an-dr-com-mit-s.sidebar",
           "name": "Commits",
-          "icon": "resources/webview-icon.svg",
+          "icon": "resources/activitybar-icon.svg",
           "contextualTitle": "Commits"
         }
       ]

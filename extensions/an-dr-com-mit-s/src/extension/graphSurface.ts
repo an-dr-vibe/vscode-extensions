@@ -40,6 +40,44 @@ export interface GraphServices {
   credentialGit: (repo: string) => SimpleGit;
 }
 
+/**
+ * Webview commands that change the repository. When one finishes in a
+ * surface, every other surface refreshes. Queries are left out on purpose: a
+ * refresh sends queries, and counting them would make surfaces wake each
+ * other in a loop.
+ */
+const REPO_CHANGING_COMMANDS: ReadonlySet<string> = new Set([
+  "addTag",
+  "checkoutBranch",
+  "checkoutCommit",
+  "cherrypickCommit",
+  "createBranch",
+  "deleteBranch",
+  "deleteTag",
+  "stageFiles",
+  "unstageFiles",
+  "discardFiles",
+  "commitChanges",
+  "mergeBranch",
+  "mergeCommit",
+  "pushTag",
+  "pushBranch",
+  "addRemote",
+  "renameRemote",
+  "removeRemote",
+  "setRemoteUrl",
+  "setDefaultRemote",
+  "rebase",
+  "renameBranch",
+  "resetToCommit",
+  "revertCommit",
+  "remoteOperation",
+  "inProgressAction"
+]);
+
+/** Each surface's listener for a repository-changing command run in a surface, given that surface. */
+const repoChangeListeners = new Set<(source: object) => void>();
+
 /** The webview options a graph host needs: scripts on, and only out/ readable. */
 export function graphWebviewOptions(extensionPath: string): vscode.WebviewOptions {
   return {
@@ -76,7 +114,41 @@ export function attachGraphSurface(
       post({ command: "refresh" });
     }
   });
-  bridge = webviewBridgeFactory(host.webview, repoFileWatcher);
+  const surfaceId = {};
+  bridge = webviewBridgeFactory(host.webview, repoFileWatcher, (command) => {
+    if (REPO_CHANGING_COMMANDS.has(command)) {
+      for (const listener of repoChangeListeners) {
+        listener(surfaceId);
+      }
+      services.gitStatusMonitor.refreshStatus();
+    }
+  });
+  // A Git action in another surface -- a reset in the tab, a commit in the
+  // sidebar -- reaches this one directly. Its file watcher cannot be relied on
+  // for that: changes inside .git alone, such as a mixed reset, often go
+  // unreported by VS Code's watcher.
+  const onRepoChanged = (source: object) => {
+    if (source !== surfaceId && host.visible) {
+      post({ command: "refresh" });
+    }
+  };
+  repoChangeListeners.add(onRepoChanged);
+  disposables.push({ dispose: () => repoChangeListeners.delete(onRepoChanged) });
+
+  // One repository selection for the whole extension: the status monitor holds
+  // it, every view's selector and the status bar picker set it, and each view
+  // switches to it when it changes elsewhere.
+  let followedRepo = services.gitStatusMonitor.getStatus().repo;
+  disposables.push(
+    services.gitStatusMonitor.onDidChangeStatus((status) => {
+      if (status.repo === null || status.repo === followedRepo) {
+        return;
+      }
+      followedRepo = status.repo;
+      post({ command: "loadRepos", repos: repoManager.getRepos(), lastActiveRepo: status.repo });
+    })
+  );
+
   disposables.push(avatarManager.registerBridge(post));
 
   const { onPanelShown } = registerMessageHandlers(bridge, {

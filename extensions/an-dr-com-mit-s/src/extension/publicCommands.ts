@@ -41,10 +41,9 @@ export function registerPublicCommands(
 
 async function showVersion(context: vscode.ExtensionContext) {
   const version = String(context.extension.packageJSON.version);
-  await vscode.window.showInformationMessage(
-    vscode.l10n.t("an-dr: Commits (MIT) version {0}", version),
-    { modal: true }
-  );
+  await vscode.window.showInformationMessage(vscode.l10n.t("an-dr: Commits version {0}", version), {
+    modal: true
+  });
 }
 
 async function openDiffFile(uri: unknown, dataSource: DataSource | null) {

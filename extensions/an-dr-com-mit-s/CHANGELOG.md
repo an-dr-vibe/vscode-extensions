@@ -4,11 +4,16 @@
 
 ### Changed
 
+- The extension is named an-dr: Commits, without (MIT), uses the Commits app logo, and shows a simplified one-colour version of it in the Activity Bar, the sidebar title bar and the graph tab; the tabIconColourTheme setting is gone
 - The Commits sidebar has its own icon in the Activity Bar instead of sitting in the Source Control sidebar
+- The sidebar shows the branch with ahead/behind counts, the current commit, the changes in a box of their own, and the commit form at the bottom; branches and the graph moved out to the editor tab
+- The commit form takes a title and a description, Commit waits for a title, and amend fills in the last commit's message
+- The graph tab's toolbar has separate Fetch and Pull buttons, ordered Fetch, Pull, Push, Refresh, and the filter box shrinks instead of sliding under them
+- The status bar shows the repository, the branch or detached commit, and the ahead/behind counts like VS Code's Git items; clicking them switches repository, checks out a branch, or pulls then pushes
 
 ### Added
 
-- A source-control sidebar in place of the copy of the graph, made of the graph tab's widgets: repository selector with submodules, branch panel with checkout, the checked-out branch's graph, and staging and committing changes
+- A source-control sidebar in place of the copy of the graph, made of the graph tab's widgets: repository selector with submodules, the checked-out branch and commit, and staging and committing changes
 - An open-the-graph button in the sidebar's title bar
 - A badge on the Activity Bar icon counting uncommitted changes
 
@@ -43,6 +48,7 @@ it leaves the 2.x extension untouched.
 
 ### Changed
 
+- The extension is named an-dr: Commits, without (MIT), uses the Commits app logo, and shows a simplified one-colour version of it in the Activity Bar, the sidebar title bar and the graph tab; the tabIconColourTheme setting is gone
 - Workspace state is stored under versioned keys and never writes the keys
   2.x uses, so rolling back to 2.x keeps its stored state intact
 
@@ -61,6 +67,7 @@ progress in `docs/roadmap/compatibility/transition-plan.md`.
 
 ### Changed
 
+- The extension is named an-dr: Commits, without (MIT), uses the Commits app logo, and shows a simplified one-colour version of it in the Activity Bar, the sidebar title bar and the graph tab; the tabIconColourTheme setting is gone
 - Optimize extension initialization logic
 - Replace the "Locate HEAD" button with a highlighted HEAD commit row in the graph
 - Status bar: add icons for the active and watching states
@@ -91,6 +98,7 @@ progress in `docs/roadmap/compatibility/transition-plan.md`.
 
 ### Changed
 
+- The extension is named an-dr: Commits, without (MIT), uses the Commits app logo, and shows a simplified one-colour version of it in the Activity Bar, the sidebar title bar and the graph tab; the tabIconColourTheme setting is gone
 - Extract webview bridge
 - Extract webview lifecycle
 
@@ -108,6 +116,7 @@ progress in `docs/roadmap/compatibility/transition-plan.md`.
 
 ### Changed
 
+- The extension is named an-dr: Commits, without (MIT), uses the Commits app logo, and shows a simplified one-colour version of it in the Activity Bar, the sidebar title bar and the graph tab; the tabIconColourTheme setting is gone
 - Migrate build system to esbuild and upgrade dependencies
 - Add oxlint linter and oxfmt formatter
 

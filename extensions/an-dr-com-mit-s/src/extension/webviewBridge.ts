@@ -3,7 +3,16 @@ import * as vscode from "vscode";
 
 import { RepoFileWatcher } from "@/repoFileWatcher";
 
-export function webviewBridgeFactory(webview: vscode.Webview, repoFileWatcher: RepoFileWatcher) {
+/**
+ * Connects a webview to its handlers. The surface's own file watcher is muted
+ * while a handler runs, so its own Git calls do not echo back as a refresh;
+ * `onHandled` hears every finished command, for telling the other surfaces.
+ */
+export function webviewBridgeFactory(
+  webview: vscode.Webview,
+  repoFileWatcher: RepoFileWatcher,
+  onHandled: (command: RequestMessage["command"]) => void = () => {}
+) {
   const handlers = new Map<string, (msg: RequestMessage) => void | Promise<void>>();
 
   webview.onDidReceiveMessage(async (msg: RequestMessage) => {
@@ -12,8 +21,12 @@ export function webviewBridgeFactory(webview: vscode.Webview, repoFileWatcher: R
       return;
     }
     repoFileWatcher.mute();
-    await handler(msg);
-    repoFileWatcher.unmute();
+    try {
+      await handler(msg);
+    } finally {
+      repoFileWatcher.unmute();
+    }
+    onHandled(msg.command);
   });
 
   return {

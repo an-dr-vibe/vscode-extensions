@@ -1,48 +1,29 @@
 import * as vscode from "vscode";
 
 /**
- * The sidebar page's markup. It carries the element ids the shared widgets
- * look up (repoSelect, branchPanel and its sidebar, commitGraph, commitTable,
- * repoInProgressBanner, dialog, contextMenu), stacked as foldable sections
- * instead of the graph tab's columns.
+ * The sidebar page's markup, top to bottom: the repository selector, the
+ * checked-out branch with its remote buttons, the commit HEAD points at, the
+ * working-tree changes, and the commit form pinned to the bottom. Branches and
+ * the graph are left to the graph tab. It keeps the element ids the shared
+ * widgets look up (repoSelect, repoInProgressBanner, dialog, contextMenu).
  */
 export function buildSidebarShell(): string {
   const t = (text: string) => escape(vscode.l10n.t(text));
-  const section = (id: string, title: string, body: string, resizable: boolean) =>
-    `<section id="${id}Section" class="sbSection${resizable ? " resizable" : ""}">` +
-    `<div class="sbSectionHeader" tabindex="0" role="button" aria-expanded="true">` +
-    `<span class="sbChevron"></span><span class="sbSectionTitle">${title}</span>` +
-    `<span class="sbSectionCount"></span><span class="sbSectionActions"></span></div>` +
-    `<div class="sbSectionBody">${body}</div>` +
-    (resizable ? `<div class="sbGrip" title="${t("Drag to resize")}"></div>` : "") +
-    `</section>`;
   return (
     `<div id="sbHeader">` +
     `<div id="sbRepoRow"><div id="repoSelect" class="dropdown"></div></div>` +
-    `<div id="sbBranchRow"><span id="sbHeadBranch"></span><span id="sbHeadSync"></span>` +
-    `<span class="sbSpacer"></span><span id="sbHeaderActions"></span></div>` +
+    `<div id="sbBranchRow"><span id="sbHeadBranch"></span><span id="sbHeadHash"></span>` +
+    `<button id="sbPush" disabled data-title-pushed="${t("Everything is pushed")}"` +
+    ` data-title-ahead="${t("Push {0} commit(s)")}"` +
+    ` data-title-no-upstream="${t("Push — this branch has no upstream yet")}"></button></div>` +
+    `<div id="sbHeadCommit" aria-label="${t("Current commit")}"></div>` +
     `</div>` +
     `<div id="repoInProgressBanner"></div>` +
-    section(
-      "branches",
-      t("Branches"),
-      `<aside id="branchPanelSidebar"><div id="branchPanel"></div>` +
-        `<div id="branchPanelResizeHandle"></div></aside><div id="sidebarToggleBtn"></div>`,
-      true
-    ) +
-    section(
-      "graph",
-      t("Graph"),
-      `<div id="graphScroll"><div id="content"><div id="commitGraph"></div>` +
-        `<div id="commitTable"></div></div></div>`,
-      true
-    ) +
-    section(
-      "changes",
-      t("Changes"),
-      `<div id="sbChangesFooter"></div><div id="sbChangesList" class="filesPanelContent"></div>`,
-      false
-    ) +
+    `<div id="sbChanges">` +
+    `<div id="sbChangesHeader"><span>${t("Changes")}</span><span id="sbChangesCount"></span></div>` +
+    `<div id="sbChangesList" class="filesPanelContent"></div>` +
+    `</div>` +
+    `<div id="sbCommitForm"></div>` +
     `<ul id="contextMenu"></ul><div id="dialogBacking"></div><div id="dialog"></div>`
   );
 }

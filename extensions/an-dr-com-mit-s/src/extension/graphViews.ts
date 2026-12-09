@@ -23,7 +23,7 @@ export function registerGraphViews(ctx: vscode.ExtensionContext, services: Graph
       vscode.window.activeTextEditor?.viewColumn ?? vscode.ViewColumn.One,
       graphWebviewOptions(ctx.extensionPath)
     );
-    panel.iconPath = tabIcon(ctx.extensionPath, services);
+    panel.iconPath = tabIcon(ctx.extensionPath);
     tab = panel;
     panel.onDidDispose(() => {
       tab = undefined;
@@ -47,11 +47,10 @@ export function registerGraphViews(ctx: vscode.ExtensionContext, services: Graph
   ];
 }
 
-function tabIcon(extensionPath: string, services: GraphServices) {
-  return services.config.tabIconColourTheme() === "colour"
-    ? buildExtensionUri(extensionPath, "resources", "webview-icon.svg")
-    : {
-        light: buildExtensionUri(extensionPath, "resources", "webview-icon-light.svg"),
-        dark: buildExtensionUri(extensionPath, "resources", "webview-icon-dark.svg")
-      };
+/** The simplified Commits logo, drawn for light and for dark themes. */
+function tabIcon(extensionPath: string) {
+  return {
+    light: buildExtensionUri(extensionPath, "resources", "webview-icon-light.svg"),
+    dark: buildExtensionUri(extensionPath, "resources", "webview-icon-dark.svg")
+  };
 }
