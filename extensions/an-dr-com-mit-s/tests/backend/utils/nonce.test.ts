@@ -1,4 +1,4 @@
-import { getNonce } from "@an-dr/commits-core/backend/utils/nonce";
+import { getNonce } from "@an-dr/commits-core-backend/utils/nonce";
 import { describe, expect, it } from "vitest";
 
 describe("getNonce", () => {

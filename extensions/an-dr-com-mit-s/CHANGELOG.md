@@ -8,7 +8,8 @@
 
 ### Added
 
-- Open, fetch, pull, and push buttons in the sidebar's title bar
+- A source-control sidebar in place of the copy of the graph, made of the graph tab's widgets: repository selector with submodules, branch panel with checkout, the checked-out branch's graph, and staging and committing changes
+- An open-the-graph button in the sidebar's title bar
 - A badge on the Activity Bar icon counting uncommitted changes
 
 ### Fixed

@@ -1,5 +1,5 @@
-import { startCommitsView } from "@an-dr/commits-core/webview/main";
-import { setWebviewHost } from "@an-dr/commits-core/webview/utils/host";
+import { startCommitsView } from "@an-dr/commits-core-ui-graph-view/main";
+import { setWebviewHost } from "@an-dr/commits-core-ui-widgets/utils/host";
 
 /**
  * The VS Code entry point for the webview bundle.

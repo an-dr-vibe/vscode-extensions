@@ -1,4 +1,4 @@
-import { FindWidget } from "@an-dr/commits-core/webview/findWidget";
+import { FindWidget } from "@an-dr/commits-core-ui-widgets/findWidget";
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 import { viewStateFixture } from "./fixtures";

@@ -1,5 +1,5 @@
-import { abbrevCommit } from "@an-dr/commits-core/backend/utils/string";
-import { BlameLineInfo } from "@an-dr/commits-core/data-source/models";
+import { abbrevCommit } from "@an-dr/commits-core-backend/utils/string";
+import { BlameLineInfo } from "@an-dr/commits-core-protocol/models";
 import * as vscode from "vscode";
 
 import { Config } from "@/config";

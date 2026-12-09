@@ -1,5 +1,5 @@
-import { Toolbar } from "@an-dr/commits-core/webview/toolbar";
-import { toolbarIcons } from "@an-dr/commits-core/webview/utils/icons";
+import { Toolbar } from "@an-dr/commits-core-ui-graph-view/toolbar";
+import { toolbarIcons } from "@an-dr/commits-core-ui-widgets/utils/icons";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { viewStateFixture } from "./fixtures";

@@ -1,4 +1,4 @@
-import { UNCOMMITTED } from "@an-dr/commits-core/webview/utils/graphConstants";
+import { UNCOMMITTED } from "@an-dr/commits-core-ui-widgets/utils/graphConstants";
 import { describe, expect, it } from "vitest";
 
 describe("UNCOMMITTED", () => {

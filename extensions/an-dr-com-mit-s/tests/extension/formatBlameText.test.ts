@@ -1,5 +1,5 @@
 /* eslint-disable no-template-curly-in-string -- blame templates use literal ${...} placeholders. */
-import { BlameLineInfo } from "@an-dr/commits-core/data-source/models";
+import { BlameLineInfo } from "@an-dr/commits-core-protocol/models";
 import { describe, expect, it } from "vitest";
 
 import { formatBlameText, shouldShowInlineHover } from "@/inlineBlame";

@@ -1,4 +1,4 @@
-import { evalPromises } from "@an-dr/commits-core/backend/utils/promise";
+import { evalPromises } from "@an-dr/commits-core-backend/utils/promise";
 import { describe, expect, it } from "vitest";
 
 describe("evalPromises", () => {

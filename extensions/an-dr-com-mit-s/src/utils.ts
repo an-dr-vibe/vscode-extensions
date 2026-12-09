@@ -1,6 +1,6 @@
 import * as path from "node:path";
 
-import { GitRepoSet } from "@an-dr/commits-core/types";
+import { GitRepoSet } from "@an-dr/commits-core-protocol/types";
 import * as vscode from "vscode";
 
 import { EXTENSION_ID } from "@/constant/const";

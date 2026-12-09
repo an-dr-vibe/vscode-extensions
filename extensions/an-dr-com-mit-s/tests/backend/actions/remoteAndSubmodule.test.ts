@@ -1,10 +1,10 @@
 import * as cp from "node:child_process";
 import * as fs from "node:fs";
 
-import { deleteRemoteBranch, pullBranch } from "@an-dr/commits-core/backend/actions/remote";
-import { updateSubmodules } from "@an-dr/commits-core/backend/actions/submodule";
-import { loadCommits } from "@an-dr/commits-core/backend/queries/loadCommits";
-import { submoduleStatus } from "@an-dr/commits-core/backend/queries/submoduleStatus";
+import { deleteRemoteBranch, pullBranch } from "@an-dr/commits-core-backend/actions/remote";
+import { updateSubmodules } from "@an-dr/commits-core-backend/actions/submodule";
+import { loadCommits } from "@an-dr/commits-core-backend/queries/loadCommits";
+import { submoduleStatus } from "@an-dr/commits-core-backend/queries/submoduleStatus";
 import { simpleGit } from "simple-git";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 

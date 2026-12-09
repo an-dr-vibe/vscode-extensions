@@ -1,5 +1,5 @@
-import type { RepoInProgressState } from "@an-dr/commits-core/backend/types";
-import { RepoInProgressBanner } from "@an-dr/commits-core/webview/repoInProgressBanner";
+import type { RepoInProgressState } from "@an-dr/commits-core-protocol/git";
+import { RepoInProgressBanner } from "@an-dr/commits-core-ui-widgets/repoInProgressBanner";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { viewStateFixture } from "./fixtures";

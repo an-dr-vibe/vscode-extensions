@@ -1,5 +1,5 @@
-import { GitInstance } from "@an-dr/commits-core/backend/gitClient";
-import { getPathFromStr } from "@an-dr/commits-core/backend/utils/path";
+import { GitInstance } from "@an-dr/commits-core-backend/gitClient";
+import { getPathFromStr } from "@an-dr/commits-core-backend/utils/path";
 import * as vscode from "vscode";
 
 import { getVirtualDocumentScheme } from "@/constant/const";

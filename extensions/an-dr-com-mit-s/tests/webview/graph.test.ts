@@ -1,5 +1,5 @@
-import type { GitCommitNode } from "@an-dr/commits-core/backend/types";
-import { Graph } from "@an-dr/commits-core/webview/graph";
+import type { GitCommitNode } from "@an-dr/commits-core-protocol/git";
+import { Graph } from "@an-dr/commits-core-ui-widgets/graph";
 import { beforeEach, describe, expect, it } from "vitest";
 
 const config: Config = {

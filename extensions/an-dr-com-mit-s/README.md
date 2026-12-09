@@ -26,7 +26,7 @@ Git Graph project.
 - **Remotes**: Push branches (optionally with `--force-with-lease`), pull or delete remote branches, and add, rename, or remove remotes
 - **Drag and drop**: Drag a branch or tag badge onto a commit to move, reset, or rebase onto it
 - **Submodules**: A banner flags uninitialized or out-of-date submodules and updates them
-- **Sidebar**: The same graph behind its own **Commits** icon in the Activity Bar, with open, fetch, pull, and push buttons in its title bar and a badge counting uncommitted changes
+- **Sidebar**: A source-control panel behind its own **Commits** icon in the Activity Bar, built from the graph tab's own widgets: the repository selector with submodules, fetch, pull, and push; the branch panel, double-click to check out; the graph of the checked-out branch; and the changes tree with stage, unstage, discard, and the commit box (Ctrl+Enter, amend). Sections fold and resize, a title-bar button opens the full graph in an editor tab, and a badge on the icon counts uncommitted changes
 - **Status bar**: Fetch, pull, and push buttons beside the branch item
 - **Multi-repo**: Work with multiple repositories in one workspace
 - **Devcontainer ready**: Works in remote and container environments

@@ -1,5 +1,7 @@
 # ADR-004: Take the shared packages from the Commits submodule
 
+> Superseded in part by [ADR-005](ADR-005-build-the-sidebar-from-the-shared-widgets.md): the integration contract now names the `core-*` packages.
+
 Supersedes [ADR-003](ADR-003-host-independent-core-package.md) on where the core lives. Its boundary — a package consumed by name, with no `vscode` import inside it — stands.
 
 ## Problem

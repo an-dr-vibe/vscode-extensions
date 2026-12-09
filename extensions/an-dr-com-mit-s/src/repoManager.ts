@@ -1,9 +1,9 @@
-import { submoduleStatus } from "@an-dr/commits-core/backend/queries/submoduleStatus";
-import { isGitRepository } from "@an-dr/commits-core/backend/utils/git";
-import { getPathFromStr } from "@an-dr/commits-core/backend/utils/path";
-import { evalPromises } from "@an-dr/commits-core/backend/utils/promise";
-import type { SubmoduleView } from "@an-dr/commits-core/data-source/models";
-import { GitRepoSet, GitRepoState } from "@an-dr/commits-core/types";
+import { submoduleStatus } from "@an-dr/commits-core-backend/queries/submoduleStatus";
+import { isGitRepository } from "@an-dr/commits-core-backend/utils/git";
+import { getPathFromStr } from "@an-dr/commits-core-backend/utils/path";
+import { evalPromises } from "@an-dr/commits-core-backend/utils/promise";
+import type { SubmoduleView } from "@an-dr/commits-core-protocol/models";
+import { GitRepoSet, GitRepoState } from "@an-dr/commits-core-protocol/types";
 import { simpleGit } from "simple-git";
 
 import { Config } from "@/config";

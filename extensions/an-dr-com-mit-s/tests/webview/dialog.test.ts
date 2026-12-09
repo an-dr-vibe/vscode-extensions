@@ -6,7 +6,7 @@ import {
   showErrorDialog,
   showRefInputDialog,
   showSelectDialog
-} from "@an-dr/commits-core/webview/dialog";
+} from "@an-dr/commits-core-ui-widgets/dialog";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { viewStateFixture } from "./fixtures";

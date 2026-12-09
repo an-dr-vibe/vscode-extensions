@@ -1,5 +1,5 @@
-import type { RepoInProgressState } from "@an-dr/commits-core/backend/types";
-import type { RequestMessage, ResponseMessage } from "@an-dr/commits-core/types";
+import type { RepoInProgressState } from "@an-dr/commits-core-protocol/git";
+import type { RequestMessage, ResponseMessage } from "@an-dr/commits-core-protocol/types";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { registerMessageHandlers } from "@/extension/messageHandler";

@@ -3,7 +3,7 @@ import type {
   RootPathsChange,
   WatcherPort,
   WorkspacePort
-} from "@an-dr/commits-core/host/port";
+} from "@an-dr/commits-core-protocol/host/port";
 import * as vscode from "vscode";
 
 import { getPathFromUri } from "@/host/hostPaths";

@@ -1,4 +1,4 @@
-import type { SavePrompt, UiPort } from "@an-dr/commits-core/host/port";
+import type { SavePrompt, UiPort } from "@an-dr/commits-core-protocol/host/port";
 import * as vscode from "vscode";
 
 /** Presents VS Code's notifications, clipboard and dialogs as the core's UI port. */

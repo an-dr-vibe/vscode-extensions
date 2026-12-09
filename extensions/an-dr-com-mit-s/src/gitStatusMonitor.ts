@@ -1,7 +1,7 @@
 import * as path from "node:path";
 
-import type { GitChangeCounts } from "@an-dr/commits-core/data-source/models";
-import type { WorkspacePort } from "@an-dr/commits-core/host/port";
+import type { WorkspacePort } from "@an-dr/commits-core-protocol/host/port";
+import type { GitChangeCounts } from "@an-dr/commits-core-protocol/models";
 
 import { DataSource } from "@/dataSource";
 import { ExtensionState } from "@/extensionState";

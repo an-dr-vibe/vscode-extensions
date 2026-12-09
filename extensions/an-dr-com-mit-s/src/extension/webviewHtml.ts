@@ -1,5 +1,5 @@
-import { getNonce } from "@an-dr/commits-core/backend/utils/nonce";
-import { GitGraphViewState } from "@an-dr/commits-core/types";
+import { getNonce } from "@an-dr/commits-core-backend/utils/nonce";
+import { GitGraphViewState } from "@an-dr/commits-core-protocol/types";
 import { buildGraphShell, createLocalizedStrings } from "@an-dr/commits-webview-shell";
 import * as vscode from "vscode";
 
@@ -9,6 +9,10 @@ import { loadFileIcons } from "@/extension/fileIcons";
 import { ExtensionState } from "@/extensionState";
 import { buildExtensionUri } from "@/host/hostPaths";
 import { RepoManager } from "@/repoManager";
+import { buildSidebarShell } from "@/sidebar/sidebarShell";
+
+/** The two pages the extension shows: the graph tab and the sidebar. */
+export type GraphSurfaceKind = "graph" | "sidebar";
 
 /**
  * Safely escape JSON for embedding in HTML script tags.
@@ -67,8 +71,11 @@ export function buildWebviewHtml(opts: {
   extensionPath: string;
   extensionState: WebviewHtmlState;
   repoManager: WebviewHtmlRepos;
+  /** Which page to build: the full graph tab, or the source-control sidebar. */
+  surface?: GraphSurfaceKind;
 }): { html: string; isGraphLoaded: boolean } {
   const { webview, config, extensionPath, extensionState, repoManager } = opts;
+  const surface = opts.surface ?? "graph";
   const nonce = getNonce();
   const l10nStrings = createLocalizedStrings(vscode.l10n.t);
   const viewState: GitGraphViewState = {
@@ -111,10 +118,10 @@ export function buildWebviewHtml(opts: {
   let body: string;
   if (numRepos > 0) {
     body = `<body style="${colorVars}">
-		${buildGraphShell(vscode.l10n.t)}
+		${surface === "sidebar" ? buildSidebarShell() : buildGraphShell(vscode.l10n.t)}
 		<script nonce="${nonce}">var viewState = ${escapeJsonForHtml(viewState)};</script>
 		<script nonce="${nonce}">var l10n = ${escapeJsonForHtml(l10nStrings)};</script>
-		<script src="${compiledOutputUri("web.min.js")}"></script>
+		<script src="${compiledOutputUri(surface === "sidebar" ? "sidebar.js" : "web.min.js")}"></script>
 		</body>`;
   } else {
     body = `<body class="unableToLoad" style="${colorVars}">
@@ -132,7 +139,11 @@ export function buildWebviewHtml(opts: {
 			<meta name="viewport" content="width=device-width, initial-scale=1.0">
 			<link rel="stylesheet" type="text/css" href="${compiledOutputUri("main.css")}">
 			<link rel="stylesheet" type="text/css" href="${compiledOutputUri("dropdown.css")}">
-			<link rel="stylesheet" type="text/css" href="${compiledOutputUri("tabler-icons.css")}">
+			<link rel="stylesheet" type="text/css" href="${compiledOutputUri("tabler-icons.css")}">${
+        surface === "sidebar"
+          ? `\n			<link rel="stylesheet" type="text/css" href="${compiledOutputUri("sidebar.css")}">`
+          : ""
+      }
 			<title>${EXTENSION_NAME}</title>
 			<style>${colorParams}</style>
 		</head>

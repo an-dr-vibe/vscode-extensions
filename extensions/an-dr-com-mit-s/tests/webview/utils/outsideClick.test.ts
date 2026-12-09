@@ -1,4 +1,4 @@
-import { addOutsideClickListener } from "@an-dr/commits-core/webview/utils/outsideClick";
+import { addOutsideClickListener } from "@an-dr/commits-core-ui-widgets/utils/outsideClick";
 import { describe, expect, it, vi } from "vitest";
 
 describe("addOutsideClickListener", () => {

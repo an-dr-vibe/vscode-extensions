@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { changeBadge } from "@/extension/graphViews";
+import { changeBadge } from "@/sidebar/sidebarView";
 
 describe("changeBadge", () => {
   it("counts every changed file", () => {

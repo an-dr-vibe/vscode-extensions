@@ -1,5 +1,5 @@
-import { isGitRepository } from "@an-dr/commits-core/backend/utils/git";
-import { getPathFromStr } from "@an-dr/commits-core/backend/utils/path";
+import { isGitRepository } from "@an-dr/commits-core-backend/utils/git";
+import { getPathFromStr } from "@an-dr/commits-core-backend/utils/path";
 import * as vscode from "vscode";
 
 import { Config } from "@/config";

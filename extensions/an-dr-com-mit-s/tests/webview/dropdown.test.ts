@@ -1,4 +1,4 @@
-import { Dropdown } from "@an-dr/commits-core/webview/dropdown";
+import { Dropdown } from "@an-dr/commits-core-ui-widgets/dropdown";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { viewStateFixture } from "./fixtures";

@@ -3,7 +3,7 @@ import {
   parseWorkingTreeStatus,
   pickSubjectLine,
   RepoInProgressIo
-} from "@an-dr/commits-core/backend/queries/repoInProgress";
+} from "@an-dr/commits-core-backend/queries/repoInProgress";
 import { describe, expect, it, vi } from "vitest";
 
 const GIT_PATHS = [

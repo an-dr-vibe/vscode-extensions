@@ -1,7 +1,7 @@
 import * as path from "node:path";
 
-import type * as GG from "@an-dr/commits-core/types";
-import { setWebviewHost } from "@an-dr/commits-core/webview/utils/host";
+import type * as GG from "@an-dr/commits-core-protocol/types";
+import { setWebviewHost } from "@an-dr/commits-core-ui-widgets/utils/host";
 import { createLocalizedStrings } from "@an-dr/commits-webview-shell";
 import * as vscode from "vscode";
 

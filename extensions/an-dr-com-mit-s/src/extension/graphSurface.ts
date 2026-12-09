@@ -1,5 +1,5 @@
-import { gitClientFactory } from "@an-dr/commits-core/backend/gitClient";
-import type { ResponseMessage } from "@an-dr/commits-core/types";
+import { gitClientFactory } from "@an-dr/commits-core-backend/gitClient";
+import type { ResponseMessage } from "@an-dr/commits-core-protocol/types";
 import type { SimpleGit } from "simple-git";
 import * as vscode from "vscode";
 
@@ -8,7 +8,7 @@ import { Config } from "@/config";
 import { DataSource } from "@/dataSource";
 import { registerMessageHandlers } from "@/extension/messageHandler";
 import { WebviewBridge, webviewBridgeFactory } from "@/extension/webviewBridge";
-import { buildWebviewHtml } from "@/extension/webviewHtml";
+import { buildWebviewHtml, type GraphSurfaceKind } from "@/extension/webviewHtml";
 import { ExtensionState } from "@/extensionState";
 import { GitStatusMonitor } from "@/gitStatusMonitor";
 import { vscodeConfigPort } from "@/host/vscodeConfigPort";
@@ -55,7 +55,11 @@ export function graphWebviewOptions(extensionPath: string): vscode.WebviewOption
  * editor tab and the sidebar view can show different repositories at once;
  * the repository list, avatars, and settings are shared.
  */
-export function attachGraphSurface(host: GraphHost, services: GraphServices): vscode.Disposable {
+export function attachGraphSurface(
+  host: GraphHost,
+  services: GraphServices,
+  kind: GraphSurfaceKind = "graph"
+): vscode.Disposable {
   const { config, extensionPath, extensionState, avatarManager, repoManager } = services;
   const disposables: vscode.Disposable[] = [];
 
@@ -94,7 +98,8 @@ export function attachGraphSurface(host: GraphHost, services: GraphServices): vs
       config,
       extensionPath,
       extensionState,
-      repoManager
+      repoManager,
+      surface: kind
     });
     host.webview.html = result.html;
     isGraphLoaded = result.isGraphLoaded;

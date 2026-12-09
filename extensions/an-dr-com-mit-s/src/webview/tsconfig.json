@@ -3,7 +3,11 @@
   "compilerOptions": {
     "lib": ["es2023", "dom"]
   },
-  "include": ["**/*.ts", "../../vendor/commits/packages/core/src/webview/**/*.ts"],
+  "include": [
+    "**/*.ts",
+    "../../vendor/commits/packages/core-ui-widgets/src/**/*.ts",
+    "../../vendor/commits/packages/core-ui-graph-view/src/**/*.ts"
+  ],
   // The shared packages run their own tests in the Commits repository.
   "exclude": ["../../vendor/commits/**/*.test.ts"]
 }

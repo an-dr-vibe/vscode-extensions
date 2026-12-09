@@ -2,19 +2,19 @@ import { spawn } from "node:child_process";
 import * as fs from "node:fs/promises";
 import * as path from "node:path";
 
-import type { GitClient } from "@an-dr/commits-core/backend/gitClient";
-import { loadBranches } from "@an-dr/commits-core/backend/queries/loadBranches";
-import { loadCommits } from "@an-dr/commits-core/backend/queries/loadCommits";
-import { getRepoInProgressState } from "@an-dr/commits-core/backend/queries/repoInProgress";
-import type { RepoInProgressState } from "@an-dr/commits-core/backend/types";
-import { getPathFromStr } from "@an-dr/commits-core/backend/utils/path";
+import type { GitClient } from "@an-dr/commits-core-backend/gitClient";
+import { parseBlameIncrementalOutput } from "@an-dr/commits-core-backend/parsers/parsers";
+import { loadBranches } from "@an-dr/commits-core-backend/queries/loadBranches";
+import { loadCommits } from "@an-dr/commits-core-backend/queries/loadCommits";
+import { getRepoInProgressState } from "@an-dr/commits-core-backend/queries/repoInProgress";
+import { getPathFromStr } from "@an-dr/commits-core-backend/utils/path";
+import type { RepoInProgressState } from "@an-dr/commits-core-protocol/git";
 import {
   BlameLineInfo,
   GitChangeCounts,
   GitWorkingTreeChange,
   HeadInfo
-} from "@an-dr/commits-core/data-source/models";
-import { parseBlameIncrementalOutput } from "@an-dr/commits-core/data-source/parsers";
+} from "@an-dr/commits-core-protocol/models";
 import { simpleGit } from "simple-git";
 import type { FileStatusResult, SimpleGit } from "simple-git";
 import * as vscode from "vscode";

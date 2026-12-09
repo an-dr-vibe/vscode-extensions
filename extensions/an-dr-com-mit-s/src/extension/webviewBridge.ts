@@ -1,4 +1,4 @@
-import { RequestMessage, ResponseMessage } from "@an-dr/commits-core/types";
+import { RequestMessage, ResponseMessage } from "@an-dr/commits-core-protocol/types";
 import * as vscode from "vscode";
 
 import { RepoFileWatcher } from "@/repoFileWatcher";
