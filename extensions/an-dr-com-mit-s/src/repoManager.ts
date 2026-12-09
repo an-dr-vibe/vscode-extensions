@@ -86,19 +86,37 @@ export function createRepoManager(
     scannedRoots.clear();
   }
 
+  /**
+   * The listed repositories plus every submodule their scans found. The
+   * repository search stops at the first repository on a path, so a
+   * workspace repository's submodules reach the list only through its scan.
+   */
+  function withSubmodules(): GitRepoSet {
+    const all: GitRepoSet = { ...repos };
+    for (const [root, found] of submodules) {
+      if (repos[root] === undefined) {
+        continue;
+      }
+      for (const submodule of found) {
+        const path = `${root}/${submodule.path}`;
+        all[path] ??= { columnWidths: null };
+      }
+    }
+    return all;
+  }
+
   function getRepos() {
-    return sortRepos(nestRepos(repos, submodules));
+    return sortRepos(nestRepos(withSubmodules(), submodules));
   }
 
   /**
-   * Scans each outermost repository that holds other listed ones, the only
-   * kind whose rows could be its submodules. A folder of side-by-side clones
-   * has no such root and costs no scan at all.
+   * Scans each outermost repository for its submodules, recursively. Its
+   * submodules are listed under it from the result, and a nested repository's
+   * own scan is not needed because the outermost one reports every level.
    */
   function scanSubmodules() {
-    const paths = Object.keys(repos);
-    for (const root of outermost(paths)) {
-      if (scannedRoots.has(root) || !paths.some((path) => path.startsWith(root + "/"))) {
+    for (const root of outermost(Object.keys(repos))) {
+      if (scannedRoots.has(root)) {
         continue;
       }
       scannedRoots.add(root);
@@ -120,7 +138,7 @@ export function createRepoManager(
   function getRepoContainingFile(filePath: string) {
     const normalized = getPathFromStr(filePath);
     let match: string | null = null;
-    for (const repo of Object.keys(repos)) {
+    for (const repo of Object.keys(withSubmodules())) {
       const root = getPathFromStr(repo);
       if (
         (normalized === root || normalized.startsWith(root + "/")) &&
