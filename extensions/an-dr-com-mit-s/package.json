@@ -158,7 +158,22 @@
       "view/title": [
         {
           "command": "an-dr-com-mit-s.view",
-          "group": "navigation",
+          "group": "navigation@0",
+          "when": "view == an-dr-com-mit-s.sidebar"
+        },
+        {
+          "command": "an-dr-com-mit-s.fetch",
+          "group": "navigation@1",
+          "when": "view == an-dr-com-mit-s.sidebar"
+        },
+        {
+          "command": "an-dr-com-mit-s.pull",
+          "group": "navigation@2",
+          "when": "view == an-dr-com-mit-s.sidebar"
+        },
+        {
+          "command": "an-dr-com-mit-s.push",
+          "group": "navigation@3",
           "when": "view == an-dr-com-mit-s.sidebar"
         }
       ]
@@ -552,13 +567,22 @@
       }
     },
     "views": {
-      "scm": [
+      "an-dr-com-mit-s": [
         {
           "type": "webview",
           "id": "an-dr-com-mit-s.sidebar",
           "name": "Commits",
           "icon": "resources/webview-icon.svg",
           "contextualTitle": "Commits"
+        }
+      ]
+    },
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "an-dr-com-mit-s",
+          "title": "Commits",
+          "icon": "resources/activitybar-icon.svg"
         }
       ]
     }

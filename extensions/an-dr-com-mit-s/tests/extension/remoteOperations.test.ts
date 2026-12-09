@@ -18,6 +18,7 @@ const cleanup: string[] = [];
 
 afterEach(() => {
   vi.restoreAllMocks();
+  vi.unstubAllEnvs();
   while (cleanup.length > 0) {
     const dir = cleanup.pop();
     if (dir === undefined) {
@@ -46,12 +47,19 @@ function makeCloneWithRemote() {
 function makeMonitor(repo: string | null) {
   let refreshed = 0;
   const monitor = {
-    getStatus: () => ({ repo, branchName: null, counts: { modified: 0, deleted: 0 } }),
+    getStatus: () => ({
+      repo,
+      branchName: null,
+      counts: { modified: 0, deleted: 0 }
+    }),
     refreshStatus: () => {
       refreshed++;
     }
   };
-  return { monitor: monitor as unknown as GitStatusMonitor, getRefreshed: () => refreshed };
+  return {
+    monitor: monitor as unknown as GitStatusMonitor,
+    getRefreshed: () => refreshed
+  };
 }
 
 describe("runRemoteOperationWithGit", () => {
@@ -104,6 +112,25 @@ describe("runRemoteOperationWithGit", () => {
     // A bogus GIT_ASKPASS is harmless here because the local remote needs no
     // credentials; this asserts the env is accepted, not that it is invoked.
     await expect(run("fetch", clone, { GIT_ASKPASS: "/nonexistent" })).resolves.toBeNull();
+  });
+
+  it("runs when a Git wrapper launched the editor with its own Git config", async () => {
+    // The variables a Git wrapper leaves in the editor's environment; simple-git
+    // refuses each of them unless explicitly allowed or dropped.
+    const systemConfig = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "ngg-sys-")), "gitconfig");
+    cleanup.push(path.dirname(systemConfig));
+    fs.writeFileSync(systemConfig, "");
+    vi.stubEnv("GIT_CONFIG_COUNT", "1");
+    vi.stubEnv("GIT_CONFIG_KEY_0", "core.fsmonitor");
+    vi.stubEnv("GIT_CONFIG_VALUE_0", "false");
+    vi.stubEnv("GIT_CONFIG_SYSTEM", systemConfig);
+    vi.stubEnv("GIT_TEMPLATE_DIR", path.dirname(systemConfig));
+    vi.stubEnv("PAGER", "less");
+    vi.stubEnv("GIT_EDITOR", "true");
+    const { clone } = makeCloneWithRemote();
+    const run = runRemoteOperationWithGit(() => "git");
+
+    await expect(run("fetch", clone, {})).resolves.toBeNull();
   });
 });
 

@@ -168,6 +168,39 @@ describe("GitStatusMonitor", () => {
     monitor.dispose();
   });
 
+  it("tells status listeners what it gives the status bar", async () => {
+    const repos = createRepoManager({ "C:/repo": { columnWidths: null } });
+    const dataSource = {
+      getHeadInfo: vi.fn(() => Promise.resolve({ branchName: "main" })),
+      getStatusCounts: vi.fn(() => Promise.resolve({ modified: 2, deleted: 1 }))
+    };
+    const statusBar = { setRepoStatus: vi.fn() };
+    const monitor = new GitStatusMonitor(
+      dataSource as unknown as DataSource,
+      {
+        getLastActiveRepo: () => "C:/repo",
+        setLastActiveRepo: vi.fn()
+      } as unknown as ExtensionState,
+      repos.manager,
+      statusBar as unknown as StatusBarItem,
+      idleWorkspace(),
+      () => createWatcher()
+    );
+    const seen = vi.fn();
+    monitor.onDidChangeStatus(seen);
+    monitor.refreshStatus();
+
+    await vi.waitFor(() =>
+      expect(seen).toHaveBeenLastCalledWith({
+        repo: "C:/repo",
+        branchName: "main",
+        counts: { modified: 2, deleted: 1 }
+      })
+    );
+    expect(statusBar.setRepoStatus).toHaveBeenLastCalledWith("main", { modified: 2, deleted: 1 });
+    monitor.dispose();
+  });
+
   it("falls back to the repository containing the active editor", async () => {
     const repos = createRepoManager({
       "C:/alpha": { columnWidths: null },

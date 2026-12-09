@@ -11,7 +11,6 @@ its own `extensions/<name>/docs/adr/`.
 
 ### Per-extension ADRs
 
-- [an-dr-commits](../extensions/an-dr-commits/docs/adr/)
 - [an-dr-com-mit-s](../extensions/an-dr-com-mit-s/docs/adr/)
 - [an-dr-code-review](../extensions/an-dr-code-review/docs/adr/)
 - [an-dr-code-analysis](../extensions/an-dr-code-analysis/docs/adr/)

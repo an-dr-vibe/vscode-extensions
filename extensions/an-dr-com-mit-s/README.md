@@ -26,7 +26,7 @@ Git Graph project.
 - **Remotes**: Push branches (optionally with `--force-with-lease`), pull or delete remote branches, and add, rename, or remove remotes
 - **Drag and drop**: Drag a branch or tag badge onto a commit to move, reset, or rebase onto it
 - **Submodules**: A banner flags uninitialized or out-of-date submodules and updates them
-- **Source Control sidebar**: The same graph as a **Commits** view in the Source Control sidebar, beside VS Code's own
+- **Sidebar**: The same graph behind its own **Commits** icon in the Activity Bar, with open, fetch, pull, and push buttons in its title bar and a badge counting uncommitted changes
 - **Status bar**: Fetch, pull, and push buttons beside the branch item
 - **Multi-repo**: Work with multiple repositories in one workspace
 - **Devcontainer ready**: Works in remote and container environments
@@ -67,7 +67,7 @@ npm run compile
 npm test
 ```
 
-Open the graph with **an-dr: Commits (MIT): View Git Graph** from the Command Palette, the status bar item, or the **Commits** view in the Source Control sidebar.
+Open the graph with **an-dr: Commits (MIT): View Git Graph** from the Command Palette, the status bar item, or the **Commits** icon in the Activity Bar.
 
 ## License
 

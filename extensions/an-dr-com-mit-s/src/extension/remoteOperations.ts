@@ -18,11 +18,11 @@ export type RunRemoteOperation = (
 ) => Promise<string | null>;
 
 /**
- * Editor variables are deliberately not inherited. Git needs no editor for a
- * fetch, pull, or push, and simple-git guards environments carrying them.
- * Dropping them is safer than opening that guard.
+ * Editor and pager variables are deliberately not inherited. Git needs no
+ * editor and never pages without a terminal, and simple-git guards
+ * environments carrying them. Dropping them is safer than opening that guard.
  */
-const EXCLUDED_ENV_KEYS = new Set(["EDITOR", "GIT_EDITOR", "VISUAL"]);
+const EXCLUDED_ENV_KEYS = new Set(["EDITOR", "GIT_EDITOR", "VISUAL", "PAGER", "GIT_PAGER"]);
 
 /** The child environment: the host's, minus editors, plus askpass. */
 function buildChildEnvironment(env: Readonly<Record<string, string>>) {
@@ -46,6 +46,13 @@ function buildChildEnvironment(env: Readonly<Record<string, string>>) {
  * instance — every other Git call in the extension keeps the guard. The value
  * we set is always our own helper inside the extension directory, never
  * anything a repository can influence.
+ *
+ * The other flags let through Git configuration the editor itself was started
+ * with: the `GIT_CONFIG_COUNT` family and the settings it carries, such as
+ * `core.fsmonitor`, plus `GIT_CONFIG_SYSTEM` and `GIT_TEMPLATE_DIR`. Git
+ * wrappers launch the editor with these set, and without the flags every
+ * remote operation fails. They come from the editor's own process, never from
+ * a repository, and dropping them would silently change how Git behaves.
  */
 export function createCredentialGit(gitPath: () => string) {
   return (repo: string, env: Readonly<Record<string, string>>): SimpleGit =>
@@ -53,7 +60,13 @@ export function createCredentialGit(gitPath: () => string) {
       baseDir: repo,
       binary: gitPath(),
       trimmed: false,
-      unsafe: { allowUnsafeAskPass: true }
+      unsafe: {
+        allowUnsafeAskPass: true,
+        allowUnsafeConfigEnvCount: true,
+        allowUnsafeConfigPaths: true,
+        allowUnsafeFsMonitor: true,
+        allowUnsafeTemplateDir: true
+      }
     }).env(buildChildEnvironment(env));
 }
 

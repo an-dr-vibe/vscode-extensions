@@ -221,6 +221,33 @@ function Sync-ExtensionRegistry ([string[]]$Ids, [string[]]$LinkedPaths) {
 
 # extensions.json stores locations as a file URI object whose 'path' is '/c:/Users/...'.
 # Return a filesystem path, or $null when the entry carries no usable location.
+# VS Code records an uninstalled extension's folder name in .obsolete and skips that
+# folder on every later start. Linking the folder again does not clear the mark, so a
+# once-uninstalled extension would stay invisible however often this runs. Every folder
+# this run linked is therefore taken off the list; other entries are left alone.
+function Clear-ObsoleteMarks ([string[]]$LinkedPaths) {
+    $obsoletePath = Join-Path $VscodeExtensions '.obsolete'
+    if (-not (Test-Path $obsoletePath)) { return }
+
+    $marks = Get-Content $obsoletePath -Raw | ConvertFrom-Json -AsHashtable
+    if ($null -eq $marks) { return }
+    $cleared = @()
+    foreach ($p in $LinkedPaths) {
+        $name = Split-Path $p -Leaf
+        if ($marks.ContainsKey($name)) { $marks.Remove($name); $cleared += $name }
+    }
+    if ($cleared.Count -eq 0) { return }
+
+    $json = $marks | ConvertTo-Json -Compress
+    [System.IO.File]::WriteAllText($obsoletePath, $json, [System.Text.UTF8Encoding]::new($false))
+    Write-Host "  Cleared the uninstalled mark from $($cleared.Count) linked extension(s):" -ForegroundColor DarkGray
+    foreach ($c in $cleared) { Write-Host "    - $c" -ForegroundColor DarkGray }
+    # A running VS Code holds this list in memory and writes it back, undoing the edit.
+    if (Get-Process -Name 'code', 'Code' -ErrorAction SilentlyContinue) {
+        Write-Host '  VS Code is running and will restore these marks: quit it, run install.ps1 again, then start it.' -ForegroundColor Yellow
+    }
+}
+
 function Resolve-EntryLocation ($Entry) {
     $raw = if ($Entry.location -is [string]) { $Entry.location } else { $Entry.location.path }
     if (-not $raw) {
@@ -414,6 +441,7 @@ foreach ($ext in Get-ChildItem -Path $ExtensionsSource -Directory) {
 # Always reconcile, even when nothing linked: an empty link list is precisely the case
 # where every an-dr entry in the registry is an orphan.
 Sync-ExtensionRegistry $extensionIds $linkedPaths
+Clear-ObsoleteMarks $linkedPaths
 
 Write-Host ''
 

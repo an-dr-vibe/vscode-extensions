@@ -235,27 +235,6 @@ with attribution preserved in the extension sources and notice files.
 
 ---
 
-### an-dr: Commits
-
-Git commit graph webview with branch/tag filtering, repository selection, common Git actions,
-and an Activity Bar sidebar for working-tree changes. The sidebar shares the selected repository
-with the main Commits tab and shows a compact current-branch graph below the commit controls.
-Submodule full diffs show old/new commit details in Unified or Split view, while Raw shows Git's
-semantic submodule log.
-
-Fully self-contained: no dependency on VS Code's built-in Git extension (repo discovery,
-branch/dirty status, and refresh detection use its own git spawns and file watchers).
-Startup registers a lightweight shell; the Git-backed core loads on first use or after the
-startup-critical window, and workspace reconciliation is deferred until interaction or idle.
-
-**Config** (`an-dr-commits.*`):
-
-|Setting|Default|Description|
-|-------|-------|-----------|
-|`graph.showTagsInActivityBar`|`true`|Show tag labels on the Activity Bar commit graph.|
-
----
-
 ### an-dr: Commits (MIT)
 
 An independently distributable MIT-licensed Git graph based solely on
@@ -410,6 +389,11 @@ removed, so adding the file uninstalls the extension rather than just freezing i
 Use it for work in progress that should not load in the editor yet. The file's contents
 are ignored — put a comment inside saying why, and delete the file to re-enable the
 extension.
+
+Uninstalling a linked extension from VS Code does not keep it out: VS Code only marks its
+folder in `~/.vscode/extensions/.obsolete`, and `install.ps1` clears that mark for every
+extension it links. Run it with VS Code closed for that: a running VS Code writes the
+mark back. Use `.installignore` to keep one out.
 
 ### When a build fails
 
