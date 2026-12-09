@@ -6,7 +6,7 @@ import { DataSource } from "@/dataSource";
 import { GitStatusMonitor } from "@/gitStatusMonitor";
 import { RepoManager } from "@/repoManager";
 import { STATUS_BAR_COMMANDS } from "@/statusBarItem";
-import { getSortedRepositoryPaths, showErrorMessage } from "@/utils";
+import { showErrorMessage } from "@/utils";
 
 type Pick = vscode.QuickPickItem & {
   target?: { kind: "local" | "remote" | "new"; name: string };
@@ -14,34 +14,26 @@ type Pick = vscode.QuickPickItem & {
 
 /**
  * Registers what the status bar items run, matching VS Code's Git items: a
- * repository picker, a branch checkout picker that can also create a branch,
- * and a sync that pulls and then pushes.
+ * repository picker, nested like the views' repository selector, and a branch
+ * checkout picker that can also create a branch.
  */
 export function registerStatusBarCommands(
   repoManager: RepoManager,
   statusMonitor: GitStatusMonitor,
-  dataSource: DataSource,
-  remote: { pull: () => Promise<string | null>; push: () => Promise<string | null> }
+  dataSource: DataSource
 ): vscode.Disposable[] {
   return [
     vscode.commands.registerCommand(STATUS_BAR_COMMANDS.selectRepository, async () => {
       const active = statusMonitor.getStatus().repo;
       const selected = await vscode.window.showQuickPick(
-        getSortedRepositoryPaths(repoManager.getRepos()).map((repo) => ({
-          label: path.basename(repo),
-          description: repo === active ? vscode.l10n.t("active") : undefined,
-          detail: repo,
-          repo
-        })),
-        { placeHolder: vscode.l10n.t("Select a repository") }
+        nestedRepoItems(repoManager.getRepos(), active),
+        { placeHolder: vscode.l10n.t("Select a repository"), matchOnDetail: true }
       );
       if (selected !== undefined && selected.repo !== active) {
+        // Every Commits view and the status bar follow this one selection.
         statusMonitor.selectRepo(selected.repo);
-        // The views follow the last active repository they are sent.
-        repoManager.sendRepos();
       }
     }),
-
     vscode.commands.registerCommand(STATUS_BAR_COMMANDS.checkout, async () => {
       const { repo, branchName } = statusMonitor.getStatus();
       if (repo === null) {
@@ -98,13 +90,32 @@ export function registerStatusBarCommands(
       if (error !== null) {
         await showErrorMessage(vscode.l10n.t("Unable to checkout: {0}", error));
       }
-    }),
-
-    vscode.commands.registerCommand(STATUS_BAR_COMMANDS.sync, async () => {
-      const error = (await remote.pull()) ?? (await remote.push());
-      if (error !== null) {
-        await showErrorMessage(vscode.l10n.t("Synchronize failed: {0}", error));
-      }
     })
   ];
+}
+
+/**
+ * The repositories as the views' selector lists them: sorted by path, so a
+ * submodule follows its parent, and indented one step per level of nesting.
+ */
+export function nestedRepoItems(
+  repos: ReturnType<RepoManager["getRepos"]>,
+  active: string | null = null
+): Array<vscode.QuickPickItem & { repo: string }> {
+  const paths = Object.keys(repos).toSorted();
+  return paths.map((repo) => {
+    const stated = (repos[repo] as { depth?: number }).depth;
+    const depth =
+      typeof stated === "number"
+        ? stated
+        : paths.filter((other) => other !== repo && repo.startsWith(other + "/")).length;
+    // Quick pick labels drop ordinary leading spaces; no-break spaces stay.
+    const indent = "\u00a0\u00a0\u00a0\u00a0".repeat(depth);
+    return {
+      label: `${indent}${depth > 0 ? "$(repo-forked)" : "$(repo)"} ${path.basename(repo)}`,
+      description: repo === active ? vscode.l10n.t("active") : undefined,
+      detail: `${indent}${repo}`,
+      repo
+    };
+  });
 }

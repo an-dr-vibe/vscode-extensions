@@ -88,10 +88,8 @@ export function createConfig(port: ConfigPort) {
     maxDepthOfRepoSearch: (): number => getConfig("maxDepthOfRepoSearch", 0),
     showCurrentBranchByDefault: (): boolean => getConfig("showCurrentBranchByDefault", false),
     showStatusBarItem: (): boolean => getConfig("showStatusBarItem", true),
-    statusBarButton: (operation: "fetch" | "pull" | "push"): boolean =>
-      getConfig(`statusBarButtons.${operation}`, true),
     statusBarIconOnly: (): boolean =>
-      getCompatibleConfig("statusBarIconOnly", "statusBarIconOnly", true),
+      getCompatibleConfig("statusBarIconOnly", "statusBarIconOnly", false),
     showUncommittedChanges: (): boolean => getConfig("showUncommittedChanges", true),
     tabIconColourTheme: (): TabIconColourTheme => getConfig("tabIconColourTheme", "colour"),
     // The Git executable is the host's business, not this extension's: VS Code

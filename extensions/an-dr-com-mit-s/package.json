@@ -343,25 +343,10 @@
           "default": true,
           "description": "%config.showStatusBarItem%"
         },
-        "an-dr-com-mit-s.statusBarButtons.fetch": {
-          "type": "boolean",
-          "default": true,
-          "description": "Show a Fetch button in the status bar while a repository is open."
-        },
-        "an-dr-com-mit-s.statusBarButtons.pull": {
-          "type": "boolean",
-          "default": true,
-          "description": "Show a Pull button in the status bar while a repository is open."
-        },
-        "an-dr-com-mit-s.statusBarButtons.push": {
-          "type": "boolean",
-          "default": true,
-          "description": "Show a Push button in the status bar while a repository is open."
-        },
         "an-dr-com-mit-s.statusBarIconOnly": {
           "type": "boolean",
-          "default": true,
-          "description": "Show only the status bar icon, without the extension name."
+          "default": false,
+          "description": "Show only icons in the repository and branch status bar items, without their names."
         },
         "an-dr-com-mit-s.showUncommittedChanges": {
           "type": "boolean",

@@ -48,8 +48,8 @@ function makeBar(dirtyIndicator = "+N -M", iconOnly = false) {
     statusBarDirtyIndicator: () => dirtyIndicator
   };
   const bar = new StatusBarItem({ subscriptions: [] } as never, config as never);
-  const [repo, branch, sync] = mock.items;
-  return { bar, repo, branch, sync };
+  const [repo, branch] = mock.items;
+  return { bar, repo, branch };
 }
 
 function status(overrides: Partial<RepoStatus> = {}): RepoStatus {
@@ -84,26 +84,11 @@ describe("StatusBarItem", () => {
   });
 
   it("labels a detached HEAD with its short commit", () => {
-    const { bar, branch, sync } = makeBar();
+    const { bar, branch } = makeBar();
     bar.setNumRepos(1);
-    bar.setRepoStatus(status({ branchName: null, sync: { ahead: 1, behind: 0 } }));
+    bar.setRepoStatus(status({ branchName: null }));
 
     expect(branch.text).toBe("$(git-commit) 0d6ff8ad");
-    expect(sync.hide).toHaveBeenCalled();
-  });
-
-  it("shows ahead/behind on the sync item and hides it without an upstream", () => {
-    const { bar, sync } = makeBar();
-    bar.setNumRepos(1);
-    bar.setRepoStatus(status({ sync: { ahead: 2, behind: 1 } }));
-    expect(sync.text).toBe("$(sync) 1$(arrow-down) 2$(arrow-up)");
-    expect(sync.command).toBe(STATUS_BAR_COMMANDS.sync);
-
-    bar.setRepoStatus(status({ sync: { ahead: 0, behind: 0 } }));
-    expect(sync.text).toBe("$(sync)");
-
-    bar.setRepoStatus(status({ sync: null }));
-    expect(sync.hide).toHaveBeenCalled();
   });
 
   it("keeps dirty counts but hides names in icon-only mode", () => {
@@ -142,11 +127,10 @@ describe("StatusBarItem", () => {
   });
 
   it("shows only the watching item while no repository is found", () => {
-    const { bar, repo, branch, sync } = makeBar();
+    const { bar, repo, branch } = makeBar();
     bar.setNumRepos(0);
 
     expect(branch.text).toBe("$(eye) an-dr: Commits (MIT)");
     expect(repo.hide).toHaveBeenCalled();
-    expect(sync.hide).toHaveBeenCalled();
   });
 });

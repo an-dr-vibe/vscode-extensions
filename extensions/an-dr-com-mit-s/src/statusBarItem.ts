@@ -11,20 +11,18 @@ import { logger } from "@/host/logger";
 /** Commands behind the three items, registered by the extension once repositories exist. */
 export const STATUS_BAR_COMMANDS = {
   selectRepository: getCommandId("statusBar.selectRepository"),
-  checkout: getCommandId("statusBar.checkout"),
-  sync: getCommandId("statusBar.sync")
+  checkout: getCommandId("statusBar.checkout")
 } as const;
 
 /**
  * The Commits status bar, laid out like VS Code's own Git items: the active
  * repository, then the checked-out branch (or the commit of a detached HEAD)
- * with the working-tree indicator, then the ahead/behind sync counts. Clicking
- * them switches repository, checks out a branch, and pulls then pushes.
+ * with the working-tree indicator. Clicking them switches the repository every
+ * Commits view shows, or checks out a branch.
  */
 export class StatusBarItem {
   private readonly repoItem: vscode.StatusBarItem;
   private readonly branchItem: vscode.StatusBarItem;
-  private readonly syncItem: vscode.StatusBarItem;
   private numRepos: number = 0;
   private status: RepoStatus = {
     repo: null,
@@ -37,17 +35,15 @@ export class StatusBarItem {
 
   constructor(context: vscode.ExtensionContext, config: Config) {
     this.config = config;
-    // Priorities descend so the items keep this order, left to right.
-    this.repoItem = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left, 1.02);
-    this.branchItem = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left, 1.01);
-    this.syncItem = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left, 1);
+    // The highest priorities on the left put the items in the left corner,
+    // ahead of the built-in ones; they descend so the order stays repo, branch.
+    this.repoItem = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left, 100001);
+    this.branchItem = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left, 100000);
     this.repoItem.name = `${EXTENSION_NAME}: ${vscode.l10n.t("Repository")}`;
     this.branchItem.name = `${EXTENSION_NAME}: ${vscode.l10n.t("Branch")}`;
-    this.syncItem.name = `${EXTENSION_NAME}: ${vscode.l10n.t("Synchronize Changes")}`;
     this.repoItem.command = STATUS_BAR_COMMANDS.selectRepository;
     this.branchItem.command = STATUS_BAR_COMMANDS.checkout;
-    this.syncItem.command = STATUS_BAR_COMMANDS.sync;
-    context.subscriptions.push(this.repoItem, this.branchItem, this.syncItem);
+    context.subscriptions.push(this.repoItem, this.branchItem);
     logger.log(
       `StatusBarItem created (showStatusBarItem=${config.showStatusBarItem()}, numRepos=0)`
     );
@@ -59,7 +55,7 @@ export class StatusBarItem {
     this.refresh();
   }
 
-  /** Updates the repository, HEAD, working-tree counts and sync counts shown. */
+  /** Updates the repository, HEAD and working-tree counts shown. */
   public setRepoStatus(status: RepoStatus) {
     this.status = status;
     this.refresh();
@@ -71,14 +67,12 @@ export class StatusBarItem {
       logger.log(`StatusBarItem.hide() (showStatusBarItem=${show}, numRepos=${this.numRepos})`);
       this.repoItem.hide();
       this.branchItem.hide();
-      this.syncItem.hide();
       return;
     }
     logger.log(`StatusBarItem.show() (showStatusBarItem=${show}, numRepos=${this.numRepos})`);
     const iconOnly = this.config.statusBarIconOnly();
     if (this.numRepos === 0) {
       this.repoItem.hide();
-      this.syncItem.hide();
       this.branchItem.text = iconOnly ? "$(eye)" : `$(eye) ${EXTENSION_NAME}`;
       this.branchItem.tooltip = vscode.l10n.t("No Git repository found — watching for one");
       this.branchItem.command = undefined;
@@ -86,7 +80,7 @@ export class StatusBarItem {
       return;
     }
 
-    const { repo, branchName, headHash, sync } = this.status;
+    const { repo, branchName, headHash } = this.status;
     if (repo !== null) {
       const name = path.basename(repo);
       this.repoItem.text = iconOnly ? "$(repo)" : `$(repo) ${name}`;
@@ -104,21 +98,6 @@ export class StatusBarItem {
     this.branchItem.tooltip = `${label} — ${vscode.l10n.t("Checkout Branch...")}`;
     this.branchItem.command = STATUS_BAR_COMMANDS.checkout;
     this.branchItem.show();
-
-    if (sync !== null && branchName !== null) {
-      this.syncItem.text =
-        sync.ahead === 0 && sync.behind === 0
-          ? "$(sync)"
-          : `$(sync) ${sync.behind}$(arrow-down) ${sync.ahead}$(arrow-up)`;
-      this.syncItem.tooltip = vscode.l10n.t(
-        "Synchronize Changes: pull {0} and push {1} commit(s)",
-        sync.behind,
-        sync.ahead
-      );
-      this.syncItem.show();
-    } else {
-      this.syncItem.hide();
-    }
   }
 
   /**

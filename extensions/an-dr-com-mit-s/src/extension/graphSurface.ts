@@ -135,6 +135,20 @@ export function attachGraphSurface(
   repoChangeListeners.add(onRepoChanged);
   disposables.push({ dispose: () => repoChangeListeners.delete(onRepoChanged) });
 
+  // One repository selection for the whole extension: the status monitor holds
+  // it, every view's selector and the status bar picker set it, and each view
+  // switches to it when it changes elsewhere.
+  let followedRepo = services.gitStatusMonitor.getStatus().repo;
+  disposables.push(
+    services.gitStatusMonitor.onDidChangeStatus((status) => {
+      if (status.repo === null || status.repo === followedRepo) {
+        return;
+      }
+      followedRepo = status.repo;
+      post({ command: "loadRepos", repos: repoManager.getRepos(), lastActiveRepo: status.repo });
+    })
+  );
+
   disposables.push(avatarManager.registerBridge(post));
 
   const { onPanelShown } = registerMessageHandlers(bridge, {
