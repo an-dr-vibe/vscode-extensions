@@ -3,14 +3,15 @@ import * as vscode from "vscode";
 
 import { EXTENSION_ID } from "@/constant/const";
 import { attachGraphSurface, GraphServices, graphWebviewOptions } from "@/extension/graphSurface";
+import type { RepoStatus } from "@/gitStatusMonitor";
 
 /** Id of the Commits view in its own Activity Bar container, as package.json declares it. */
 export const SIDEBAR_VIEW_ID = `${EXTENSION_ID}.sidebar`;
 
 /**
  * Registers the Commits sidebar: a source-control page for the selected
- * repository with its branches, the graph of the checked-out branch, and the
- * changes to stage and commit. It runs on the same message handlers as the
+ * repository with its checked-out branch and commit, and the changes to stage
+ * and commit. Branches and history stay in the graph tab. It runs on the same message handlers as the
  * graph tab, so every Git action behaves identically in both.
  */
 export function registerSidebar(services: GraphServices) {
@@ -19,14 +20,29 @@ export function registerSidebar(services: GraphServices) {
       view.webview.options = graphWebviewOptions(services.extensionPath);
       // The Activity Bar icon carries the working-tree change count, so
       // uncommitted work shows even while the sidebar is closed.
-      const showBadge = (counts: GitChangeCounts) => {
-        view.badge = changeBadge(counts);
+      // The branch row's ahead/behind comes from the same status.
+      const showStatus = (status: RepoStatus) => {
+        view.badge = changeBadge(status.counts);
+        void view.webview.postMessage({
+          command: "sidebarHeadStatus",
+          repo: status.repo,
+          sync: status.sync
+        });
       };
-      showBadge(services.gitStatusMonitor.getStatus().counts);
-      const badgeSubscription = services.gitStatusMonitor.onDidChangeStatus((status) =>
-        showBadge(status.counts)
-      );
-      view.onDidDispose(() => badgeSubscription.dispose());
+      showStatus(services.gitStatusMonitor.getStatus());
+      const badgeSubscription = services.gitStatusMonitor.onDidChangeStatus(showStatus);
+      // A status posted before the page loaded is lost, and selecting the
+      // already active repository publishes nothing, so each reload answers
+      // with the current one.
+      const reloadSubscription = view.webview.onDidReceiveMessage((msg: { command?: string }) => {
+        if (msg.command === "loadBranches") {
+          showStatus(services.gitStatusMonitor.getStatus());
+        }
+      });
+      view.onDidDispose(() => {
+        badgeSubscription.dispose();
+        reloadSubscription.dispose();
+      });
       attachGraphSurface(
         {
           webview: view.webview,

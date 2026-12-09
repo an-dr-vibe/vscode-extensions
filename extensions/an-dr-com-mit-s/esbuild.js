@@ -75,9 +75,7 @@ function writeTablerIconsCss() {
         path.join(SHARED_PACKAGES, "webview-shell", "assets", "tabler-icons.json"),
         "utf8"
       )
-    ),
-    // The sidebar's pull button; the graph tab folds pull into its fetch menu.
-    "ti-arrow-down": "\\ea16"
+    )
   };
   const font = fs.readFileSync(
     require.resolve("@tabler/icons-webfont/dist/fonts/tabler-icons.woff2")

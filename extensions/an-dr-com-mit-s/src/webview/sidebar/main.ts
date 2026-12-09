@@ -2,49 +2,49 @@ import type { GitCommitNode } from "@an-dr/commits-core-protocol/git";
 import type { GitWorkingTreeChange } from "@an-dr/commits-core-protocol/models";
 import type { GitRepoSet, ResponseMessage } from "@an-dr/commits-core-protocol/types";
 import {
-  BranchPanel,
-  NO_REMOTE_INFO,
-  TAG_PREFIX
-} from "@an-dr/commits-core-ui-widgets/branchPanel";
-import {
+  type CommitDraft,
+  joinCommitMessage,
   renderChangesFooter,
-  renderChangesPanel
+  renderChangesPanel,
+  splitCommitMessage,
+  wireChangesFooter
 } from "@an-dr/commits-core-ui-widgets/changesPanelRender";
-import { renderCommitRows } from "@an-dr/commits-core-ui-widgets/commitRows";
-import {
-  showConfirmationDialog,
-  showErrorDialog,
-  showRefInputDialog
-} from "@an-dr/commits-core-ui-widgets/dialog";
+import { showConfirmationDialog, showErrorDialog } from "@an-dr/commits-core-ui-widgets/dialog";
 import { Dropdown } from "@an-dr/commits-core-ui-widgets/dropdown";
-import { Graph } from "@an-dr/commits-core-ui-widgets/graph";
 import { RepoInProgressBanner } from "@an-dr/commits-core-ui-widgets/repoInProgressBanner";
 import { repoDropdownOptions } from "@an-dr/commits-core-ui-widgets/repoOptions";
 import { abbrevCommit } from "@an-dr/commits-core-ui-widgets/utils/git";
 import { sendMessage, setWebviewHost } from "@an-dr/commits-core-ui-widgets/utils/host";
 import { escapeHtml } from "@an-dr/commits-core-ui-widgets/utils/html";
-import { svgIcons } from "@an-dr/commits-core-ui-widgets/utils/icons";
 
 /**
- * The Commits sidebar: the graph tab's widgets stacked for a narrow column.
+ * The Commits sidebar: a source-control page for one repository.
  *
- * The repository selector, branch panel, commit rows, graph lanes, changes
- * list, commit footer and dialogs are the same widgets the tab uses, fed by
- * the same host messages. This module only lays them out and decides what the
- * sidebar shows: the checked-out branch's history and the working tree.
+ * Top to bottom it shows the repository selector, the checked-out branch with
+ * its ahead/behind counts and remote buttons, the commit HEAD points at, the
+ * working-tree changes, and the commit form. Branches and history live in the
+ * graph tab. The widgets and host messages are the graph tab's own.
  */
 
 /** View state of this page, kept across reloads through the webview state. */
 interface SidebarState {
-  folded: Record<string, boolean>;
-  heights: Record<string, number>;
-  message: string;
+  draft: CommitDraft;
   amend: boolean;
+}
+
+/** Ahead/behind of the status bar's repository, which the host posts to this page. */
+interface HeadStatusMessage {
+  command: "sidebarHeadStatus";
+  repo: string | null;
+  sync: { ahead: number; behind: number } | null;
 }
 
 const api = acquireVsCodeApi();
 const saved = api.getState() as unknown as Partial<SidebarState> | null;
-const state: SidebarState = { folded: {}, heights: {}, message: "", amend: false, ...saved };
+const state: SidebarState = {
+  draft: { title: saved?.draft?.title ?? "", body: saved?.draft?.body ?? "" },
+  amend: saved?.amend ?? false
+};
 const save = () => api.setState(state as unknown as WebViewState);
 
 setWebviewHost({
@@ -54,30 +54,15 @@ setWebviewHost({
   getStyleValue: (name) => document.documentElement.style.getPropertyValue(name)
 });
 
-/** How many commits of the checked-out branch the graph loads. */
-const GRAPH_COMMITS = 200;
-
-const config: Config = {
-  autoCenterCommitDetailsView: viewState.autoCenterCommitDetailsView,
-  committedVisual: viewState.committedVisual,
-  avatarMode: viewState.avatarMode,
-  avatarSize: viewState.avatarSize,
-  avatarShape: viewState.avatarShape,
-  fetchAvatars: false,
-  graphColours: viewState.graphColours,
-  graphStyle: viewState.graphStyle,
-  initialLoadCommits: GRAPH_COMMITS,
-  loadMoreCommits: GRAPH_COMMITS,
-  showCurrentBranchByDefault: true,
-  grid: { x: 16, y: 24, offsetX: 8, offsetY: 12, expandY: 250 }
-};
-
 let repos: GitRepoSet = viewState.repos;
 let currentRepo: string | null = null;
 let branchHead: string | null = null;
-let commitHead: string | null = null;
-let commits: GitCommitNode[] = [];
+let headCommit: GitCommitNode | null = null;
+let sync: HeadStatusMessage["sync"] = null;
 let changes: GitWorkingTreeChange[] = [];
+/** The HEAD whose message amend asked for, until its details arrive. */
+let amendFillHash: string | null = null;
+let fillDraft: (draft: CommitDraft) => void = () => {};
 const closedFolders = new Set<string>();
 
 const el = (id: string) => document.getElementById(id)!;
@@ -95,20 +80,6 @@ const repoDropdown = new Dropdown("repoSelect", true, l10n.repo, (repo) => {
   selectRepo(repo);
 });
 
-const branchPanel = new BranchPanel(
-  { hidden: false },
-  () => {},
-  () => {},
-  (value, kind, source) => {
-    if (kind === "doubleClick") {
-      checkout(value, source);
-    }
-  },
-  () => {}
-);
-
-const graph = new Graph("commitGraph", config);
-
 const inProgressBanner = new RepoInProgressBanner((type, action) => {
   const run = () => sendMessage({ command: "inProgressAction", operationType: type, action });
   if (action === "abort" && viewState.confirmAbortRepoInProgress) {
@@ -118,99 +89,70 @@ const inProgressBanner = new RepoInProgressBanner((type, action) => {
   }
 });
 
-// ---------- header ----------
+// ---------- branch row and current commit ----------
 
-function headerButton(icon: string, title: string, onClick: () => void) {
-  const button = document.createElement("div");
-  button.className = "iconBtn";
-  button.title = title;
-  button.innerHTML = icon;
-  button.addEventListener("click", onClick);
-  return button;
-}
-
-// The same glyphs and titles as the graph tab's toolbar.
-el("sbHeaderActions").append(
-  headerButton('<i class="ti ti-download"></i>', l10n.fetchFromRemotes, () =>
-    sendMessage({ command: "remoteOperation", operation: "fetch" })
-  ),
-  headerButton('<i class="ti ti-arrow-down"></i>', l10n.pullCurrentBranch, () =>
-    sendMessage({ command: "remoteOperation", operation: "pull" })
-  ),
-  headerButton('<i class="ti ti-arrow-up"></i>', l10n.pushCurrentBranch, () =>
-    sendMessage({ command: "remoteOperation", operation: "push" })
-  ),
-  headerButton('<i class="ti ti-refresh"></i>', l10n.refresh, () => refresh())
-);
-
-function renderHeader() {
-  const remote = branchHead === null ? undefined : findUpstream(branchHead);
-  el("sbHeadBranch").innerHTML =
-    svgIcons.currentBranch +
-    "<b>" +
-    escapeHtml(branchHead ?? (commitHead !== null ? abbrevCommit(commitHead) : "")) +
-    "</b>";
-  el("sbHeadSync").textContent = remote ?? "";
-}
-
-let upstreams: Readonly<Record<string, string>> = {};
-function findUpstream(branch: string) {
-  return upstreams[branch] === undefined ? undefined : `→ ${upstreams[branch]}`;
-}
-
-// ---------- sections ----------
-
-for (const section of Array.from(document.querySelectorAll<HTMLElement>(".sbSection"))) {
-  const id = section.id;
-  const header = section.querySelector(".sbSectionHeader") as HTMLElement;
-  const body = section.querySelector(".sbSectionBody") as HTMLElement;
-  const applyFold = () => {
-    const folded = state.folded[id] === true;
-    section.classList.toggle("folded", folded);
-    header.setAttribute("aria-expanded", String(!folded));
-  };
-  const toggle = () => {
-    state.folded[id] = !(state.folded[id] === true);
-    save();
-    applyFold();
-  };
-  header.addEventListener("click", (e: MouseEvent) => {
-    if (!(e.target as Element).closest(".sbSectionActions")) {
-      toggle();
-    }
-  });
-  header.addEventListener("keydown", (e: KeyboardEvent) => {
-    if (e.key === "Enter" || e.key === " ") {
-      e.preventDefault();
-      toggle();
-    }
-  });
-  applyFold();
-  if (state.heights[id]) {
-    body.style.height = `${state.heights[id]}px`;
+// Push is the only remote action here: the sidebar never switches branches,
+// so it has nothing to fetch or pull for. The button wears the branch's colour
+// while HEAD has commits its upstream lacks, and greys out once all is pushed.
+const pushButton = el("sbPush") as HTMLButtonElement;
+pushButton.innerHTML = '<i class="ti ti-arrow-up"></i>';
+pushButton.addEventListener("click", () => {
+  if (!pushButton.disabled) {
+    sendMessage({ command: "remoteOperation", operation: "push" });
   }
-  section.querySelector(".sbGrip")?.addEventListener("pointerdown", (event: Event) => {
-    const e = event as PointerEvent;
-    e.preventDefault();
-    const startY = e.clientY;
-    const startHeight = body.getBoundingClientRect().height;
-    const move = (ev: PointerEvent) => {
-      state.heights[id] = Math.max(60, startHeight + ev.clientY - startY);
-      body.style.height = `${state.heights[id]}px`;
-    };
-    const up = () => {
-      window.removeEventListener("pointermove", move);
-      window.removeEventListener("pointerup", up);
-      save();
-    };
-    window.addEventListener("pointermove", move);
-    window.addEventListener("pointerup", up);
-  });
-}
+});
 
-function setCount(section: string, count: number | null) {
-  el(`${section}Section`).querySelector(".sbSectionCount")!.textContent =
-    count === null || count === 0 ? "" : String(count);
+/**
+ * Shows the hash only while the branch name fits whole beside it: on a narrow
+ * sidebar the hash gives way so the pill and the push button keep their room.
+ */
+function fitBranchRow() {
+  const hash = el("sbHeadHash");
+  hash.classList.remove("hidden");
+  const name = el("sbHeadBranch").querySelector<HTMLElement>(".gitRefName");
+  if (name !== null && name.scrollWidth > name.clientWidth) {
+    hash.classList.add("hidden");
+  }
+}
+new ResizeObserver(() => fitBranchRow()).observe(el("sbBranchRow"));
+
+/** The graph's first lane colour, where the checked-out branch normally runs. */
+const branchColour = () => viewState.graphColours[0] ?? "";
+
+function renderBranchRow() {
+  const label = branchHead ?? (headCommit !== null ? abbrevCommit(headCommit.hash) : "");
+  // The same pill the graph tab draws for the checked-out branch.
+  el("sbHeadBranch").innerHTML =
+    label === ""
+      ? ""
+      : `<span class="gitRef head active" style="--git-graph-color:${escapeHtml(branchColour())}"` +
+        ` title="${escapeHtml(label)}"><span class="gitRefName">${escapeHtml(label)}</span></span>`;
+  el("sbHeadHash").textContent = headCommit === null ? "" : abbrevCommit(headCommit.hash);
+  el("sbHeadHash").title = headCommit?.hash ?? "";
+  fitBranchRow();
+
+  // A branch without an upstream has everything to push; a detached HEAD has
+  // no branch to push at all.
+  const unpushed = branchHead !== null && (sync === null || sync.ahead > 0);
+  pushButton.disabled = !unpushed;
+  pushButton.classList.toggle("unpushed", unpushed);
+  pushButton.style.setProperty("--git-graph-color", branchColour());
+  pushButton.title = unpushed
+    ? sync === null
+      ? (pushButton.dataset.titleNoUpstream ?? "")
+      : (pushButton.dataset.titleAhead ?? "").replace("{0}", String(sync.ahead))
+    : (pushButton.dataset.titlePushed ?? "");
+}
+function renderHeadCommit() {
+  const box = el("sbHeadCommit");
+  if (headCommit === null) {
+    box.innerHTML = "";
+    return;
+  }
+  const date = new Date(headCommit.date * 1000);
+  const title = headCommit.message.split("\n")[0];
+  box.title = `${headCommit.hash}\n${headCommit.author} <${headCommit.email}>\n${date.toLocaleString()}`;
+  box.innerHTML = `<div class="sbHeadCommitTitle">${escapeHtml(title)}</div>`;
 }
 
 // ---------- loading ----------
@@ -231,6 +173,7 @@ function loadRepos(next: GitRepoSet, lastActiveRepo: string | null) {
 
 function selectRepo(repo: string) {
   currentRepo = repo;
+  sync = null;
   repoDropdown.setSelected(repo);
   sendMessage({ command: "selectRepo", repo });
   refresh();
@@ -240,132 +183,74 @@ function refresh() {
   if (currentRepo === null) {
     return;
   }
-  sendMessage({ command: "loadBranches", showRemoteBranches: true, hard: true });
+  sendMessage({ command: "loadBranches", showRemoteBranches: false, hard: true });
   sendMessage({ command: "workingTreeChanges", repo: currentRepo });
   sendMessage({ command: "repoInProgress" });
 }
 
-function loadBranches(
-  branches: string[],
-  head: string | null,
-  remoteInfo: typeof NO_REMOTE_INFO,
-  tags: readonly string[]
-) {
+function loadBranches(head: string | null) {
   branchHead = head;
-  upstreams = remoteInfo.upstreams;
-  branchPanel.setRemoteInfo(remoteInfo);
-  branchPanel.setOptions(
-    [
-      ...branches.map((b) => ({ name: b.startsWith("remotes/") ? b.substring(8) : b, value: b })),
-      ...tags.map((tag) => ({ name: tag, value: `${TAG_PREFIX}${tag}` }))
-    ],
-    head ?? ""
-  );
-  branchPanel.setHead(head, commitHead);
-  setCount("branches", branches.filter((b) => !b.startsWith("remotes/")).length);
-  renderHeader();
+  renderBranchRow();
+  // Only HEAD's own commit is shown, so one is all the page asks for.
   sendMessage({
     command: "loadCommits",
     repo: currentRepo!,
     branchName: head ?? "",
     branches: [head ?? ""],
-    maxCommits: GRAPH_COMMITS,
+    maxCommits: 1,
     showRemoteBranches: false,
     hard: true
   });
 }
 
 function loadCommits(next: GitCommitNode[], head: string | null) {
-  commits = next;
-  commitHead = head;
-  const lookup: Record<string, number> = {};
-  commits.forEach((node, i) => (lookup[node.hash] = i));
-  graph.loadCommits(commits, commitHead, lookup);
-  branchPanel.setHead(branchHead, commitHead);
-  renderHeader();
-  renderGraph();
-}
-
-function laneColour(index: number) {
-  const colours = config.graphColours;
-  return colours.length === 0 ? "" : colours[graph.getVertexColour(index) % colours.length];
-}
-
-function renderGraph() {
-  const table = el("commitTable");
-  const messageIndent = Math.max(graph.getWidth() + config.grid.offsetX, 0);
-  table.style.setProperty("--message-indent", messageIndent + "px");
-  table.innerHTML =
-    "<table>" +
-    renderCommitRows({
-      commits,
-      commitHead,
-      branchHead,
-      messageIndent,
-      showCommitted: false,
-      showId: false,
-      config,
-      avatars: {},
-      vertexColour: (i) => graph.getVertexColour(i),
-      laneColour
-    }) +
-    "</table>";
-  // The lanes are drawn over the rows, so they follow the rows' real pitch.
-  const rows = table.querySelectorAll<HTMLElement>("tr[data-id]");
-  if (rows.length >= 2) {
-    config.grid.y = rows[1].offsetTop - rows[0].offsetTop;
-    config.grid.offsetY = rows[0].offsetTop + rows[0].offsetHeight / 2;
-  } else if (rows.length === 1) {
-    config.grid.offsetY = rows[0].offsetTop + rows[0].offsetHeight / 2;
-  }
-  graph.render(null);
-  for (const row of Array.from(rows)) {
-    row.title = row.querySelector(".description")?.textContent ?? "";
-  }
+  headCommit = next.find((node) => node.hash === head) ?? next[0] ?? null;
+  renderBranchRow();
+  renderHeadCommit();
 }
 
 // ---------- changes ----------
 
 function renderChanges(next: GitWorkingTreeChange[], error: string | null) {
   changes = next;
-  setCount("changes", new Set(changes.map((c) => c.path)).size);
+  const count = new Set(changes.map((c) => c.path)).size;
+  el("sbChangesCount").textContent = count === 0 ? "" : String(count);
   el("sbChangesList").innerHTML = renderChangesPanel(changes, error, closedFolders);
-  const footer = el("sbChangesFooter");
-  if (footer.childElementCount === 0) {
-    footer.innerHTML = renderChangesFooter(state.message, state.amend);
-    wireFooter();
+  const form = el("sbCommitForm");
+  if (form.childElementCount === 0) {
+    form.innerHTML = renderChangesFooter(state.draft, state.amend);
+    wireForm();
   }
   wireChangesList();
 }
 
-function wireFooter() {
-  const message = el("changesMessage") as HTMLTextAreaElement;
-  const amend = el("changesAmend") as HTMLInputElement;
-  message.addEventListener("input", () => {
-    state.message = message.value;
-    save();
-  });
-  message.addEventListener("keydown", (e) => {
-    if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
-      e.preventDefault();
-      commit();
+function wireForm() {
+  const footer = wireChangesFooter({
+    draft: state.draft,
+    onChange: (_draft, amend) => {
+      state.amend = amend;
+      save();
+    },
+    onCommit: () => commit(),
+    onAmendChecked: () => {
+      if (currentRepo === null || headCommit === null) {
+        return;
+      }
+      amendFillHash = headCommit.hash;
+      sendMessage({ command: "commitDetails", repo: currentRepo, commitHash: headCommit.hash });
     }
   });
-  amend.addEventListener("change", () => {
-    state.amend = amend.checked;
-    save();
-  });
-  el("changesCommitBtn").addEventListener("click", () => commit());
+  fillDraft = footer.fillDraft;
 }
 
 function commit() {
-  if (currentRepo === null) {
+  if (currentRepo === null || state.draft.title.trim() === "") {
     return;
   }
   sendMessage({
     command: "commitChanges",
     repo: currentRepo,
-    message: state.message,
+    message: joinCommitMessage(state.draft),
     amend: state.amend
   });
 }
@@ -423,27 +308,7 @@ function wireChangesList() {
   }
 }
 
-// ---------- actions ----------
-
-function checkout(value: string, source: HTMLElement) {
-  if (currentRepo === null || value.startsWith(TAG_PREFIX) || value === branchHead) {
-    return;
-  }
-  const repo = currentRepo;
-  if (value.startsWith("remotes/")) {
-    const name = value.substring(8);
-    showRefInputDialog(
-      l10n.dialogCreateBranchTitle.replace("{0}", `<b><i>${escapeHtml(name)}</i></b>`),
-      name.split("/").at(-1)!,
-      l10n.checkoutBranch,
-      (branchName) =>
-        sendMessage({ command: "checkoutBranch", repo, branchName, remoteBranch: name }),
-      source
-    );
-  } else {
-    sendMessage({ command: "checkoutBranch", repo, branchName: value, remoteBranch: null });
-  }
-}
+// ---------- messages ----------
 
 function afterAction(status: string | null, title: string) {
   if (status !== null) {
@@ -452,28 +317,31 @@ function afterAction(status: string | null, title: string) {
   refresh();
 }
 
-window.addEventListener("message", (event: MessageEvent<ResponseMessage>) => {
+window.addEventListener("message", (event: MessageEvent<ResponseMessage | HeadStatusMessage>) => {
   const msg = event.data;
   switch (msg.command) {
+    case "sidebarHeadStatus":
+      if (msg.repo === currentRepo) {
+        sync = msg.sync;
+        renderBranchRow();
+      }
+      break;
     case "loadRepos":
       loadRepos(msg.repos, msg.lastActiveRepo);
       break;
     case "loadBranches":
       if (msg.isRepo) {
-        loadBranches(
-          msg.branches,
-          msg.head,
-          {
-            upstreams: msg.upstreams ?? {},
-            remotes: msg.remotes ?? {},
-            defaultRemote: msg.defaultRemote ?? null
-          },
-          msg.tags ?? []
-        );
+        loadBranches(msg.head);
       }
       break;
     case "loadCommits":
       loadCommits(msg.commits, msg.head);
+      break;
+    case "commitDetails":
+      if (msg.commitDetails !== null && msg.commitDetails.hash === amendFillHash) {
+        amendFillHash = null;
+        fillDraft(splitCommitMessage(msg.commitDetails.body));
+      }
       break;
     case "workingTreeChanges":
       renderChanges(msg.changes, msg.error);
@@ -486,10 +354,10 @@ window.addEventListener("message", (event: MessageEvent<ResponseMessage>) => {
       break;
     case "commitChanges":
       if (msg.status === null) {
-        state.message = "";
+        state.draft = { title: "", body: "" };
         state.amend = false;
         save();
-        el("sbChangesFooter").replaceChildren();
+        el("sbCommitForm").replaceChildren();
       }
       afterAction(msg.status, l10n.changesUnableToCommit);
       break;
@@ -497,9 +365,6 @@ window.addEventListener("message", (event: MessageEvent<ResponseMessage>) => {
     case "unstageFiles":
     case "discardFiles":
       afterAction(msg.status, l10n.changesUnableToCommit);
-      break;
-    case "checkoutBranch":
-      afterAction(msg.status, l10n.unableToCheckoutBranch);
       break;
     case "inProgressAction":
       afterAction(msg.status, l10n.changesUnableToCommit);

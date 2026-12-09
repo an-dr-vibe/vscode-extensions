@@ -200,5 +200,8 @@
   "Current commit": "Current commit",
   "Changes": "Changes",
   "Commit title": "Commit title",
-  "Description (optional)": "Description (optional)"
+  "Description (optional)": "Description (optional)",
+  "Push — this branch has no upstream yet": "Push — this branch has no upstream yet",
+  "Push {0} commit(s)": "Push {0} commit(s)",
+  "Everything is pushed": "Everything is pushed"
 }

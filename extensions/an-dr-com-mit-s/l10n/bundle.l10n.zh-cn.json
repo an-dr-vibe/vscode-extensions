@@ -200,5 +200,8 @@
   "Changes": "更改",
   "Commit title": "提交标题",
   "Description (optional)": "描述（可选）",
-  "{0} uncommitted change(s)": "{0} 个未提交的更改"
+  "{0} uncommitted change(s)": "{0} 个未提交的更改",
+  "Push — this branch has no upstream yet": "推送 — 此分支尚无上游",
+  "Push {0} commit(s)": "推送 {0} 个提交",
+  "Everything is pushed": "所有内容均已推送"
 }

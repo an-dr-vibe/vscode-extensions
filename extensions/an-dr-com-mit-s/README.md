@@ -26,8 +26,8 @@ Git Graph project.
 - **Remotes**: Push branches (optionally with `--force-with-lease`), pull or delete remote branches, and add, rename, or remove remotes
 - **Drag and drop**: Drag a branch or tag badge onto a commit to move, reset, or rebase onto it
 - **Submodules**: A banner flags uninitialized or out-of-date submodules and updates them
-- **Sidebar**: A source-control panel behind its own **Commits** icon in the Activity Bar, built from the graph tab's own widgets: the repository selector with submodules, fetch, pull, and push; the branch panel, double-click to check out; the graph of the checked-out branch; and the changes tree with stage, unstage, discard, and the commit box (Ctrl+Enter, amend). Sections fold and resize, a title-bar button opens the full graph in an editor tab, and a badge on the icon counts uncommitted changes
-- **Status bar**: Fetch, pull, and push buttons beside the branch item
+- **Sidebar**: A source-control panel behind its own **Commits** icon in the Activity Bar, built from the graph tab's own widgets. Top to bottom: the repository selector with submodules; the checked-out branch with its ahead/behind counts and fetch, pull, and push buttons; the current commit's short hash, title, author, and date; the changes tree with stage, unstage, discard, in a box of its own; and the commit form at the bottom, a title and a description (Ctrl+Enter commits, amend fills in the last message). Branches and the graph stay in the editor tab, which a title-bar button opens, and a badge on the icon counts uncommitted changes
+- **Status bar**: Like VS Code's Git items, the repository (click to switch), the branch or a detached HEAD's commit with the working-tree indicator (click to check out or create a branch), and the ahead/behind counts (click to pull, then push), plus optional fetch, pull, and push buttons
 - **Multi-repo**: Work with multiple repositories in one workspace
 - **Devcontainer ready**: Works in remote and container environments
 
@@ -67,7 +67,7 @@ npm run compile
 npm test
 ```
 
-Open the graph with **an-dr: Commits (MIT): View Git Graph** from the Command Palette, the status bar item, or the **Commits** icon in the Activity Bar.
+Open the graph with **an-dr: Commits (MIT): View Git Graph** from the Command Palette or the **Commits** icon in the Activity Bar.
 
 ## License
 

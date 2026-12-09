@@ -1,10 +1,14 @@
 /* The Commits sidebar. The widgets keep the graph tab's own styles from
-   main.css and dropdown.css; this sheet only undoes the tab's fixed columns
-   and stacks the widgets as foldable sections in a narrow, scrolling column. */
+   main.css and dropdown.css; this sheet lays them out as one column: header,
+   changes filling the height, and the commit form pinned to the bottom. */
 
 body {
   position: static;
-  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  margin: 0;
+  overflow-y: hidden;
   width: 100%;
   --branch-panel-width: 0px;
   background: var(--vscode-sideBar-background);
@@ -24,14 +28,25 @@ body {
   border-bottom: 1px solid var(--vscode-sideBarSectionHeader-border, rgba(128, 128, 128, 0.35));
 }
 
+#sbRepoRow {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
 #sbRepoRow .dropdown {
   display: block;
-  width: 100%;
+  flex: 1 1 auto;
+  min-width: 0;
 }
 
 #sbRepoRow .dropdownCurrentValue {
   width: 100% !important;
   box-sizing: border-box;
+  /* Room for the arrow, so a long name ends in an ellipsis before it. */
+  padding-right: 28px;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 #sbRepoRow .dropdownMenu {
@@ -48,6 +63,8 @@ body {
 
 #sbHeadBranch {
   display: inline-flex;
+  flex: 1 1 auto;
+  min-width: 0;
   align-items: center;
   gap: 4px;
   overflow: hidden;
@@ -55,85 +72,110 @@ body {
   text-overflow: ellipsis;
 }
 
-#sbHeadBranch svg {
+#sbHeadHash {
   flex: none;
-  width: 14px;
-  height: 14px;
-  fill: currentColor;
-}
-
-#sbHeadSync {
-  overflow: hidden;
-  color: var(--vscode-descriptionForeground);
-  font-size: 0.9em;
   white-space: nowrap;
-  text-overflow: ellipsis;
+  color: var(--vscode-descriptionForeground);
+  font-family: var(--vscode-editor-font-family);
+  font-size: 11px;
 }
 
-.sbSpacer {
-  flex: 1;
-}
-
-#sbHeaderActions {
+/* Grey and inert while everything is pushed; the branch's own colour while
+   HEAD has commits to push, so the button says which branch it would push. */
+#sbPush {
   display: inline-flex;
   flex: none;
-}
-
-#sbHeaderActions .iconBtn {
-  display: inline-flex;
   align-items: center;
   justify-content: center;
   width: 22px;
   height: 22px;
+  padding: 0;
+  border: 0;
   border-radius: 4px;
+  color: var(--vscode-disabledForeground);
+  background: transparent;
+  font-size: 14px;
+}
+
+#sbPush:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+#sbPush.unpushed {
+  color: var(--vscode-editor-background);
+  background: var(--git-graph-color);
   cursor: pointer;
 }
 
-#sbHeaderActions .iconBtn:hover {
-  background: var(--vscode-toolbar-hoverBackground);
+#sbPush.unpushed:hover {
+  filter: brightness(1.1);
 }
 
-/* ---------- sections ---------- */
+#sbHeadBranch .gitRef {
+  max-width: 100%;
+  margin: 0;
+}
 
-.sbSectionHeader {
+#sbHeadBranch .gitRefName {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* ---------- current commit ---------- */
+
+#sbHeadCommit:empty {
+  display: none;
+}
+
+#sbHeadCommit {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  font-size: 12px;
+}
+
+.sbHeadCommitTitle {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- changes: a box of its own, set apart from the form below ---------- */
+
+#sbChanges {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 80px;
+  margin: 8px;
+  overflow: hidden;
+  border: 1px solid var(--vscode-widget-border, rgba(128, 128, 128, 0.35));
+  border-radius: 4px;
+  background: var(--vscode-editor-background);
+}
+
+#sbChangesHeader {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 6px;
+  flex: none;
   height: 22px;
-  padding: 0 8px 0 4px;
+  padding: 0 8px;
   color: var(--vscode-sideBarSectionHeader-foreground);
   background: var(--vscode-sideBarSectionHeader-background);
-  border-top: 1px solid var(--vscode-sideBarSectionHeader-border, transparent);
+  border-bottom: 1px solid var(--vscode-widget-border, rgba(128, 128, 128, 0.25));
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  cursor: pointer;
-  user-select: none;
 }
 
-.sbSectionHeader:focus-visible {
-  outline: 1px solid var(--vscode-focusBorder);
-  outline-offset: -1px;
-}
-
-.sbChevron::before {
-  content: "▾";
-  display: inline-block;
-  width: 12px;
-  text-align: center;
-}
-
-.sbSection.folded .sbChevron::before {
-  content: "▸";
-}
-
-.sbSection.folded .sbSectionBody,
-.sbSection.folded .sbGrip {
-  display: none;
-}
-
-.sbSectionCount:not(:empty) {
+#sbChangesCount:not(:empty) {
   min-width: 18px;
   padding: 0 5px;
   border-radius: 9px;
@@ -145,66 +187,22 @@ body {
   letter-spacing: 0;
 }
 
-.sbSection.resizable .sbSectionBody {
-  position: relative;
-  height: 200px;
-  overflow: auto;
-}
-
-#graphSection .sbSectionBody {
-  height: 280px;
-}
-
-.sbGrip {
-  height: 5px;
-  cursor: ns-resize;
-  border-bottom: 1px solid var(--vscode-widget-border, rgba(128, 128, 128, 0.25));
-}
-
-.sbGrip:hover {
-  background: var(--vscode-sash-hoverBorder);
-}
-
-/* ---------- branch panel: in the section instead of a fixed column ---------- */
-
-#branchPanelSidebar {
-  position: static;
-  width: 100% !important;
-  height: 100%;
-  border-right: none;
-  background: transparent;
-}
-
-#branchPanelSidebar > .panelBar,
-#branchPanelResizeHandle,
-#sidebarToggleBtn {
-  display: none;
-}
-
-/* ---------- graph: the tab's rows and lanes, one column wide ---------- */
-
-#graphScroll {
-  overflow: visible;
-}
-
-#content {
-  margin-left: 0;
-}
-
-#commitTable #tableColHeaders {
-  display: none;
-}
-
-/* ---------- changes and the commit footer ---------- */
-
-#sbChangesFooter .changesFooter {
-  border-top: none;
-}
-
 #sbChangesList {
+  flex: 1 1 auto;
+  overflow-y: auto;
   padding-bottom: 8px;
 }
 
+/* ---------- commit form, pinned to the bottom ---------- */
+
+#sbCommitForm {
+  flex: none;
+}
+
+#sbCommitForm .changesFooter {
+  border-top: none;
+  padding: 0 8px 8px;
+}
 /* Dialogs and menus are placed for the tab's viewport; keep them on screen. */
 #dialog {
   max-width: calc(100vw - 16px);
@@ -213,13 +211,12 @@ body {
 
 /* Nothing in a sidebar scrolls sideways: long names are cut, not widened. */
 body,
-.sbSectionBody,
 #sbChangesList {
   overflow-x: hidden;
 }
 
 #sbHeader,
-.sbSection {
+#sbChanges {
   min-width: 0;
   max-width: 100vw;
 }
@@ -232,4 +229,9 @@ body,
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* Set by the page when the pill would otherwise be cut: the hash gives way first. */
+#sbHeadHash.hidden {
+  display: none;
 }

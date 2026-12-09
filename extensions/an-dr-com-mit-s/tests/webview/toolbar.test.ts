@@ -238,10 +238,11 @@ describe("tab toolbar", () => {
       const buttons = Array.from(btns.querySelectorAll<HTMLElement>(".iconBtn"));
 
       expect(buttons.map((button) => button.id)).toEqual([
-        "refreshBtn",
         "resetBtn",
+        "fetchBtn",
         "pullBtn",
         "pushBtn",
+        "refreshBtn",
         "moreBtn",
         "filesPanelToggleBtn"
       ]);

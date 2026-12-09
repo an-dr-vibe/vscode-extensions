@@ -200,5 +200,8 @@
   "Changes": "變更",
   "Commit title": "認可標題",
   "Description (optional)": "描述（選用）",
-  "{0} uncommitted change(s)": "{0} 個未認可的變更"
+  "{0} uncommitted change(s)": "{0} 個未認可的變更",
+  "Push — this branch has no upstream yet": "推送 — 此分支尚無上游",
+  "Push {0} commit(s)": "推送 {0} 個認可",
+  "Everything is pushed": "所有內容皆已推送"
 }
