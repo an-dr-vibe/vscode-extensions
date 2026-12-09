@@ -56,6 +56,7 @@ describe("GitStatusMonitor", () => {
           remoteNames: []
         })
       ),
+      getAheadBehind: vi.fn(() => Promise.resolve({ ahead: 1, behind: 0 })),
       getStatusCounts: vi.fn((repo: string) =>
         Promise.resolve(
           repo.endsWith("alpha") ? { modified: 1, deleted: 0 } : { modified: 0, deleted: 2 }
@@ -81,7 +82,9 @@ describe("GitStatusMonitor", () => {
       expect(monitor.getStatus()).toEqual({
         repo: "C:/alpha",
         branchName: "main",
-        counts: { modified: 1, deleted: 0 }
+        headHash: "abc",
+        counts: { modified: 1, deleted: 0 },
+        sync: { ahead: 1, behind: 0 }
       })
     );
     monitor.selectRepo("C:/zeta");
@@ -89,7 +92,9 @@ describe("GitStatusMonitor", () => {
       expect(monitor.getStatus()).toEqual({
         repo: "C:/zeta",
         branchName: "feature",
-        counts: { modified: 0, deleted: 2 }
+        headHash: "abc",
+        counts: { modified: 0, deleted: 2 },
+        sync: { ahead: 1, behind: 0 }
       })
     );
 
@@ -101,7 +106,9 @@ describe("GitStatusMonitor", () => {
     expect(monitor.getStatus()).toEqual({
       repo: null,
       branchName: null,
-      counts: { modified: 0, deleted: 0 }
+      headHash: null,
+      counts: { modified: 0, deleted: 0 },
+      sync: null
     });
     expect(watcher.stop).toHaveBeenCalled();
 
@@ -131,6 +138,7 @@ describe("GitStatusMonitor", () => {
               remoteNames: []
             })
       ),
+      getAheadBehind: vi.fn(() => Promise.resolve({ ahead: 1, behind: 0 })),
       getStatusCounts: vi.fn((repo: string) =>
         repo === "C:/old" ? oldCounts : Promise.resolve({ modified: 3, deleted: 0 })
       )
@@ -163,7 +171,9 @@ describe("GitStatusMonitor", () => {
     expect(monitor.getStatus()).toEqual({
       repo: "C:/new",
       branchName: "new",
-      counts: { modified: 3, deleted: 0 }
+      headHash: "def",
+      counts: { modified: 3, deleted: 0 },
+      sync: { ahead: 1, behind: 0 }
     });
     monitor.dispose();
   });
@@ -172,6 +182,7 @@ describe("GitStatusMonitor", () => {
     const repos = createRepoManager({ "C:/repo": { columnWidths: null } });
     const dataSource = {
       getHeadInfo: vi.fn(() => Promise.resolve({ branchName: "main" })),
+      getAheadBehind: vi.fn(() => Promise.resolve({ ahead: 1, behind: 0 })),
       getStatusCounts: vi.fn(() => Promise.resolve({ modified: 2, deleted: 1 }))
     };
     const statusBar = { setRepoStatus: vi.fn() };
@@ -194,10 +205,12 @@ describe("GitStatusMonitor", () => {
       expect(seen).toHaveBeenLastCalledWith({
         repo: "C:/repo",
         branchName: "main",
-        counts: { modified: 2, deleted: 1 }
+        headHash: null,
+        counts: { modified: 2, deleted: 1 },
+        sync: { ahead: 1, behind: 0 }
       })
     );
-    expect(statusBar.setRepoStatus).toHaveBeenLastCalledWith("main", { modified: 2, deleted: 1 });
+    expect(statusBar.setRepoStatus).toHaveBeenLastCalledWith(seen.mock.lastCall![0]);
     monitor.dispose();
   });
 
@@ -213,6 +226,7 @@ describe("GitStatusMonitor", () => {
     const monitor = new GitStatusMonitor(
       {
         getHeadInfo: vi.fn(() => Promise.resolve(null)),
+        getAheadBehind: vi.fn(() => Promise.resolve({ ahead: 1, behind: 0 })),
         getStatusCounts: vi.fn(() => Promise.resolve({ modified: 0, deleted: 0 }))
       } as unknown as DataSource,
       {

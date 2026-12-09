@@ -19,6 +19,7 @@ import {
   runRemoteOperationWithGit
 } from "@/extension/remoteOperations";
 import { createRepositoryCommands } from "@/extension/repositoryCommands";
+import { registerStatusBarCommands } from "@/extension/statusBarCommands";
 import { ExtensionState } from "@/extensionState";
 import { GitStatusMonitor } from "@/gitStatusMonitor";
 import { logger } from "@/host/logger";
@@ -93,6 +94,12 @@ export function initExtension(
       gitStatusMonitor,
       () => askpassEnv,
       runRemoteOperationWithGit(config.gitPath)
+    );
+    ctx.subscriptions.push(
+      ...registerStatusBarCommands(repoManager, gitStatusMonitor, dataSource, {
+        pull: () => remoteCommands.runQuietly("pull"),
+        push: () => remoteCommands.runQuietly("push")
+      })
     );
     const statusBarButtons = new StatusBarButtons(config);
     statusBarButtons.setHasRepos(repos.length > 0);

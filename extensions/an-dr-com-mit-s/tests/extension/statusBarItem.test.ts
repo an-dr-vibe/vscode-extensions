@@ -1,104 +1,152 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+interface FakeItem {
+  command: string | undefined;
+  name: string;
+  text: string;
+  tooltip: string;
+  hide: () => void;
+  show: () => void;
+}
+
 const mock = vi.hoisted(() => {
-  const item = {
-    command: "",
-    name: "",
-    text: "",
-    tooltip: "",
-    hide: vi.fn(),
-    show: vi.fn()
+  const items: FakeItem[] = [];
+  return {
+    items,
+    createStatusBarItem: vi.fn(() => {
+      const item: FakeItem = {
+        command: "",
+        name: "",
+        text: "",
+        tooltip: "",
+        hide: vi.fn(),
+        show: vi.fn()
+      };
+      items.push(item);
+      return item;
+    })
   };
-  return { createStatusBarItem: vi.fn(() => item), item };
 });
 
 vi.mock("vscode", () => ({
   StatusBarAlignment: { Left: 1 },
-  l10n: { t: (message: string) => message },
+  l10n: {
+    t: (message: string, ...args: unknown[]) =>
+      message.replace(/\{(\d+)\}/g, (_, i: string) => String(args[Number(i)]))
+  },
   window: { createStatusBarItem: mock.createStatusBarItem }
 }));
 
-import { StatusBarItem } from "@/statusBarItem";
+import type { RepoStatus } from "@/gitStatusMonitor";
+import { STATUS_BAR_COMMANDS, StatusBarItem } from "@/statusBarItem";
 
-/** Builds an item whose only varying input is the indicator style. */
-function makeItem(dirtyIndicator: string) {
+/** Builds the items with a given indicator style and icon-only mode. */
+function makeBar(dirtyIndicator = "+N -M", iconOnly = false) {
   const config = {
     showStatusBarItem: () => true,
-    statusBarIconOnly: () => false,
+    statusBarIconOnly: () => iconOnly,
     statusBarDirtyIndicator: () => dirtyIndicator
   };
-  return new StatusBarItem({ subscriptions: [] } as never, config as never);
+  const bar = new StatusBarItem({ subscriptions: [] } as never, config as never);
+  const [repo, branch, sync] = mock.items;
+  return { bar, repo, branch, sync };
+}
+
+function status(overrides: Partial<RepoStatus> = {}): RepoStatus {
+  return {
+    repo: "/work/project",
+    branchName: "main",
+    headHash: "0d6ff8ade40ff4ef3cac1600310c683e25062d6d",
+    counts: { modified: 0, deleted: 0 },
+    sync: null,
+    ...overrides
+  };
 }
 
 describe("StatusBarItem", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    mock.item.text = "";
-    mock.item.tooltip = "";
+    mock.items.length = 0;
   });
 
-  it("shows the active branch and split dirty counts", () => {
-    const context = { subscriptions: [] };
-    const config = {
-      showStatusBarItem: () => true,
-      statusBarIconOnly: () => false,
-      statusBarDirtyIndicator: () => "+N -M"
-    };
-    const item = new StatusBarItem(context as never, config as never);
+  it("shows the repository and the branch with split dirty counts", () => {
+    const { bar, repo, branch } = makeBar();
+    bar.setNumRepos(1);
+    bar.setRepoStatus(
+      status({ branchName: "feature/status", counts: { modified: 2, deleted: 1 } })
+    );
 
-    item.setNumRepos(1);
-    item.setRepoStatus("feature/status", { modified: 2, deleted: 1 });
-
-    expect(mock.item.text).toBe("$(git-branch) feature/status +2 -1");
-    expect(mock.item.tooltip).toBe("View Git Graph: feature/status");
-    expect(mock.item.show).toHaveBeenCalled();
+    expect(repo.text).toBe("$(repo) project");
+    expect(repo.command).toBe(STATUS_BAR_COMMANDS.selectRepository);
+    expect(branch.text).toBe("$(git-branch) feature/status +2 -1");
+    expect(branch.command).toBe(STATUS_BAR_COMMANDS.checkout);
+    expect(branch.show).toHaveBeenCalled();
   });
 
-  it("keeps dirty counts but hides the branch in icon-only mode", () => {
-    const context = { subscriptions: [] };
-    const config = {
-      showStatusBarItem: () => true,
-      statusBarIconOnly: () => true,
-      statusBarDirtyIndicator: () => "+N -M"
-    };
-    const item = new StatusBarItem(context as never, config as never);
+  it("labels a detached HEAD with its short commit", () => {
+    const { bar, branch, sync } = makeBar();
+    bar.setNumRepos(1);
+    bar.setRepoStatus(status({ branchName: null, sync: { ahead: 1, behind: 0 } }));
 
-    item.setNumRepos(1);
-    item.setRepoStatus("feature/status", { modified: 2, deleted: 1 });
+    expect(branch.text).toBe("$(git-commit) 0d6ff8ad");
+    expect(sync.hide).toHaveBeenCalled();
+  });
 
-    expect(mock.item.text).toBe("$(git-branch) +2 -1");
-    expect(mock.item.text).not.toContain("feature/status");
+  it("shows ahead/behind on the sync item and hides it without an upstream", () => {
+    const { bar, sync } = makeBar();
+    bar.setNumRepos(1);
+    bar.setRepoStatus(status({ sync: { ahead: 2, behind: 1 } }));
+    expect(sync.text).toBe("$(sync) 1$(arrow-down) 2$(arrow-up)");
+    expect(sync.command).toBe(STATUS_BAR_COMMANDS.sync);
+
+    bar.setRepoStatus(status({ sync: { ahead: 0, behind: 0 } }));
+    expect(sync.text).toBe("$(sync)");
+
+    bar.setRepoStatus(status({ sync: null }));
+    expect(sync.hide).toHaveBeenCalled();
+  });
+
+  it("keeps dirty counts but hides names in icon-only mode", () => {
+    const { bar, repo, branch } = makeBar("+N -M", true);
+    bar.setNumRepos(1);
+    bar.setRepoStatus(status({ counts: { modified: 2, deleted: 1 } }));
+
+    expect(repo.text).toBe("$(repo)");
+    expect(branch.text).toBe("$(git-branch) +2 -1");
   });
 
   it("collapses the counts to one asterisk in * mode", () => {
-    const item = makeItem("*");
-    item.setNumRepos(1);
-    item.setRepoStatus("main", { modified: 2, deleted: 1 });
+    const { bar, branch } = makeBar("*");
+    bar.setNumRepos(1);
+    bar.setRepoStatus(status({ counts: { modified: 2, deleted: 1 } }));
+    expect(branch.text).toBe("$(git-branch) main *");
 
-    expect(mock.item.text).toBe("$(git-branch) main *");
-  });
-
-  it("shows nothing in * mode when the working tree is clean", () => {
-    const item = makeItem("*");
-    item.setNumRepos(1);
-    item.setRepoStatus("main", { modified: 0, deleted: 0 });
-
-    expect(mock.item.text).toBe("$(git-branch) main");
+    bar.setRepoStatus(status());
+    expect(branch.text).toBe("$(git-branch) main");
   });
 
   it("omits the indicator entirely in none mode, even when dirty", () => {
-    const item = makeItem("none");
-    item.setNumRepos(1);
-    item.setRepoStatus("main", { modified: 5, deleted: 3 });
+    const { bar, branch } = makeBar("none");
+    bar.setNumRepos(1);
+    bar.setRepoStatus(status({ counts: { modified: 5, deleted: 3 } }));
 
-    expect(mock.item.text).toBe("$(git-branch) main");
+    expect(branch.text).toBe("$(git-branch) main");
   });
 
   it("omits a zero count rather than printing +0", () => {
-    const item = makeItem("+N -M");
-    item.setNumRepos(1);
-    item.setRepoStatus("main", { modified: 0, deleted: 2 });
+    const { bar, branch } = makeBar();
+    bar.setNumRepos(1);
+    bar.setRepoStatus(status({ counts: { modified: 0, deleted: 2 } }));
 
-    expect(mock.item.text).toBe("$(git-branch) main -2");
+    expect(branch.text).toBe("$(git-branch) main -2");
+  });
+
+  it("shows only the watching item while no repository is found", () => {
+    const { bar, repo, branch, sync } = makeBar();
+    bar.setNumRepos(0);
+
+    expect(branch.text).toBe("$(eye) an-dr: Commits (MIT)");
+    expect(repo.hide).toHaveBeenCalled();
+    expect(sync.hide).toHaveBeenCalled();
   });
 });
