@@ -130,7 +130,7 @@ describe("StatusBarItem", () => {
     const { bar, repo, branch } = makeBar();
     bar.setNumRepos(0);
 
-    expect(branch.text).toBe("$(eye) an-dr: Commits (MIT)");
+    expect(branch.text).toBe("$(eye) an-dr: Commits");
     expect(repo.hide).toHaveBeenCalled();
   });
 });

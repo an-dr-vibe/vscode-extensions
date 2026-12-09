@@ -1,7 +1,7 @@
 <div align="center">
   <img src="./resources/icon.png" height="128"/>
   <samp>
-    <h1>an-dr: Commits (MIT) for Visual Studio Code</h1>
+    <h1>an-dr: Commits for Visual Studio Code</h1>
     <h3>An MIT-licensed Git graph with visual history, branch actions, and repository controls.</h3>
   </samp>
 </div>
@@ -51,7 +51,6 @@ All settings use the `an-dr-com-mit-s` prefix.
 | `timeFormat`                  | `"system"`      | `"system"`, `"12h"`, or `"24h"` in the date column  |
 | `statusBarIconOnly`           | `false`         | Hide the repository and branch names; keep icons    |
 | `showUncommittedChanges`      | `true`          | Show uncommitted changes node                       |
-| `tabIconColourTheme`          | `"colour"`      | `"colour"` or `"grey"`                              |
 
 ## Installation
 
@@ -64,7 +63,7 @@ npm run compile
 npm test
 ```
 
-Open the graph with **an-dr: Commits (MIT): View Git Graph** from the Command Palette or the **Commits** icon in the Activity Bar.
+Open the graph with **an-dr: Commits: View Git Graph** from the Command Palette or the **Commits** icon in the Activity Bar.
 
 ## License
 

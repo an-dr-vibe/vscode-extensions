@@ -8,7 +8,7 @@ export const TARGET_EXTENSION_ID = "an-dr-commits";
 export const EXTENSION_ID = STAGING_EXTENSION_ID;
 
 /** Human-readable name displayed by the VS Code user interface. */
-export const EXTENSION_NAME = "an-dr: Commits (MIT)";
+export const EXTENSION_NAME = "an-dr: Commits";
 
 /** Returns an extension-scoped command identifier. */
 export function getCommandId(command: string, extensionId = EXTENSION_ID) {

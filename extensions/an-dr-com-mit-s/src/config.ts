@@ -5,8 +5,6 @@ import { DateFormat, GitGraphViewState, GraphStyle } from "@an-dr/commits-core-p
 import { EXTENSION_ID, TARGET_EXTENSION_ID } from "@/constant/const";
 import { LogLevel } from "@/host/logger";
 
-type TabIconColourTheme = "colour" | "grey";
-
 /** Where extended blame information appears on hover. */
 export type BlameHoverMode = "off" | "inline-status" | "inline" | "status";
 
@@ -91,7 +89,6 @@ export function createConfig(port: ConfigPort) {
     statusBarIconOnly: (): boolean =>
       getCompatibleConfig("statusBarIconOnly", "statusBarIconOnly", false),
     showUncommittedChanges: (): boolean => getConfig("showUncommittedChanges", true),
-    tabIconColourTheme: (): TabIconColourTheme => getConfig("tabIconColourTheme", "colour"),
     // The Git executable is the host's business, not this extension's: VS Code
     // keeps it under its own "git" namespace.
     gitPath: (): string => port.get<string | null>("git", "path", null) ?? "git",

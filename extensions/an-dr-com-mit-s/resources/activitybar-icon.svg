@@ -1,5 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-  <rect x="11" y="1" width="2" height="7" rx="1" fill="currentColor"/>
-  <circle cx="12" cy="12" r="5" fill="currentColor"/>
-  <rect x="11" y="16" width="2" height="7" rx="1" fill="currentColor"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+  <!-- The Commits logo, simplified: three branch rings whose stems join into one commit. -->
+  <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="4.5" cy="4.5" r="2.4"/>
+    <circle cx="12" cy="4.5" r="2.4"/>
+    <circle cx="19.5" cy="4.5" r="2.4"/>
+    <path d="M4.5 6.9V10.5L10.4 15.6"/>
+    <path d="M12 6.9V15"/>
+    <path d="M19.5 6.9V10.5L13.6 15.6"/>
+  </g>
+  <circle cx="12" cy="18.4" r="4.2" fill="currentColor"/>
 </svg>

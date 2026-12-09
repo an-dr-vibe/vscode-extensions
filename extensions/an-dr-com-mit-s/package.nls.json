@@ -28,8 +28,5 @@
   "config.maxDepthOfRepoSearch": "Specifies the maximum depth of subfolders to search when discovering repositories in the workspace.",
   "config.showCurrentBranchByDefault": "Show the current branch by default when Git Graph is opened. Default: false (show all branches)",
   "config.showStatusBarItem": "Show a Status Bar item which opens Git Graph when clicked.",
-  "config.showUncommittedChanges": "Show uncommitted changes (set to false to decrease load time on large repositories).",
-  "config.tabIconColourTheme": "Specifies the colour theme of the icon displayed on the Git Graph tab.",
-  "config.tabIconColourTheme.colour": "Show a colour icon which suits most Visual Studio Code colour themes",
-  "config.tabIconColourTheme.grey": "Show a grey icon which suits Visual Studio Code colour themes that are predominantly grayscale"
+  "config.showUncommittedChanges": "Show uncommitted changes (set to false to decrease load time on large repositories)."
 }

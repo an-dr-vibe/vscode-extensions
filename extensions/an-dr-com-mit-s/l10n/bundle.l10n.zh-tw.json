@@ -67,7 +67,7 @@
   "Add Git Repository": "新增 Git 儲存庫",
   "{0} is not a Git repository.": "{0} 不是 Git 儲存庫。",
   "Select a Git repository to remove": "選取要移除的 Git 儲存庫",
-  "an-dr: Commits (MIT) version {0}": "an-dr: Commits (MIT) 版本 {0}",
+  "an-dr: Commits version {0}": "an-dr: Commits 版本 {0}",
   "Unable to open file: the command requires an an-dr: Commits diff editor.": "無法開啟檔案：此命令需要 an-dr: Commits 差異編輯器。",
   "Unable to open file: {0}": "無法開啟檔案：{0}",
   "The {0} command is not available yet in the MIT replacement.": "MIT 替代擴充功能尚未支援 {0} 命令。",
