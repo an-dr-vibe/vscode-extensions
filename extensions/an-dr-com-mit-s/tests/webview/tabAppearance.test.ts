@@ -10,7 +10,6 @@ let messageListener: EventListenerOrEventListenerObject | null = null;
 
 function makeViewState(overrides: Partial<GG.GitGraphViewState> = {}): GG.GitGraphViewState {
   return {
-    autoCenterCommitDetailsView: true,
     committedVisual: "Avatar",
     avatarMode: "Auto (Fetched then Pattern)",
     avatarSize: "Normal",

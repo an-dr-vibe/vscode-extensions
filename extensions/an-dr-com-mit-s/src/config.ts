@@ -43,7 +43,6 @@ export function createConfig(port: ConfigPort) {
     port.get(TARGET_EXTENSION_ID, targetKey, defaultValue);
 
   return {
-    autoCenterCommitDetailsView: (): boolean => getConfig("autoCenterCommitDetailsView", true),
     committedVisual: (): CommittedVisual =>
       getCompatibleConfig(
         "repository.commits.committedVisual",

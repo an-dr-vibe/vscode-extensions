@@ -27,6 +27,18 @@ const commits: GitCommitNode[] = [
   }
 ];
 
+/** What the host reports for the newer commit; the body is Markdown. */
+const newerDetails = {
+  hash: commits[0].hash,
+  parents: [],
+  author: "Alice",
+  email: "alice@example.com",
+  date: 1700000000,
+  committer: "Alice",
+  body: ["Newer", "", "The **body**"].join("\n"),
+  fileChanges: []
+};
+
 function row(hash: string): HTMLElement {
   return document.querySelector<HTMLElement>(`tr.commit[data-hash="${hash}"]`)!;
 }
@@ -79,25 +91,15 @@ describe("commit row interaction", () => {
     expect(sentCommands()).toContain("commitDetails");
   });
 
-  it("opens the commit on a double click and closes it on a second", () => {
+  it("shows a double-clicked commit in the details area under its files", () => {
     row(commits[0].hash).dispatchEvent(new MouseEvent("dblclick", { bubbles: true }));
-    receive({
-      command: "commitDetails",
-      commitDetails: {
-        hash: commits[0].hash,
-        parents: [],
-        author: "Alice",
-        email: "alice@example.com",
-        date: 1700000000,
-        committer: "Alice",
-        body: "Newer",
-        fileChanges: []
-      }
-    });
-    expect(document.getElementById("commitDetails")).not.toBeNull();
+    receive({ command: "commitDetails", commitDetails: newerDetails });
 
-    row(commits[0].hash).dispatchEvent(new MouseEvent("dblclick", { bubbles: true }));
+    expect(row(commits[0].hash).classList.contains("selected")).toBe(true);
     expect(document.getElementById("commitDetails")).toBeNull();
+    const dock = document.querySelector("#filesPanelFooter .ncdDock");
+    expect(dock?.querySelector(".ncdTitle")?.textContent).toBe("Newer");
+    expect(dock?.querySelector(".ncdBody strong")?.textContent).toBe("body");
   });
 
   it("asks for the comparison once a second commit is picked with Ctrl", () => {
@@ -117,29 +119,15 @@ describe("commit row interaction", () => {
     expect(row(commits[1].hash).classList.contains("selected")).toBe(true);
   });
 
-  it("folds an open commit before it gives up the selection", () => {
-    click(commits[0].hash);
-    row(commits[0].hash).dispatchEvent(new MouseEvent("dblclick", { bubbles: true }));
-    receive({
-      command: "commitDetails",
-      commitDetails: {
-        hash: commits[0].hash,
-        parents: [],
-        author: "Alice",
-        email: "alice@example.com",
-        date: 1700000000,
-        committer: "Alice",
-        body: "Newer",
-        fileChanges: []
-      }
-    });
+  it("opens the details window from a graph circle and closes it on Escape", () => {
+    document
+      .querySelector("#commitGraph circle[data-id='0']")!
+      .dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    receive({ command: "commitDetails", commitDetails: newerDetails });
 
-    escape();
-    // First Escape folds the row; the commit stays selected.
-    expect(document.getElementById("commitDetails")).toBeNull();
     expect(row(commits[0].hash).classList.contains("selected")).toBe(true);
-
-    escape();
-    expect(row(commits[0].hash).classList.contains("selected")).toBe(false);
+    expect(document.querySelector("#ncdOverlay .ncdModal")).not.toBeNull();
+    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    expect(document.getElementById("ncdOverlay")).toBeNull();
   });
 });

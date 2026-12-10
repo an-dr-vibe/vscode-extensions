@@ -9,7 +9,6 @@
   "command.removeGitRepository": "Remove Git Repository...",
   "command.version": "Get Version Information",
   "command.openFile": "Open File",
-  "config.autoCenterCommitDetailsView": "Automatically center the commit details view when it is opened.",
   "config.dateFormat": "Specifies the date format to be used in the date column of Git Graph.",
   "config.dateFormat.dateTime": "Show the date and time, for example \"19 Mar 2019 21:34\"",
   "config.dateFormat.dateOnly": "Show the date only, for example \"19 Mar 2019\"",

@@ -28,10 +28,12 @@ import { addTag, deleteTag, pushTag } from "@an-dr/commits-core-backend/actions/
 import {
   commitChanges,
   discardFiles,
+  setAuthorIdentity,
   stageFiles,
   unstageFiles
 } from "@an-dr/commits-core-backend/actions/workingTree";
 import { GitClient } from "@an-dr/commits-core-backend/gitClient";
+import { authorIdentity } from "@an-dr/commits-core-backend/queries/authorIdentity";
 import { commitComparison } from "@an-dr/commits-core-backend/queries/commitComparison";
 import { commitDetails } from "@an-dr/commits-core-backend/queries/commitDetails";
 import { fullDiffContent } from "@an-dr/commits-core-backend/queries/fullDiffContent";
@@ -174,6 +176,7 @@ export function registerMessageHandlers(
   registerAction("unstageFiles", (msg) => unstageFiles(gitClient.getInstance(), msg));
   registerAction("discardFiles", (msg) => discardFiles(gitClient.getInstance(), msg));
   registerAction("commitChanges", (msg) => commitChanges(gitClient.getInstance(), msg));
+  registerAction("setAuthorIdentity", (msg) => setAuthorIdentity(gitClient.getInstance(), msg));
   registerAction("addRemote", (msg) => addRemote(gitClient.getInstance(), msg));
   registerAction("renameRemote", (msg) => renameRemote(gitClient.getInstance(), msg));
   registerAction("removeRemote", (msg) => removeRemote(gitClient.getInstance(), msg));
@@ -221,6 +224,9 @@ export function registerMessageHandlers(
 
   // --- Query handlers ---
 
+  bridge.onMessage("authorIdentity", async () => {
+    bridge.post({ command: "authorIdentity", ...(await authorIdentity(gitClient.getInstance())) });
+  });
   bridge.onMessage("workingTreeChanges", async () => {
     bridge.post({
       command: "workingTreeChanges",

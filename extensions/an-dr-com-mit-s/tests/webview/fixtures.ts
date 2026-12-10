@@ -13,7 +13,6 @@ export function viewStateFixture(
   overrides: Partial<GG.GitGraphViewState> = {}
 ): GG.GitGraphViewState {
   return {
-    autoCenterCommitDetailsView: true,
     committedVisual: "Initials",
     avatarMode: "Disabled",
     avatarSize: "Normal",

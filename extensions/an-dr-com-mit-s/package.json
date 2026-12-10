@@ -173,11 +173,6 @@
       "type": "object",
       "title": "an-dr: Commits",
       "properties": {
-        "an-dr-com-mit-s.autoCenterCommitDetailsView": {
-          "type": "boolean",
-          "default": true,
-          "description": "%config.autoCenterCommitDetailsView%"
-        },
         "an-dr-com-mit-s.scmButtons.fetch": {
           "type": "boolean",
           "default": true,

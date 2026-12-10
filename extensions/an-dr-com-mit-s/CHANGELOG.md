@@ -4,6 +4,7 @@
 
 ### Changed
 
+- Double-clicking a commit opens the files panel on it instead of unfolding the row; the unfolded view and the autoCenterCommitDetailsView setting are gone
 - The extension is named an-dr: Commits, without (MIT), uses the Commits app logo, and shows a simplified one-colour version of it in the Activity Bar, the sidebar title bar and the graph tab; the tabIconColourTheme setting is gone
 - The Commits sidebar has its own icon in the Activity Bar instead of sitting in the Source Control sidebar
 - The sidebar shows the branch with ahead/behind counts, the current commit, the changes in a box of their own, and the commit form at the bottom; branches and the graph moved out to the editor tab
@@ -16,6 +17,8 @@
 - A source-control sidebar in place of the copy of the graph, made of the graph tab's widgets: repository selector with submodules, the checked-out branch and commit, and staging and committing changes
 - An open-the-graph button in the sidebar's title bar
 - A badge on the Activity Bar icon counting uncommitted changes
+- The graph tab's files panel ends in a details area that follows the selection: one commit with its Markdown message, which can be folded, two commits and how they relate, or a summary of many; a details window opens from it or by clicking a commit's circle
+- The commit form, in the graph tab and the sidebar, shows who the commit will be recorded as, and a window sets the author for this repository, for all repositories, or for the next commit only
 
 ### Fixed
 

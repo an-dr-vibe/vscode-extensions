@@ -1,9 +1,13 @@
 import type { GitCommitNode } from "@an-dr/commits-core-protocol/git";
 import { Graph } from "@an-dr/commits-core-ui-widgets/graph";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it } from "vitest";
+
+/** Each circle carries a hint read from the page's strings. */
+beforeAll(() => {
+  (globalThis as Record<string, unknown>).l10n = { ncdNodeHint: "Click for all details" };
+});
 
 const config: Config = {
-  autoCenterCommitDetailsView: true,
   committedVisual: "Avatar",
   avatarMode: "Auto (Fetched then Pattern)",
   avatarSize: "Normal",
@@ -11,7 +15,7 @@ const config: Config = {
   fetchAvatars: false,
   graphColours: ["#0085d9", "#d9008f", "#00d90a"],
   graphStyle: "rounded",
-  grid: { x: 16, y: 24, offsetX: 8, offsetY: 12, expandY: 250 },
+  grid: { x: 16, y: 24, offsetX: 8, offsetY: 12 },
   initialLoadCommits: 300,
   loadMoreCommits: 75,
   showCurrentBranchByDefault: false
@@ -46,7 +50,7 @@ function loadGraph(
     head,
     Object.fromEntries(commits.map((commit, index) => [commit.hash, index]))
   );
-  graph.render(null);
+  graph.render();
 }
 
 beforeEach(() => {
@@ -59,7 +63,7 @@ describe("Graph", () => {
     loadGraph(graph, []);
 
     expect(graph.getWidth()).toBe(0);
-    expect(graph.getHeight(null)).toBe(0);
+    expect(graph.getHeight()).toBe(0);
     expect(svg.getAttribute("width")).toBe("0");
     expect(svg.querySelectorAll("circle, path.line")).toHaveLength(0);
   });
@@ -69,7 +73,7 @@ describe("Graph", () => {
     loadGraph(graph, [makeCommit("one")]);
 
     expect(graph.getWidth()).toBe(16);
-    expect(graph.getHeight(null)).toBe(24);
+    expect(graph.getHeight()).toBe(24);
     expect(svg.querySelectorAll("circle")).toHaveLength(1);
     expect(svg.querySelector("circle")?.getAttribute("class")).toBe("current");
   });
@@ -168,8 +172,8 @@ describe("Graph", () => {
       head: 0,
       root: 1
     });
-    graph.render(null);
-    graph.render(null);
+    graph.render();
+    graph.render();
 
     expect(svg.querySelectorAll("g")).toHaveLength(1);
     expect(svg.querySelectorAll("circle")).toHaveLength(2);
