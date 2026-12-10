@@ -26,7 +26,6 @@ if (typeof globalThis.ResizeObserver === "undefined") {
  */
 function viewStateConfig(viewState: GG.GitGraphViewState): WebviewHtmlConfig {
   return {
-    autoCenterCommitDetailsView: () => viewState.autoCenterCommitDetailsView,
     avatarMode: () => viewState.avatarMode,
     avatarShape: () => viewState.avatarShape,
     avatarSize: () => viewState.avatarSize,
@@ -84,6 +83,8 @@ export function createVscodeMock() {
  * without any test noticing.
  */
 export function setupHtml(viewState: GG.GitGraphViewState) {
+  // jsdom lays nothing out, so it has no scrolling; selecting a commit scrolls its row into view.
+  Element.prototype.scrollIntoView ??= () => {};
   const { html } = buildWebviewHtml({
     webview: {
       asWebviewUri: (uri: { toString(): string }) => uri,

@@ -11,7 +11,6 @@ import { createWebviewStub } from "./__mocks__/vscode";
  */
 function makeConfig(overrides: Partial<WebviewHtmlConfig> = {}): WebviewHtmlConfig {
   const base: WebviewHtmlConfig = {
-    autoCenterCommitDetailsView: () => true,
     committedVisual: () => "Avatar",
     avatarMode: () => "Auto (Fetched then Pattern)",
     avatarSize: () => "Normal",

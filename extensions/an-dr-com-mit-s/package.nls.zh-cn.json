@@ -9,7 +9,6 @@
   "command.removeGitRepository": "移除 Git 仓库...",
   "command.version": "获取版本信息",
   "command.openFile": "打开文件",
-  "config.autoCenterCommitDetailsView": "打开提交详情视图时自动居中显示。",
   "config.dateFormat": "指定 Git 图形日期列中使用的日期格式。",
   "config.dateFormat.dateTime": "显示日期和时间，例如 \"2019年3月19日 21:34\"",
   "config.dateFormat.dateOnly": "仅显示日期，例如 \"2019年3月19日\"",

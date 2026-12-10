@@ -4,11 +4,18 @@ import type { GitRepoSet, ResponseMessage } from "@an-dr/commits-core-protocol/t
 import {
   type CommitDraft,
   joinCommitMessage,
-  renderChangesFooter,
   renderChangesPanel,
   splitCommitMessage,
   wireChangesFooter
 } from "@an-dr/commits-core-ui-widgets/changesPanelRender";
+import {
+  type AuthorForm,
+  type DockAuthor,
+  renderAuthorModal,
+  renderWorkingTreeDock,
+  TITLE_HARD_LIMIT,
+  titleCounterClass
+} from "@an-dr/commits-core-ui-widgets/commitDetailsDock";
 import { showConfirmationDialog, showErrorDialog } from "@an-dr/commits-core-ui-widgets/dialog";
 import { Dropdown } from "@an-dr/commits-core-ui-widgets/dropdown";
 import { RepoInProgressBanner } from "@an-dr/commits-core-ui-widgets/repoInProgressBanner";
@@ -63,6 +70,12 @@ let changes: GitWorkingTreeChange[] = [];
 /** The HEAD whose message amend asked for, until its details arrive. */
 let amendFillHash: string | null = null;
 let fillDraft: (draft: CommitDraft) => void = () => {};
+/** The identity Git would commit as here, once read. */
+let identity: { name: string; email: string; scope: string | null } | null = null;
+/** An author for the next commit only, set from the author window. */
+let authorOverride: { name: string; email: string } | null = null;
+/** Whether the description shows its rendered Markdown instead of the editor. */
+let bodyPreview = false;
 const closedFolders = new Set<string>();
 
 const el = (id: string) => document.getElementById(id)!;
@@ -185,6 +198,7 @@ function refresh() {
   }
   sendMessage({ command: "loadBranches", showRemoteBranches: false, hard: true });
   sendMessage({ command: "workingTreeChanges", repo: currentRepo });
+  sendMessage({ command: "authorIdentity", repo: currentRepo });
   sendMessage({ command: "repoInProgress" });
 }
 
@@ -216,13 +230,150 @@ function renderChanges(next: GitWorkingTreeChange[], error: string | null) {
   const count = new Set(changes.map((c) => c.path)).size;
   el("sbChangesCount").textContent = count === 0 ? "" : String(count);
   el("sbChangesList").innerHTML = renderChangesPanel(changes, error, closedFolders);
-  const form = el("sbCommitForm");
-  if (form.childElementCount === 0) {
-    form.innerHTML = renderChangesFooter(state.draft, state.amend);
-    wireForm();
+  // The form is painted once and then kept, so a refresh never interrupts typing.
+  if (el("sbCommitForm").childElementCount === 0) {
+    renderForm();
   }
   wireChangesList();
 }
+
+/** Who the next commit would be recorded as: the one-off author, else the configured one. */
+function formAuthor(): DockAuthor | null {
+  if (authorOverride !== null) {
+    return { ...authorOverride, source: "commit" };
+  }
+  return identity === null
+    ? null
+    : { name: identity.name, email: identity.email, source: identity.scope };
+}
+
+/** Paints the graph tab's commit form for the current draft, author, and counts. */
+function renderForm() {
+  el("sbCommitForm").innerHTML = renderWorkingTreeDock({
+    draft: state.draft,
+    amend: state.amend,
+    branch: branchHead,
+    head: headCommit?.hash ?? null,
+    staged: changes.filter((change) => change.staged).length,
+    unstaged: changes.filter((change) => !change.staged).length,
+    author: formAuthor(),
+    preview: bodyPreview
+  });
+  wireForm();
+  fitBodyEditor();
+}
+
+/** Grows the description editor with its text, up to the stylesheet's cap. */
+function fitBodyEditor() {
+  const body = document.getElementById("changesBody") as HTMLTextAreaElement | null;
+  if (body !== null) {
+    body.style.height = "auto";
+    body.style.height = body.scrollHeight + 2 + "px";
+  }
+}
+
+function closeOverlay() {
+  document.getElementById("ncdOverlay")?.remove();
+}
+
+/** Opens the author window, starting from whoever the next commit would be recorded as. */
+function openAuthorModal() {
+  const author = formAuthor();
+  const form: AuthorForm = {
+    name: author?.name ?? "",
+    email: author?.email ?? "",
+    scope: authorOverride !== null ? "commit" : author?.source === "global" ? "global" : "local"
+  };
+  closeOverlay();
+  const overlay = document.createElement("div");
+  overlay.id = "ncdOverlay";
+  overlay.innerHTML = renderAuthorModal(form);
+  document.body.appendChild(overlay);
+  document.getElementById("ncdAuthorName")?.focus();
+}
+
+/** The trimmed text of an input, or empty when it is not on the page. */
+function inputValue(id: string): string {
+  return (document.getElementById(id) as HTMLInputElement | null)?.value.trim() ?? "";
+}
+
+/** Applies the author window: a one-off author for the next commit, or a config write. */
+function saveAuthor() {
+  const name = inputValue("ncdAuthorName");
+  const email = inputValue("ncdAuthorEmail");
+  const scope =
+    document.querySelector<HTMLInputElement>("input[name=ncdAuthorScope]:checked")?.value ??
+    "local";
+  if (name === "" || email === "" || currentRepo === null) {
+    document.getElementById(name === "" ? "ncdAuthorName" : "ncdAuthorEmail")?.focus();
+    return;
+  }
+  closeOverlay();
+  if (scope === "commit") {
+    authorOverride = { name, email };
+    renderForm();
+    return;
+  }
+  authorOverride = null;
+  sendMessage({
+    command: "setAuthorIdentity",
+    repo: currentRepo,
+    name,
+    email,
+    scope: scope === "global" ? "global" : "local"
+  });
+}
+
+// The form and its windows are re-rendered, so their buttons are routed here.
+document.addEventListener("click", (e) => {
+  const target = e.target as HTMLElement;
+  if (target.id === "ncdOverlay") {
+    closeOverlay();
+    return;
+  }
+  const button = target.closest<HTMLElement>("[data-ncd-action]");
+  switch (button?.dataset.ncdAction) {
+    case "writeBody":
+    case "previewBody":
+      bodyPreview = button.dataset.ncdAction === "previewBody";
+      renderForm();
+      break;
+    case "editAuthor":
+      openAuthorModal();
+      break;
+    case "saveAuthor":
+      saveAuthor();
+      break;
+    case "resetAuthor":
+      authorOverride = null;
+      closeOverlay();
+      renderForm();
+      break;
+    case "closeModal":
+      closeOverlay();
+      break;
+  }
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && document.getElementById("ncdOverlay") !== null) {
+    closeOverlay();
+  } else if (e.key === "Enter" && (e.target as HTMLElement).closest(".ncdAuthorModal") !== null) {
+    e.preventDefault();
+    saveAuthor();
+  }
+});
+document.addEventListener("input", (e) => {
+  const target = e.target as HTMLElement;
+  if (target.id === "changesBody") {
+    fitBodyEditor();
+  }
+  const counter = document.getElementById("ncdTitleCounter");
+  if (target.id === "changesTitle" && counter !== null) {
+    const title = (target as HTMLInputElement).value;
+    counter.textContent = `${title.trim().length}/${TITLE_HARD_LIMIT}`;
+    counter.className = "ncdCounter" + titleCounterClass(title);
+  }
+});
 
 function wireForm() {
   const footer = wireChangesFooter({
@@ -251,7 +402,10 @@ function commit() {
     command: "commitChanges",
     repo: currentRepo,
     message: joinCommitMessage(state.draft),
-    amend: state.amend
+    amend: state.amend,
+    ...(authorOverride === null
+      ? {}
+      : { author: `${authorOverride.name} <${authorOverride.email}>` })
   });
 }
 
@@ -346,6 +500,18 @@ window.addEventListener("message", (event: MessageEvent<ResponseMessage | HeadSt
     case "workingTreeChanges":
       renderChanges(msg.changes, msg.error);
       break;
+    case "authorIdentity":
+      identity = { name: msg.name, email: msg.email, scope: msg.nameScope };
+      renderForm();
+      break;
+    case "setAuthorIdentity":
+      if (msg.status !== null) {
+        showErrorDialog(l10n.ncdUnableToSetAuthor, msg.status, null);
+      }
+      if (currentRepo !== null) {
+        sendMessage({ command: "authorIdentity", repo: currentRepo });
+      }
+      break;
     case "repoInProgress":
       inProgressBanner.render(msg.state);
       break;
@@ -356,6 +522,8 @@ window.addEventListener("message", (event: MessageEvent<ResponseMessage | HeadSt
       if (msg.status === null) {
         state.draft = { title: "", body: "" };
         state.amend = false;
+        authorOverride = null;
+        bodyPreview = false;
         save();
         el("sbCommitForm").replaceChildren();
       }

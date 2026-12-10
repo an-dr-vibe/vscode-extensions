@@ -35,7 +35,6 @@ function escapeJsonForHtml(obj: object): string {
  */
 export type WebviewHtmlConfig = Pick<
   Config,
-  | "autoCenterCommitDetailsView"
   | "avatarMode"
   | "avatarShape"
   | "avatarSize"
@@ -79,7 +78,6 @@ export function buildWebviewHtml(opts: {
   const nonce = getNonce();
   const l10nStrings = createLocalizedStrings(vscode.l10n.t);
   const viewState: GitGraphViewState = {
-    autoCenterCommitDetailsView: config.autoCenterCommitDetailsView(),
     committedVisual: config.committedVisual(),
     avatarMode: config.avatarMode(),
     avatarSize: config.avatarSize(),
