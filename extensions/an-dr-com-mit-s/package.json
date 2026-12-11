@@ -96,6 +96,12 @@
       },
       {
         "category": "an-dr: Commits",
+        "command": "an-dr-com-mit-s.openInTab",
+        "title": "%command.openInTab%",
+        "icon": "$(link-external)"
+      },
+      {
+        "category": "an-dr: Commits",
         "command": "an-dr-com-mit-s.addGitRepository",
         "title": "%command.addGitRepository%"
       },
@@ -161,9 +167,15 @@
           "when": "scmProvider == git && config.an-dr-com-mit-s.scmButtons.push"
         }
       ],
+      "commandPalette": [
+        {
+          "command": "an-dr-com-mit-s.openInTab",
+          "when": "false"
+        }
+      ],
       "view/title": [
         {
-          "command": "an-dr-com-mit-s.view",
+          "command": "an-dr-com-mit-s.openInTab",
           "group": "navigation@0",
           "when": "view == an-dr-com-mit-s.sidebar"
         }

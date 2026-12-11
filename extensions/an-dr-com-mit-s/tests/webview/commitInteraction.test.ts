@@ -30,12 +30,23 @@ const commits: GitCommitNode[] = [
 /** What the host reports for the newer commit; the body is Markdown. */
 const newerDetails = {
   hash: commits[0].hash,
-  parents: [],
+  parents: [commits[1].hash],
   author: "Alice",
   email: "alice@example.com",
   date: 1700000000,
   committer: "Alice",
   body: ["Newer", "", "The **body**"].join("\n"),
+  fileChanges: []
+};
+
+const olderDetails = {
+  hash: commits[1].hash,
+  parents: [],
+  author: "Bob",
+  email: "bob@example.com",
+  date: 1699000000,
+  committer: "Bob",
+  body: "Older",
   fileChanges: []
 };
 
@@ -129,5 +140,35 @@ describe("commit row interaction", () => {
     expect(document.querySelector("#ncdOverlay .ncdModal")).not.toBeNull();
     document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
     expect(document.getElementById("ncdOverlay")).toBeNull();
+  });
+
+  it("keeps the details window open and shows the parent commit when a parent hash is clicked", () => {
+    document
+      .querySelector("#commitGraph circle[data-id='0']")!
+      .dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    receive({ command: "commitDetails", commitDetails: newerDetails });
+
+    const parentBtn = document.querySelector<HTMLElement>(
+      `#ncdOverlay [data-ncd-action="goto"][data-hash="${commits[1].hash}"]`
+    )!;
+    parentBtn.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    expect(document.getElementById("ncdOverlay")).not.toBeNull();
+    expect(row(commits[1].hash).classList.contains("selected")).toBe(true);
+
+    receive({ command: "commitDetails", commitDetails: olderDetails });
+    expect(document.querySelector("#ncdOverlay .ncdModalTitle")?.textContent).toBe("Older");
+    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+  });
+
+  it("steps through commit rows with ArrowDown and ArrowUp", () => {
+    click(commits[0].hash);
+    vscodeMock.clearMessages();
+
+    document.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true }));
+    expect(row(commits[1].hash).classList.contains("selected")).toBe(true);
+    expect(row(commits[0].hash).classList.contains("selected")).toBe(false);
+
+    document.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowUp", bubbles: true }));
+    expect(row(commits[0].hash).classList.contains("selected")).toBe(true);
   });
 });

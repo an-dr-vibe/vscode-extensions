@@ -62,6 +62,7 @@ export function watchForRepos(
     }),
     ...registerPublicCommands(ctx, {
       view: () => showMissingRepo(),
+      openInTab: () => showMissingRepo(),
       clearAvatarCache: () => showMissingRepo(),
       addGitRepository: async () => {
         const repo = await selectGitRepository(config);

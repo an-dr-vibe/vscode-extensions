@@ -51,7 +51,12 @@ describe("public commands", () => {
   it("keeps manifest declarations and runtime registrations in sync under staging", () => {
     const manifest = JSON.parse(
       fs.readFileSync(path.join(process.cwd(), "package.json"), "utf8")
-    ) as { contributes: { commands: Array<{ command: string; title: string }> } };
+    ) as {
+      contributes: {
+        commands: Array<{ command: string; title: string; icon?: unknown }>;
+        menus: { "view/title": Array<{ command: string; when: string }> };
+      };
+    };
     registerPublicCommands(createContext(), {});
 
     const manifestIds = manifest.contributes.commands.map(({ command }) => command).toSorted();
@@ -61,6 +66,14 @@ describe("public commands", () => {
       PUBLIC_COMMAND_NAMES.map((name) => `an-dr-com-mit-s.${name}`).toSorted()
     );
     expect(runtimeIds.every((id) => !id.startsWith("an-dr-commits."))).toBe(true);
+    const sidebarOpenAction = manifest.contributes.menus["view/title"].find(
+      (entry) => entry.when === "view == an-dr-com-mit-s.sidebar"
+    );
+    expect(sidebarOpenAction?.command).toBe("an-dr-com-mit-s.openInTab");
+    const openInTabCmd = manifest.contributes.commands.find(
+      ({ command }) => command === "an-dr-com-mit-s.openInTab"
+    );
+    expect(openInTabCmd?.icon).toBe("$(link-external)");
     for (const locale of ["package.nls.json", "package.nls.zh-cn.json", "package.nls.zh-tw.json"]) {
       const messages = JSON.parse(
         fs.readFileSync(path.join(process.cwd(), locale), "utf8")

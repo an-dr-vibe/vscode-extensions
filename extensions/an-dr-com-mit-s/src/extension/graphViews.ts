@@ -43,6 +43,7 @@ export function registerGraphViews(ctx: vscode.ExtensionContext, services: Graph
 
   return [
     vscode.commands.registerCommand(getCommandId("view"), openTab),
+    vscode.commands.registerCommand(getCommandId("openInTab"), openTab),
     ...registerSidebar(services)
   ];
 }
