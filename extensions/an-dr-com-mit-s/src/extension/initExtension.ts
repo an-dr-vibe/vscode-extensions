@@ -119,7 +119,7 @@ export function initExtension(
           push: remoteCommands.push
         },
         dataSource,
-        new Set(["view", "clearAvatarCache"])
+        new Set(["view", "openInTab", "clearAvatarCache"])
       )
     );
 

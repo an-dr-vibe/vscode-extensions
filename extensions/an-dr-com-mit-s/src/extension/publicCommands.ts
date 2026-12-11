@@ -7,6 +7,7 @@ import { openFile, showErrorMessage } from "@/utils";
 
 export const PUBLIC_COMMAND_NAMES = [
   "view",
+  "openInTab",
   "addGitRepository",
   "clearAvatarCache",
   "fetch",

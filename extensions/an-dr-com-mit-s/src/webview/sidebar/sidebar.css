@@ -1,6 +1,7 @@
 /* The Commits sidebar. The widgets keep the graph tab's own styles from
-   main.css and dropdown.css; this sheet lays them out as one column: header,
-   changes filling the height, and the commit form pinned to the bottom. */
+   main.css and dropdown.css; this sheet lays them out as one column of cards,
+   as the app's side panels are: the repository card, the changes card filling
+   the height, and the composer card pinned to the bottom. */
 
 body {
   position: static;
@@ -23,9 +24,11 @@ body {
   display: flex;
   flex-direction: column;
   gap: 4px;
+  margin: 4px 4px 0;
   padding: 6px 8px;
-  background: var(--vscode-sideBar-background);
-  border-bottom: 1px solid var(--vscode-sideBarSectionHeader-border, rgba(128, 128, 128, 0.35));
+  border: 1px solid var(--vscode-input-border, rgba(128, 128, 128, 0.45));
+  border-radius: 6px;
+  background: var(--vscode-input-background);
 }
 
 #sbRepoRow {
@@ -145,63 +148,22 @@ body {
   overflow-wrap: anywhere;
 }
 
-/* ---------- changes: a box of its own, set apart from the form below ---------- */
+/* ---------- changes: shared ncdChangesCard above the form ---------- */
 
 #sbChanges {
   display: flex;
   flex: 1 1 auto;
   flex-direction: column;
-  min-height: 80px;
-  margin: 8px;
+  min-height: 72px;
+  padding: 6px 4px 0;
   overflow: hidden;
-  border: 1px solid var(--vscode-widget-border, rgba(128, 128, 128, 0.35));
-  border-radius: 4px;
-  background: var(--vscode-editor-background);
-}
-
-#sbChangesHeader {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex: none;
-  height: 22px;
-  padding: 0 8px;
-  color: var(--vscode-sideBarSectionHeader-foreground);
-  background: var(--vscode-sideBarSectionHeader-background);
-  border-bottom: 1px solid var(--vscode-widget-border, rgba(128, 128, 128, 0.25));
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-
-#sbChangesCount:not(:empty) {
-  min-width: 18px;
-  padding: 0 5px;
-  border-radius: 9px;
-  color: var(--vscode-badge-foreground);
-  background: var(--vscode-badge-background);
-  font-size: 10px;
-  line-height: 16px;
-  text-align: center;
-  letter-spacing: 0;
-}
-
-#sbChangesList {
-  flex: 1 1 auto;
-  overflow-y: auto;
-  padding-bottom: 8px;
 }
 
 /* ---------- commit form, pinned to the bottom ---------- */
 
 #sbCommitForm {
   flex: none;
-}
-
-#sbCommitForm .changesFooter {
-  border-top: none;
-  padding: 0 8px 8px;
+  padding: 6px 4px 4px;
 }
 /* Dialogs and menus are placed for the tab's viewport; keep them on screen. */
 #dialog {
@@ -211,24 +173,17 @@ body {
 
 /* Nothing in a sidebar scrolls sideways: long names are cut, not widened. */
 body,
-#sbChangesList {
+#sbChanges {
   overflow-x: hidden;
 }
 
-#sbHeader,
 #sbChanges {
   min-width: 0;
   max-width: 100vw;
 }
 
-#sbChangesList .changesFile {
+#sbHeader {
   min-width: 0;
-}
-
-#sbChangesList .changesFileName {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 /* Set by the page when the pill would otherwise be cut: the hash gives way first. */

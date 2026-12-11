@@ -1,6 +1,7 @@
 {
   "description": "Git Graph 的純淨 MIT 分支。視覺化歷史記錄、分支操作和開發容器支援。",
   "command.view": "檢視 Git Graph (git log)",
+  "command.openInTab": "在編輯器索引標籤中開啟",
   "command.addGitRepository": "新增 Git 儲存庫...",
   "command.clearAvatarCache": "清除頭像快取",
   "command.fetch": "從遠端擷取",

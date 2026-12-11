@@ -19,10 +19,7 @@ export function buildSidebarShell(): string {
     `<div id="sbHeadCommit" aria-label="${t("Current commit")}"></div>` +
     `</div>` +
     `<div id="repoInProgressBanner"></div>` +
-    `<div id="sbChanges">` +
-    `<div id="sbChangesHeader"><span>${t("Changes")}</span><span id="sbChangesCount"></span></div>` +
-    `<div id="sbChangesList" class="filesPanelContent"></div>` +
-    `</div>` +
+    `<div id="sbChanges" class="filesPanelContent"></div>` +
     `<div id="sbCommitForm"></div>` +
     `<ul id="contextMenu"></ul><div id="dialogBacking"></div><div id="dialog"></div>`
   );

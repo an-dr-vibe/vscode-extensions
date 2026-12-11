@@ -1,23 +1,12 @@
 import type { GitCommitNode } from "@an-dr/commits-core-protocol/git";
 import type { GitWorkingTreeChange } from "@an-dr/commits-core-protocol/models";
 import type { GitRepoSet, ResponseMessage } from "@an-dr/commits-core-protocol/types";
-import {
-  type CommitDraft,
-  joinCommitMessage,
-  renderChangesPanel,
-  splitCommitMessage,
-  wireChangesFooter
-} from "@an-dr/commits-core-ui-widgets/changesPanelRender";
-import {
-  type AuthorForm,
-  type DockAuthor,
-  renderAuthorModal,
-  renderWorkingTreeDock,
-  TITLE_HARD_LIMIT,
-  titleCounterClass
-} from "@an-dr/commits-core-ui-widgets/commitDetailsDock";
+import { ChangesCard } from "@an-dr/commits-core-ui-widgets/changesCard";
+import type { CommitDraft } from "@an-dr/commits-core-ui-widgets/changesPanelRender";
+import { closeOverlay, CommitComposer } from "@an-dr/commits-core-ui-widgets/commitComposer";
 import { showConfirmationDialog, showErrorDialog } from "@an-dr/commits-core-ui-widgets/dialog";
 import { Dropdown } from "@an-dr/commits-core-ui-widgets/dropdown";
+import type { FileLayout } from "@an-dr/commits-core-ui-widgets/fileTree";
 import { RepoInProgressBanner } from "@an-dr/commits-core-ui-widgets/repoInProgressBanner";
 import { repoDropdownOptions } from "@an-dr/commits-core-ui-widgets/repoOptions";
 import { abbrevCommit } from "@an-dr/commits-core-ui-widgets/utils/git";
@@ -37,6 +26,8 @@ import { escapeHtml } from "@an-dr/commits-core-ui-widgets/utils/html";
 interface SidebarState {
   draft: CommitDraft;
   amend: boolean;
+  /** Tree or flat list in the Changes card. */
+  filesLayout: FileLayout;
 }
 
 /** Ahead/behind of the status bar's repository, which the host posts to this page. */
@@ -50,7 +41,8 @@ const api = acquireVsCodeApi();
 const saved = api.getState() as unknown as Partial<SidebarState> | null;
 const state: SidebarState = {
   draft: { title: saved?.draft?.title ?? "", body: saved?.draft?.body ?? "" },
-  amend: saved?.amend ?? false
+  amend: saved?.amend ?? false,
+  filesLayout: saved?.filesLayout === "list" ? "list" : "tree"
 };
 const save = () => api.setState(state as unknown as WebViewState);
 
@@ -67,16 +59,6 @@ let branchHead: string | null = null;
 let headCommit: GitCommitNode | null = null;
 let sync: HeadStatusMessage["sync"] = null;
 let changes: GitWorkingTreeChange[] = [];
-/** The HEAD whose message amend asked for, until its details arrive. */
-let amendFillHash: string | null = null;
-let fillDraft: (draft: CommitDraft) => void = () => {};
-/** The identity Git would commit as here, once read. */
-let identity: { name: string; email: string; scope: string | null } | null = null;
-/** An author for the next commit only, set from the author window. */
-let authorOverride: { name: string; email: string } | null = null;
-/** Whether the description shows its rendered Markdown instead of the editor. */
-let bodyPreview = false;
-const closedFolders = new Set<string>();
 
 const el = (id: string) => document.getElementById(id)!;
 
@@ -131,6 +113,9 @@ new ResizeObserver(() => fitBranchRow()).observe(el("sbBranchRow"));
 
 /** The graph's first lane colour, where the checked-out branch normally runs. */
 const branchColour = () => viewState.graphColours[0] ?? "";
+// The count badge on the shared changes card wears the graph's first colour,
+// as it does in the graph tab.
+document.body.style.setProperty("--git-graph-primary", branchColour() || "#6ba2f2");
 
 function renderBranchRow() {
   const label = branchHead ?? (headCommit !== null ? abbrevCommit(headCommit.hash) : "");
@@ -225,242 +210,82 @@ function loadCommits(next: GitCommitNode[], head: string | null) {
 
 // ---------- changes ----------
 
+/**
+ * The shared Changes card, which owns its folding, layout switch, and row
+ * buttons; this page supplies only what the sidebar does with them.
+ */
+let changesCard: ChangesCard | null = null;
+
+function getChangesCard(): ChangesCard {
+  changesCard ??= new ChangesCard(
+    el("sbChanges"),
+    {
+      changeIndex: (action, change) => {
+        if (currentRepo === null) {
+          return;
+        }
+        const repo = currentRepo;
+        const files = [change.path];
+        if (action === "stage") {
+          sendMessage({ command: "stageFiles", repo, files });
+        } else if (action === "unstage") {
+          sendMessage({ command: "unstageFiles", repo, files });
+        } else {
+          sendMessage({ command: "discardFiles", repo, files, untracked: change.status === "U" });
+        }
+      },
+      // An editor host opens the file itself, where it can be edited.
+      open: (change) => {
+        if (currentRepo !== null) {
+          sendMessage({ command: "openFile", repo: currentRepo, filePath: change.path, hash: null });
+        }
+      },
+      layoutChanged: (layout) => {
+        state.filesLayout = layout;
+        save();
+      }
+    },
+    state.filesLayout
+  );
+  return changesCard;
+}
+
 function renderChanges(next: GitWorkingTreeChange[], error: string | null) {
   changes = next;
-  const count = new Set(changes.map((c) => c.path)).size;
-  el("sbChangesCount").textContent = count === 0 ? "" : String(count);
-  el("sbChangesList").innerHTML = renderChangesPanel(changes, error, closedFolders);
+  getChangesCard().render(changes, error);
   // The form is painted once and then kept, so a refresh never interrupts typing.
   if (el("sbCommitForm").childElementCount === 0) {
-    renderForm();
-  }
-  wireChangesList();
-}
-
-/** Who the next commit would be recorded as: the one-off author, else the configured one. */
-function formAuthor(): DockAuthor | null {
-  if (authorOverride !== null) {
-    return { ...authorOverride, source: "commit" };
-  }
-  return identity === null
-    ? null
-    : { name: identity.name, email: identity.email, source: identity.scope };
-}
-
-/** Paints the graph tab's commit form for the current draft, author, and counts. */
-function renderForm() {
-  el("sbCommitForm").innerHTML = renderWorkingTreeDock({
-    draft: state.draft,
-    amend: state.amend,
-    branch: branchHead,
-    head: headCommit?.hash ?? null,
-    staged: changes.filter((change) => change.staged).length,
-    unstaged: changes.filter((change) => !change.staged).length,
-    author: formAuthor(),
-    preview: bodyPreview
-  });
-  wireForm();
-  fitBodyEditor();
-}
-
-/** Grows the description editor with its text, up to the stylesheet's cap. */
-function fitBodyEditor() {
-  const body = document.getElementById("changesBody") as HTMLTextAreaElement | null;
-  if (body !== null) {
-    body.style.height = "auto";
-    body.style.height = body.scrollHeight + 2 + "px";
+    composer.render();
   }
 }
 
-function closeOverlay() {
-  document.getElementById("ncdOverlay")?.remove();
-}
+/** The commit form; it keeps its draft in this page's saved state. */
+const composer = new CommitComposer(
+  {
+    context: () => ({ repo: currentRepo, branch: branchHead, head: headCommit?.hash ?? null, changes }),
+    paint: (html) => {
+      el("sbCommitForm").innerHTML = html;
+    },
+    changed: () => {
+      state.amend = composer.amend;
+      save();
+    }
+  },
+  state.draft,
+  state.amend
+);
 
-/** Opens the author window, starting from whoever the next commit would be recorded as. */
-function openAuthorModal() {
-  const author = formAuthor();
-  const form: AuthorForm = {
-    name: author?.name ?? "",
-    email: author?.email ?? "",
-    scope: authorOverride !== null ? "commit" : author?.source === "global" ? "global" : "local"
-  };
-  closeOverlay();
-  const overlay = document.createElement("div");
-  overlay.id = "ncdOverlay";
-  overlay.innerHTML = renderAuthorModal(form);
-  document.body.appendChild(overlay);
-  document.getElementById("ncdAuthorName")?.focus();
-}
-
-/** The trimmed text of an input, or empty when it is not on the page. */
-function inputValue(id: string): string {
-  return (document.getElementById(id) as HTMLInputElement | null)?.value.trim() ?? "";
-}
-
-/** Applies the author window: a one-off author for the next commit, or a config write. */
-function saveAuthor() {
-  const name = inputValue("ncdAuthorName");
-  const email = inputValue("ncdAuthorEmail");
-  const scope =
-    document.querySelector<HTMLInputElement>("input[name=ncdAuthorScope]:checked")?.value ??
-    "local";
-  if (name === "" || email === "" || currentRepo === null) {
-    document.getElementById(name === "" ? "ncdAuthorName" : "ncdAuthorEmail")?.focus();
-    return;
-  }
-  closeOverlay();
-  if (scope === "commit") {
-    authorOverride = { name, email };
-    renderForm();
-    return;
-  }
-  authorOverride = null;
-  sendMessage({
-    command: "setAuthorIdentity",
-    repo: currentRepo,
-    name,
-    email,
-    scope: scope === "global" ? "global" : "local"
-  });
-}
-
-// The form and its windows are re-rendered, so their buttons are routed here.
+// The author window is the only overlay here; a backdrop click or Escape closes it.
 document.addEventListener("click", (e) => {
-  const target = e.target as HTMLElement;
-  if (target.id === "ncdOverlay") {
+  if ((e.target as HTMLElement).id === "ncdOverlay" || (e.target as Element).closest?.("[data-ncd-action=closeModal]")) {
     closeOverlay();
-    return;
-  }
-  const button = target.closest<HTMLElement>("[data-ncd-action]");
-  switch (button?.dataset.ncdAction) {
-    case "writeBody":
-    case "previewBody":
-      bodyPreview = button.dataset.ncdAction === "previewBody";
-      renderForm();
-      break;
-    case "editAuthor":
-      openAuthorModal();
-      break;
-    case "saveAuthor":
-      saveAuthor();
-      break;
-    case "resetAuthor":
-      authorOverride = null;
-      closeOverlay();
-      renderForm();
-      break;
-    case "closeModal":
-      closeOverlay();
-      break;
   }
 });
 document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape" && document.getElementById("ncdOverlay") !== null) {
+  if (e.key === "Escape") {
     closeOverlay();
-  } else if (e.key === "Enter" && (e.target as HTMLElement).closest(".ncdAuthorModal") !== null) {
-    e.preventDefault();
-    saveAuthor();
   }
 });
-document.addEventListener("input", (e) => {
-  const target = e.target as HTMLElement;
-  if (target.id === "changesBody") {
-    fitBodyEditor();
-  }
-  const counter = document.getElementById("ncdTitleCounter");
-  if (target.id === "changesTitle" && counter !== null) {
-    const title = (target as HTMLInputElement).value;
-    counter.textContent = `${title.trim().length}/${TITLE_HARD_LIMIT}`;
-    counter.className = "ncdCounter" + titleCounterClass(title);
-  }
-});
-
-function wireForm() {
-  const footer = wireChangesFooter({
-    draft: state.draft,
-    onChange: (_draft, amend) => {
-      state.amend = amend;
-      save();
-    },
-    onCommit: () => commit(),
-    onAmendChecked: () => {
-      if (currentRepo === null || headCommit === null) {
-        return;
-      }
-      amendFillHash = headCommit.hash;
-      sendMessage({ command: "commitDetails", repo: currentRepo, commitHash: headCommit.hash });
-    }
-  });
-  fillDraft = footer.fillDraft;
-}
-
-function commit() {
-  if (currentRepo === null || state.draft.title.trim() === "") {
-    return;
-  }
-  sendMessage({
-    command: "commitChanges",
-    repo: currentRepo,
-    message: joinCommitMessage(state.draft),
-    amend: state.amend,
-    ...(authorOverride === null
-      ? {}
-      : { author: `${authorOverride.name} <${authorOverride.email}>` })
-  });
-}
-
-function wireChangesList() {
-  const list = el("sbChangesList");
-  for (const folder of Array.from(list.querySelectorAll<HTMLElement>(".gitFolder"))) {
-    folder.addEventListener("click", () => {
-      const path = decodeURIComponent(folder.dataset.folderpath ?? "");
-      if (closedFolders.has(path)) {
-        closedFolders.delete(path);
-      } else {
-        closedFolders.add(path);
-      }
-      renderChanges(changes, null);
-    });
-  }
-  for (const button of Array.from(list.querySelectorAll<HTMLElement>(".changesFileBtn"))) {
-    button.addEventListener("click", (e: MouseEvent) => {
-      e.stopPropagation();
-      const row = button.closest(".changesFile") as HTMLElement;
-      const path = row.dataset.path;
-      if (path === undefined || currentRepo === null) {
-        return;
-      }
-      const repo = currentRepo;
-      if (button.dataset.action === "stage") {
-        sendMessage({ command: "stageFiles", repo, files: [path] });
-      } else if (button.dataset.action === "unstage") {
-        sendMessage({ command: "unstageFiles", repo, files: [path] });
-      } else {
-        const untracked = row.dataset.status === "U";
-        showConfirmationDialog(
-          (untracked ? l10n.changesDiscardUntrackedConfirm : l10n.changesDiscardConfirm).replace(
-            "{0}",
-            `<b><i>${escapeHtml(path)}</i></b>`
-          ),
-          () => sendMessage({ command: "discardFiles", repo, files: [path], untracked }),
-          null
-        );
-      }
-    });
-  }
-  for (const row of Array.from(list.querySelectorAll<HTMLElement>(".changesFile"))) {
-    row.addEventListener("click", () => {
-      if (currentRepo !== null && row.dataset.path !== undefined) {
-        sendMessage({
-          command: "openFile",
-          repo: currentRepo,
-          filePath: row.dataset.path,
-          hash: null
-        });
-      }
-    });
-  }
-}
 
 // ---------- messages ----------
 
@@ -492,25 +317,17 @@ window.addEventListener("message", (event: MessageEvent<ResponseMessage | HeadSt
       loadCommits(msg.commits, msg.head);
       break;
     case "commitDetails":
-      if (msg.commitDetails !== null && msg.commitDetails.hash === amendFillHash) {
-        amendFillHash = null;
-        fillDraft(splitCommitMessage(msg.commitDetails.body));
-      }
+      composer.consumeAmendDetails(msg.commitDetails);
       break;
     case "workingTreeChanges":
       renderChanges(msg.changes, msg.error);
       break;
     case "authorIdentity":
-      identity = { name: msg.name, email: msg.email, scope: msg.nameScope };
-      renderForm();
+      composer.setIdentity(msg.name, msg.email, msg.nameScope, msg.error);
+      composer.render();
       break;
     case "setAuthorIdentity":
-      if (msg.status !== null) {
-        showErrorDialog(l10n.ncdUnableToSetAuthor, msg.status, null);
-      }
-      if (currentRepo !== null) {
-        sendMessage({ command: "authorIdentity", repo: currentRepo });
-      }
+      composer.afterSetIdentity(msg.status, l10n.ncdUnableToSetAuthor);
       break;
     case "repoInProgress":
       inProgressBanner.render(msg.state);
@@ -520,11 +337,7 @@ window.addEventListener("message", (event: MessageEvent<ResponseMessage | HeadSt
       break;
     case "commitChanges":
       if (msg.status === null) {
-        state.draft = { title: "", body: "" };
-        state.amend = false;
-        authorOverride = null;
-        bodyPreview = false;
-        save();
+        composer.reset();
         el("sbCommitForm").replaceChildren();
       }
       afterAction(msg.status, l10n.changesUnableToCommit);
