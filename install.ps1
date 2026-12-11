@@ -1,6 +1,6 @@
 # install.ps1 — Links each extension dir under .\extensions\ into VS Code's extension folder.
 # Windows: NTFS junctions (no admin needed).  Linux/macOS: symlinks.
-# Requires PowerShell >= 5 on Windows or pwsh (PowerShell Core) on Linux/macOS.
+# Requires PowerShell 7 (pwsh) on every platform; Windows PowerShell 5 cannot parse it.
 
 param(
     [switch] $SkipBuild,  # Skip npm install / compile entirely
