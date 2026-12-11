@@ -366,7 +366,7 @@ pwsh -c "iex (iwr 'https://raw.githubusercontent.com/an-dr/an-dr-vscode-extensio
 ### Manual (if repo is already cloned)
 
 ```powershell
-# Windows (PowerShell 5+ or pwsh)
+# Windows (PowerShell 7: pwsh; Windows PowerShell 5 cannot parse the script)
 .\install.ps1            # npm install + compile + link each extension
 .\install.ps1 -SkipBuild # skip build, link only
 
@@ -376,6 +376,8 @@ pwsh install.ps1 -SkipBuild
 ```
 
 Then **Ctrl+Shift+P** → `Developer: Reload Window` in VS Code.
+
+With [just](https://github.com/casey/just) installed, the root [`justfile`](justfile) wraps the same commands: `just install`, `just reinstall` (the `-Force` rebuild), and `just link` (the `-SkipBuild` link). For working on one extension, `just build <extension>` compiles it, `just test` runs the Commits extension's tests (or `just test <extension>`), and `just check` type-checks, lints, and format-checks the Commits extension and checks its translations. Run `just` to list every recipe; just is optional, and the commands above keep working without it.
 
 - **Windows**: creates NTFS junctions — no admin rights needed.
 - **Linux/macOS**: creates symlinks — no admin rights needed.
