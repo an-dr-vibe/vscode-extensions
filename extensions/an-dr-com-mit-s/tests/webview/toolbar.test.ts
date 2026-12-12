@@ -127,7 +127,7 @@ describe("tab toolbar", () => {
       });
       // The branch's own row; the HEAD row above it carries the same value.
       document
-        .querySelector<HTMLElement>('.branchPanelItem:not(.branchPanelHeadRow)[data-value="main"]')!
+        .querySelector<HTMLElement>('.branchPanelItem:not(.branchPanelHeadRow):not(.branchPanelDefaultRow)[data-value="main"]')!
         .dispatchEvent(new MouseEvent("contextmenu", { bubbles: true }));
 
       const menu = document.getElementById("contextMenu")!.textContent!;
