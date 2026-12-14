@@ -36,15 +36,8 @@ list:
 build ext:
     npm --prefix extensions/{{ ext }} run compile
 
-# Run one extension's tests; Commits by default
+# Run one extension's tests, such as `just test an-dr-sync`
 [group('develop')]
-test ext="an-dr-com-mit-s":
+test ext:
     npm --prefix extensions/{{ ext }} test
 
-# Type-check, lint, and format-check the Commits extension, and check its translations cover every string
-[group('develop')]
-check:
-    npm --prefix extensions/an-dr-com-mit-s run typecheck
-    npm --prefix extensions/an-dr-com-mit-s run lint
-    npm --prefix extensions/an-dr-com-mit-s run format
-    node extensions/an-dr-com-mit-s/scripts/check-l10n.js

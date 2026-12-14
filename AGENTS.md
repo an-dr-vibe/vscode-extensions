@@ -43,7 +43,7 @@ Covered by the COMMIT phase in the installed `agents/AGENTS.md` (WIP-squash befo
   fully self-contained with its own `package.json`, `tsconfig.json`, `node_modules/`, and
   `out/`. An extension may declare its own nested workspace to split a host-independent
   core out of its source, which keeps that extension one installable unit and leaves
-  `install.ps1` unchanged — see an-dr-com-mit-s' ADR-003.
+  `install.ps1` unchanged.
 - `install.ps1` picks up new extensions automatically — just add a dir under `extensions/`.
   An extension opts out by containing a `.installignore` file; the installer then skips the
   build, removes any link a previous run created, and leaves it out of the
@@ -95,11 +95,3 @@ Covered by the COMMIT phase in the installed `agents/AGENTS.md` (WIP-squash befo
 2. Copy `tsconfig.json` and `.vscodeignore` from an existing extension — they are identical.
 3. Run `.\install.ps1` — it handles `npm install`, `tsc`, and junctioning.
 4. Update `README.md` and `AGENTS.md` (this file).
-
-## an-dr-com-mit-s provenance
-
-`an-dr-com-mit-s` is a separately distributed MIT fork based only on
-`asispts/neo-git-graph`. Keep its [NOTICE.md](extensions/an-dr-com-mit-s/NOTICE.md)
-and `LICENSE` intact, and do not copy implementation from post-MIT
-`mhutchie/vscode-git-graph`. Its standalone webview build retains the
-upstream esbuild step because it bundles browser modules.
