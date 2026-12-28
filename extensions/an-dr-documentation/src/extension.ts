@@ -268,8 +268,14 @@ class DocumentationController implements vscode.Disposable {
         if (arg instanceof vscode.Uri) {
             return toPosixPath(path.relative(this.workspaceFolder.uri.fsPath, arg.fsPath));
         }
-        if (arg && typeof arg === 'object' && 'kind' in arg && (arg as DocNavNode).kind === 'page') {
-            return (arg as Extract<DocNavNode, { kind: 'page' }>).page.relativePath;
+        if (arg && typeof arg === 'object' && 'kind' in arg) {
+            const node = arg as DocNavNode;
+            if (node.kind === 'page') {
+                return node.page.relativePath;
+            }
+            if (node.kind === 'folder' && node.indexPage) {
+                return node.indexPage.relativePath;
+            }
         }
         return undefined;
     }

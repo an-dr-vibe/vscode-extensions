@@ -100,9 +100,16 @@ export const WEBVIEW_SCRIPT = `(function () {
           out.push(node);
         }
       } else {
+        const indexMatches = Boolean(
+          node.indexPage &&
+          (
+            node.indexPage.title.toLowerCase().includes(q) ||
+            node.indexPage.relativePath.toLowerCase().includes(q)
+          )
+        );
         const children = filterNavNodes(node.children, query);
-        if (children.length > 0) {
-          out.push({ ...node, children });
+        if (indexMatches || children.length > 0) {
+          out.push({ ...node, children: indexMatches ? node.children : children });
         }
       }
     }
@@ -121,8 +128,32 @@ export const WEBVIEW_SCRIPT = `(function () {
     function renderNodes(nodes) {
       return nodes.map((node) => {
         if (node.kind === 'folder') {
+          const hasChildren = node.children.length > 0;
           const isCollapsed = !navFilter && collapsedFolders.has(node.relativePath);
           const chevron = isCollapsed ? '▸' : '▾';
+          if (node.indexPage) {
+            const isActive = node.indexPage.relativePath === activePath;
+            const count = node.openCommentCount || 0;
+            const pill = count > 0 ? '<span class="nav-comment-pill">' + count + '</span>' : '';
+            const toggleBtn = hasChildren
+              ? '<button type="button" class="nav-chevron-btn" data-folder="' + escapeHtml(node.relativePath) + '" title="Expand or collapse nested pages" aria-label="Toggle nested pages">' + chevron + '</button>'
+              : '<span class="nav-chevron-spacer"></span>';
+            return (
+              '<div class="nav-folder">' +
+                '<div class="nav-page-item nav-index-page' + (isActive ? ' active' : '') + '" data-nav-path="' + escapeHtml(node.indexPage.relativePath) + '" title="' + escapeHtml(node.indexPage.relativePath) + '">' +
+                  toggleBtn +
+                  '<div class="nav-page-labels">' +
+                    '<span class="nav-page-title">' + escapeHtml(node.indexPage.title) + '</span>' +
+                    '<span class="nav-page-source">' + escapeHtml(node.name + '/' + node.indexPage.fileName) + '</span>' +
+                  '</div>' +
+                  pill +
+                '</div>' +
+                (hasChildren
+                  ? '<div class="nav-folder-children' + (isCollapsed ? ' collapsed' : '') + '">' + renderNodes(node.children) + '</div>'
+                  : '') +
+              '</div>'
+            );
+          }
           return (
             '<div class="nav-folder">' +
               '<div class="nav-folder-header" data-folder="' + escapeHtml(node.relativePath) + '">' +
@@ -716,6 +747,19 @@ export const WEBVIEW_SCRIPT = `(function () {
   });
 
   els.navTree.addEventListener('click', (e) => {
+    const chevronBtn = e.target.closest('.nav-chevron-btn[data-folder]');
+    if (chevronBtn) {
+      e.stopPropagation();
+      const folderPath = chevronBtn.getAttribute('data-folder');
+      if (collapsedFolders.has(folderPath)) {
+        collapsedFolders.delete(folderPath);
+      } else {
+        collapsedFolders.add(folderPath);
+      }
+      renderNavTree();
+      return;
+    }
+
     const folderEl = e.target.closest('.nav-folder-header');
     if (folderEl) {
       const folderPath = folderEl.getAttribute('data-folder');

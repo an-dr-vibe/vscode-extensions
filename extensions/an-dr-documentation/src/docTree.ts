@@ -1,5 +1,5 @@
 import * as path from 'path';
-import { DocNavFolder, DocNavNode, DocNavPage, DocPageInfo } from './types';
+import { DocNavFolder, DocNavNode, DocPageInfo } from './types';
 
 export function toPosixPath(filePath: string): string {
     return filePath.replace(/\\/g, '/');
@@ -80,6 +80,11 @@ export function humanizeFileName(fileName: string): string {
         .replace(/\b\w/g, (ch) => ch.toUpperCase());
 }
 
+function isIndexFile(fileName: string): boolean {
+    const lower = fileName.toLowerCase();
+    return lower === 'index.md' || lower === 'index.markdown';
+}
+
 function isIndexLike(fileName: string): number {
     const lower = fileName.toLowerCase();
     if (lower === 'index.md' || lower === 'index.markdown') {
@@ -130,16 +135,25 @@ export function buildNavTree(
     };
 
     for (const page of pages) {
-        const node: DocNavPage = {
-            kind: 'page',
-            page,
-            openCommentCount: openCommentCounts[page.relativePath] ?? 0,
-        };
+        const openCommentCount = openCommentCounts[page.relativePath] ?? 0;
         if (!page.folder) {
-            rootChildren.push(node);
+            rootChildren.push({
+                kind: 'page',
+                page,
+                openCommentCount,
+            });
         } else {
             const folder = ensureFolder(page.folder);
-            folder.children.push(node);
+            if (isIndexFile(page.fileName) && !folder.indexPage) {
+                folder.indexPage = page;
+                folder.openCommentCount = openCommentCount;
+            } else {
+                folder.children.push({
+                    kind: 'page',
+                    page,
+                    openCommentCount,
+                });
+            }
         }
     }
 
@@ -191,6 +205,9 @@ export function flattenNavPages(nodes: DocNavNode[]): DocPageInfo[] {
             if (node.kind === 'page') {
                 result.push(node.page);
             } else {
+                if (node.indexPage) {
+                    result.push(node.indexPage);
+                }
                 walk(node.children);
             }
         }

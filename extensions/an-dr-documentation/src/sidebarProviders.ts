@@ -14,6 +14,29 @@ export class DocPagesTreeProvider implements vscode.TreeDataProvider<DocNavNode>
 
     getTreeItem(element: DocNavNode): vscode.TreeItem {
         if (element.kind === 'folder') {
+            if (element.indexPage) {
+                const { indexPage } = element;
+                const openCount = element.openCommentCount ?? 0;
+                const collapsible = element.children.length > 0
+                    ? vscode.TreeItemCollapsibleState.Expanded
+                    : vscode.TreeItemCollapsibleState.None;
+                const item = new vscode.TreeItem(indexPage.title, collapsible);
+                item.contextValue = 'docPage';
+                item.iconPath = new vscode.ThemeIcon('book');
+                const sourceLabel = `${element.name}/${indexPage.fileName}`;
+                item.description = openCount > 0
+                    ? `${sourceLabel} • ${openCount} comment${openCount === 1 ? '' : 's'}`
+                    : sourceLabel;
+                item.tooltip = `${indexPage.title}\nSource: ${indexPage.relativePath}`;
+                item.resourceUri = vscode.Uri.file(indexPage.fsPath);
+                item.command = {
+                    command: 'an-dr-documentation.openFileInViewer',
+                    title: 'Open in Documentation View',
+                    arguments: [indexPage.relativePath],
+                };
+                return item;
+            }
+
             const item = new vscode.TreeItem(
                 element.name,
                 vscode.TreeItemCollapsibleState.Expanded

@@ -57,6 +57,9 @@ export interface DocNavFolder {
     kind: 'folder';
     name: string;
     relativePath: string;
+    /** Present when this folder contains an index.md / index.markdown file, making the folder itself a document page with nested pages. */
+    indexPage?: DocPageInfo;
+    openCommentCount?: number;
     children: DocNavNode[];
 }
 

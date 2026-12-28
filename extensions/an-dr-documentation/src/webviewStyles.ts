@@ -458,8 +458,35 @@ export const WEBVIEW_STYLES = `  :root,
 
   .nav-page-labels {
     min-width: 0;
+    flex: 1;
     display: flex;
     flex-direction: column;
+  }
+
+  .nav-index-page {
+    justify-content: flex-start;
+  }
+
+  .nav-chevron-btn {
+    border: none;
+    background: transparent;
+    color: var(--doc-muted);
+    cursor: pointer;
+    padding: 2px 4px;
+    border-radius: 4px;
+    font-size: 11px;
+    line-height: 1;
+    flex-shrink: 0;
+  }
+
+  .nav-chevron-btn:hover {
+    background: var(--doc-border);
+    color: var(--doc-text);
+  }
+
+  .nav-chevron-spacer {
+    width: 14px;
+    flex-shrink: 0;
   }
 
   .nav-page-title {

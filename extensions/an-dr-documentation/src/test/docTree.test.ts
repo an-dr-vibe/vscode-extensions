@@ -41,7 +41,7 @@ test('buildNavTree places docs folder and index/README pages first', () => {
         makePage('docs/index.md', 'Docs Home'),
         makePage('README.md', 'Project README'),
     ];
-    const tree = buildNavTree(pages, { 'docs/guide.md': 2 });
+    const tree = buildNavTree(pages, { 'docs/guide.md': 2, 'docs/index.md': 1 });
     const ordered = flattenNavPages(tree).map((p) => p.relativePath);
 
     assert.deepEqual(ordered, [
@@ -50,6 +50,15 @@ test('buildNavTree places docs folder and index/README pages first', () => {
         'docs/guide.md',
         'notes/zebra.md',
     ]);
+
+    const docsFolder = tree.find((n) => n.kind === 'folder' && n.name === 'docs');
+    assert.ok(docsFolder && docsFolder.kind === 'folder');
+    assert.equal(docsFolder.indexPage?.relativePath, 'docs/index.md');
+    assert.equal(docsFolder.openCommentCount, 1);
+    assert.deepEqual(
+        docsFolder.children.map((c) => (c.kind === 'page' ? c.page.relativePath : c.relativePath)),
+        ['docs/guide.md']
+    );
 });
 
 test('pickDefaultPage prioritizes docs/index.md then README.md', () => {
