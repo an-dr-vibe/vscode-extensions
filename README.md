@@ -327,6 +327,48 @@ Available from the Activity Bar ("Extensions Grid" icon) or as a full editor tab
 
 ---
 
+### an-dr: Documentation
+
+Documentation-focused viewer for workspace Markdown files. Instead of browsing raw source
+files, navigate rendered documentation pages like a documentation website — with a
+preferred reading theme, website-style breadcrumbs and previous/next page links, a
+file-based sidebar so the source file is always visible, and text/image commenting saved
+for both AI and humans.
+
+- **Rendered pages & themes**: switch between `vscode` (follows the active VS Code theme),
+  `light`, `dark`, and `sepia` directly from the viewer header.
+- **Navigation**: browse pages from the Activity Bar (`Documentation → Pages`), the
+  in-viewer collapsible file tree with search, relative Markdown links between pages,
+  in-page Table of Contents, and Previous/Next footer links.
+- **Text & image comments**: highlight any text or click **Comment** on any rendered image
+  to leave feedback. Comments are saved automatically to:
+  - `.vscode/an-dr-documentation/comments.json` — structured JSON (file, line, section,
+    quoted text/context or image path, status) for AI agents.
+  - `.vscode/an-dr-documentation/comments-export.md` — human-readable Markdown export.
+- **Edit in place**: click **Edit in Editor** (or the inline source button on any page or
+  comment) to open the source file in VS Code's native editor. Editing stays in VS Code;
+  saving the file automatically updates the rendered page.
+
+**Config** (`anDrDocumentation.*`):
+
+|Setting|Default|Description|
+|-------|-------|-----------|
+|`theme`|`"vscode"`|Preferred visual theme for rendered pages (`vscode`, `light`, `dark`, `sepia`).|
+|`include`|`["**/*.md", "**/*.markdown"]`|Glob patterns for documentation files to include.|
+|`exclude`|`["**/node_modules/**", ...]`|Glob patterns for folders and files excluded from navigation.|
+|`showResolvedComments`|`true`|Show resolved comments in the Documentation Comments view and viewer.|
+
+**Commands** (Ctrl+Shift+P → `an-dr`):
+
+- `Documentation: Open Documentation View` — open the rendered documentation viewer
+- `Documentation: Open File in Documentation View` — open the current or selected Markdown file in the viewer
+- `Documentation: Edit Source in Editor` — switch to VS Code's editor for the current documentation page
+- `Documentation: Open Comments Markdown Export` — open `.vscode/an-dr-documentation/comments-export.md`
+- `Documentation: Open Comments JSON` — open `.vscode/an-dr-documentation/comments.json`
+- `Documentation: Refresh` — rescan workspace documentation and reload comments
+
+---
+
 ## Install
 
 ### One-liner (fresh machine or update)
