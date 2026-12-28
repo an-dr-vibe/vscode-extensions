@@ -198,6 +198,78 @@ export const WEBVIEW_STYLES = `  :root,
     font-size: 11.5px;
   }
 
+  .btn:disabled {
+    opacity: 0.35;
+    cursor: default;
+    pointer-events: none;
+  }
+
+  .btn-icon {
+    padding: 4px 8px;
+    font-size: 14px;
+    line-height: 1;
+  }
+
+  .btn-active {
+    border-color: var(--doc-accent);
+    color: var(--doc-accent);
+  }
+
+  .nav-history-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding-right: 6px;
+    border-right: 1px solid var(--doc-border);
+  }
+
+  .comments-sidebar-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--doc-border);
+  }
+
+  .comments-sidebar-title {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--doc-muted);
+  }
+
+  .comments-sidebar-controls {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .resolved-toggle-label {
+    font-size: 11.5px;
+    color: var(--doc-muted);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+  }
+
+  .toc-details {
+    border-top: 1px solid var(--doc-border);
+    border-bottom: none;
+  }
+
+  .toc-details summary {
+    cursor: pointer;
+    list-style: none;
+    user-select: none;
+  }
+
+  .toc-details summary::-webkit-details-marker {
+    display: none;
+  }
+
   .theme-select {
     background: var(--doc-surface-alt);
     color: var(--doc-text);

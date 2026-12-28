@@ -339,9 +339,11 @@ for both AI and humans.
   `light`, `dark`, and `sepia` directly from the viewer header.
 - **Navigation**: browse pages from the Activity Bar (`Documentation → Pages`), the
   in-viewer collapsible file tree with search, relative Markdown links between pages,
-  in-page Table of Contents, and Previous/Next footer links.
+  browser-style **Back / Forward** history (`←` / `→`, `Alt+Left` / `Alt+Right`, or mouse
+  back/forward buttons), in-page Table of Contents, and Previous/Next footer links.
 - **Text & image comments**: highlight any text or click **Comment** on any rendered image
-  to leave feedback. Comments are saved automatically to:
+  to leave feedback in the hidable **Comments** sidebar (toggle from the header or hide
+  with `✕`). Comments are saved automatically to:
   - `.vscode/an-dr-documentation/comments.json` — structured JSON (file, line, section,
     quoted text/context or image path, status) for AI agents.
   - `.vscode/an-dr-documentation/comments-export.md` — human-readable Markdown export.
@@ -357,11 +359,13 @@ for both AI and humans.
 |`include`|`["**/*.md", "**/*.markdown"]`|Glob patterns for documentation files to include.|
 |`exclude`|`["**/node_modules/**", ...]`|Glob patterns for folders and files excluded from navigation.|
 |`showResolvedComments`|`true`|Show resolved comments in the Documentation Comments view and viewer.|
+|`showCommentsSidebar`|`true`|Show the Comments sidebar by default when opening the Documentation viewer.|
 
 **Commands** (Ctrl+Shift+P → `an-dr`):
 
 - `Documentation: Open Documentation View` — open the rendered documentation viewer
 - `Documentation: Open File in Documentation View` — open the current or selected Markdown file in the viewer
+- `Documentation: Navigate Back` / `Documentation: Navigate Forward` — move through visited documentation pages
 - `Documentation: Edit Source in Editor` — switch to VS Code's editor for the current documentation page
 - `Documentation: Open Comments Markdown Export` — open `.vscode/an-dr-documentation/comments-export.md`
 - `Documentation: Open Comments JSON` — open `.vscode/an-dr-documentation/comments.json`

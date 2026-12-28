@@ -16,6 +16,8 @@ import { buildWebviewHtml } from './webviewHtml';
 
 export interface ViewerCallbacks {
     onNavigatePage: (relativePath: string, anchor?: string) => void;
+    onNavigateBack: () => void;
+    onNavigateForward: () => void;
     onOpenInEditor: (relativePath: string, line?: number) => void;
     onSetTheme: (theme: DocTheme) => void;
     onCreateComment: (payload: Extract<WebviewToExtensionMessage, { type: 'createComment' }>['payload']) => void;
@@ -76,6 +78,12 @@ export class DocViewerPanel {
                 case 'navigatePage':
                     this.callbacks.onNavigatePage(msg.relativePath, msg.anchor);
                     break;
+                case 'navigateBack':
+                    this.callbacks.onNavigateBack();
+                    break;
+                case 'navigateForward':
+                    this.callbacks.onNavigateForward();
+                    break;
                 case 'openExternal':
                     void vscode.env.openExternal(vscode.Uri.parse(msg.url));
                     break;
@@ -120,6 +128,9 @@ export class DocViewerPanel {
         currentPage: DocPageInfo | null;
         pageComments: DocComment[];
         allCommentCounts: Record<string, number>;
+        canGoBack: boolean;
+        canGoForward: boolean;
+        defaultShowCommentsSidebar: boolean;
         focusCommentId?: string;
         anchor?: string;
         preserveScroll?: boolean;
@@ -142,6 +153,9 @@ export class DocViewerPanel {
             currentDoc,
             pageComments: params.pageComments,
             allCommentCounts: params.allCommentCounts,
+            canGoBack: params.canGoBack,
+            canGoForward: params.canGoForward,
+            defaultShowCommentsSidebar: params.defaultShowCommentsSidebar,
             focusCommentId: params.focusCommentId,
             anchor: params.anchor,
             preserveScroll: params.preserveScroll,

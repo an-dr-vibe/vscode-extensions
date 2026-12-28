@@ -103,6 +103,18 @@
         "title": "Documentation: Open Comments JSON",
         "category": "an-dr",
         "icon": "$(json)"
+      },
+      {
+        "command": "an-dr-documentation.navigateBack",
+        "title": "Documentation: Navigate Back",
+        "category": "an-dr",
+        "icon": "$(arrow-left)"
+      },
+      {
+        "command": "an-dr-documentation.navigateForward",
+        "title": "Documentation: Navigate Forward",
+        "category": "an-dr",
+        "icon": "$(arrow-right)"
       }
     ],
     "menus": {
@@ -227,6 +239,11 @@
           "type": "boolean",
           "default": true,
           "description": "Show resolved comments in the Documentation Comments sidebar and viewer."
+        },
+        "anDrDocumentation.showCommentsSidebar": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show the Comments sidebar by default when opening the Documentation viewer."
         }
       }
     }

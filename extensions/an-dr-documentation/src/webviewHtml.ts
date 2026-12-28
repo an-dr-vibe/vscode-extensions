@@ -22,7 +22,11 @@ ${WEBVIEW_STYLES}
 <div class="app-shell">
   <header class="topbar">
     <div class="topbar-left">
-      <button type="button" class="btn btn-ghost" id="toggleNavBtn" title="Toggle navigation sidebar">☰ Pages</button>
+      <button type="button" class="btn btn-ghost" id="toggleNavBtn" title="Toggle pages sidebar">☰ Pages</button>
+      <div class="nav-history-group" role="group" aria-label="Page history">
+        <button type="button" class="btn btn-ghost btn-icon" id="navBackBtn" title="Back (Alt+Left)" aria-label="Back" disabled>←</button>
+        <button type="button" class="btn btn-ghost btn-icon" id="navForwardBtn" title="Forward (Alt+Right)" aria-label="Forward" disabled>→</button>
+      </div>
       <div class="breadcrumbs" id="breadcrumbs"></div>
     </div>
     <div class="topbar-right">
@@ -33,7 +37,7 @@ ${WEBVIEW_STYLES}
         <option value="sepia">Theme: Sepia</option>
       </select>
       <button type="button" class="btn" id="editSourceBtn" title="Open this document in VS Code editor">Edit in Editor</button>
-      <button type="button" class="btn" id="toggleRightBtn" title="Toggle outline and comments">
+      <button type="button" class="btn" id="toggleRightBtn" title="Show or hide comments sidebar" aria-pressed="true">
         Comments <span class="badge" id="pageCommentsBadge" style="display:none;">0</span>
       </button>
     </div>
@@ -56,26 +60,27 @@ ${WEBVIEW_STYLES}
       </div>
     </main>
 
-    <aside class="right-panel" id="rightPanel">
-      <div class="panel-section">
-        <div class="panel-section-title"><span>On This Page</span></div>
-        <ul class="toc-list" id="tocList"></ul>
+    <aside class="right-panel" id="rightPanel" aria-label="Comments sidebar">
+      <div class="comments-sidebar-header">
+        <span class="comments-sidebar-title" id="commentsHeaderTitle">Comments</span>
+        <div class="comments-sidebar-controls">
+          <label class="resolved-toggle-label">
+            <input type="checkbox" id="showResolvedToggle" checked /> Resolved
+          </label>
+          <button type="button" class="btn btn-sm btn-ghost" id="hideCommentsBtn" title="Hide comments sidebar" aria-label="Hide comments sidebar">✕</button>
+        </div>
       </div>
       <div class="comments-pane">
-        <div class="panel-section" style="padding-bottom:8px;">
-          <div class="panel-section-title" style="margin-bottom:0;">
-            <span id="commentsHeaderTitle">Page Comments</span>
-            <label style="font-weight:400; text-transform:none; letter-spacing:0; cursor:pointer;">
-              <input type="checkbox" id="showResolvedToggle" checked /> Resolved
-            </label>
-          </div>
-        </div>
         <div class="comments-list" id="commentsList"></div>
         <div class="comments-footer">
           <button type="button" class="btn btn-sm btn-ghost" id="openMdExportBtn" title="Open human-readable Markdown export">comments-export.md</button>
           <button type="button" class="btn btn-sm btn-ghost" id="openJsonExportBtn" title="Open AI-readable JSON file">comments.json</button>
         </div>
       </div>
+      <details class="panel-section toc-details" open>
+        <summary class="panel-section-title"><span>On This Page</span></summary>
+        <ul class="toc-list" id="tocList"></ul>
+      </details>
     </aside>
   </div>
 </div>

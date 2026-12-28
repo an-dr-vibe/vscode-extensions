@@ -14,6 +14,7 @@ import {
     pickDefaultPage,
     toPosixPath,
 } from './docTree';
+import { NavigationHistory } from './navigationHistory';
 import {
     CommentTreeNode,
     DocCommentsTreeProvider,
@@ -36,6 +37,7 @@ class DocumentationController implements vscode.Disposable {
     private readonly commentsProvider = new DocCommentsTreeProvider();
     private readonly commentStore: CommentStore;
     private readonly viewer: DocViewerPanel;
+    private readonly history = new NavigationHistory();
 
     private pages: DocPageInfo[] = [];
     private navTree: DocNavNode[] = [];
@@ -46,6 +48,12 @@ class DocumentationController implements vscode.Disposable {
         this.viewer = new DocViewerPanel(workspaceFolder.uri.fsPath, {
             onNavigatePage: (relativePath, anchor) => {
                 void this.openPage(relativePath, { anchor });
+            },
+            onNavigateBack: () => {
+                void this.navigateBack();
+            },
+            onNavigateForward: () => {
+                void this.navigateForward();
             },
             onOpenInEditor: (relativePath, line) => {
                 void this.openSourceInEditor(relativePath, line);
@@ -125,9 +133,34 @@ class DocumentationController implements vscode.Disposable {
         await this.openPage(selectedPath ?? null);
     }
 
+    async navigateBack(): Promise<void> {
+        const target = this.history.back();
+        if (target) {
+            await this.openPage(target.relativePath, {
+                anchor: target.anchor,
+                recordHistory: false,
+            });
+        }
+    }
+
+    async navigateForward(): Promise<void> {
+        const target = this.history.forward();
+        if (target) {
+            await this.openPage(target.relativePath, {
+                anchor: target.anchor,
+                recordHistory: false,
+            });
+        }
+    }
+
     async openPage(
         relativePath: string | null,
-        options?: { anchor?: string; focusCommentId?: string; preserveScroll?: boolean }
+        options?: {
+            anchor?: string;
+            focusCommentId?: string;
+            preserveScroll?: boolean;
+            recordHistory?: boolean;
+        }
     ): Promise<void> {
         if (relativePath) {
             const normalized = toPosixPath(relativePath);
@@ -153,6 +186,12 @@ class DocumentationController implements vscode.Disposable {
                     );
                     return;
                 }
+            }
+            if (options?.recordHistory !== false && this.currentRelativePath) {
+                this.history.push({
+                    relativePath: this.currentRelativePath,
+                    anchor: options?.anchor,
+                });
             }
         } else {
             this.currentRelativePath = null;
@@ -361,6 +400,7 @@ class DocumentationController implements vscode.Disposable {
         }
 
         this.pages = pages;
+        this.history.prune(new Set(pages.map((p) => p.relativePath.toLowerCase())));
         this.rebuildTreeAndSidebar();
     }
 
@@ -383,9 +423,9 @@ class DocumentationController implements vscode.Disposable {
         if (!this.viewer.isOpen) {
             return;
         }
-        const theme = vscode.workspace
-            .getConfiguration(CONFIG_SECTION)
-            .get<DocTheme>('theme', 'vscode');
+        const config = vscode.workspace.getConfiguration(CONFIG_SECTION);
+        const theme = config.get<DocTheme>('theme', 'vscode');
+        const defaultShowCommentsSidebar = config.get<boolean>('showCommentsSidebar', true);
 
         const currentPage = this.currentRelativePath
             ? this.pages.find((p) => p.relativePath === this.currentRelativePath) ?? null
@@ -393,6 +433,9 @@ class DocumentationController implements vscode.Disposable {
 
         if (currentPage) {
             this.currentRelativePath = currentPage.relativePath;
+            if (!this.history.current) {
+                this.history.push({ relativePath: currentPage.relativePath });
+            }
         }
 
         const pageComments = currentPage
@@ -406,6 +449,9 @@ class DocumentationController implements vscode.Disposable {
             currentPage,
             pageComments,
             allCommentCounts: this.commentStore.getOpenCommentCounts(),
+            canGoBack: this.history.canGoBack(),
+            canGoForward: this.history.canGoForward(),
+            defaultShowCommentsSidebar,
             anchor: options?.anchor,
             focusCommentId: options?.focusCommentId,
             preserveScroll: options?.preserveScroll,
@@ -502,6 +548,12 @@ export function activate(context: vscode.ExtensionContext): void {
         }),
         vscode.commands.registerCommand('an-dr-documentation.openCommentsJson', () => {
             void controller.openStorageFile(controller.getCommentsJsonPath());
+        }),
+        vscode.commands.registerCommand('an-dr-documentation.navigateBack', () => {
+            void controller.navigateBack();
+        }),
+        vscode.commands.registerCommand('an-dr-documentation.navigateForward', () => {
+            void controller.navigateForward();
         })
     );
 }

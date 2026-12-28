@@ -94,6 +94,8 @@ export interface CreateCommentPayload {
 export type WebviewToExtensionMessage =
     | { type: 'ready' }
     | { type: 'navigatePage'; relativePath: string; anchor?: string }
+    | { type: 'navigateBack' }
+    | { type: 'navigateForward' }
     | { type: 'openExternal'; url: string }
     | { type: 'openInEditor'; relativePath: string; line?: number }
     | { type: 'setTheme'; theme: DocTheme }
@@ -114,6 +116,9 @@ export type ExtensionToWebviewMessage =
           currentDoc: RenderedDocument | null;
           pageComments: DocComment[];
           allCommentCounts: Record<string, number>;
+          canGoBack: boolean;
+          canGoForward: boolean;
+          defaultShowCommentsSidebar: boolean;
           focusCommentId?: string;
           anchor?: string;
           preserveScroll?: boolean;

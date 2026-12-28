@@ -1,13 +1,16 @@
 export const WEBVIEW_SCRIPT = `(function () {
   const vscode = acquireVsCodeApi();
 
+  const savedUiState = vscode.getState() || {};
   let state = {
     theme: 'vscode',
     workspaceName: 'Documentation',
     navTree: [],
     currentDoc: null,
     pageComments: [],
-    allCommentCounts: {}
+    allCommentCounts: {},
+    canGoBack: false,
+    canGoForward: false
   };
 
   let collapsedFolders = new Set();
@@ -15,13 +18,22 @@ export const WEBVIEW_SCRIPT = `(function () {
   let showResolved = true;
   let pendingTarget = null;
   let editingCommentId = null;
+  let commentsSidebarVisible = typeof savedUiState.commentsSidebarVisible === 'boolean'
+    ? savedUiState.commentsSidebarVisible
+    : null;
+  let navSidebarVisible = typeof savedUiState.navSidebarVisible === 'boolean'
+    ? savedUiState.navSidebarVisible
+    : true;
 
   const els = {
     breadcrumbs: document.getElementById('breadcrumbs'),
     themeSelect: document.getElementById('themeSelect'),
     editSourceBtn: document.getElementById('editSourceBtn'),
     toggleNavBtn: document.getElementById('toggleNavBtn'),
+    navBackBtn: document.getElementById('navBackBtn'),
+    navForwardBtn: document.getElementById('navForwardBtn'),
     toggleRightBtn: document.getElementById('toggleRightBtn'),
+    hideCommentsBtn: document.getElementById('hideCommentsBtn'),
     pageCommentsBadge: document.getElementById('pageCommentsBadge'),
     navSidebar: document.getElementById('navSidebar'),
     workspaceName: document.getElementById('workspaceName'),
@@ -422,6 +434,28 @@ export const WEBVIEW_SCRIPT = `(function () {
   }
 
   // Event listeners
+  function persistUiState() {
+    vscode.setState({
+      commentsSidebarVisible,
+      navSidebarVisible
+    });
+  }
+
+  function applySidebarVisibility() {
+    const showComments = commentsSidebarVisible !== false;
+    els.rightPanel.classList.toggle('collapsed', !showComments);
+    els.toggleRightBtn.classList.toggle('btn-active', showComments);
+    els.toggleRightBtn.setAttribute('aria-pressed', String(showComments));
+
+    els.navSidebar.classList.toggle('collapsed', !navSidebarVisible);
+    els.toggleNavBtn.classList.toggle('btn-active', navSidebarVisible);
+  }
+
+  function renderHistoryButtons() {
+    els.navBackBtn.disabled = !state.canGoBack;
+    els.navForwardBtn.disabled = !state.canGoForward;
+  }
+
   els.themeSelect.addEventListener('change', () => {
     const theme = els.themeSelect.value;
     applyTheme(theme);
@@ -429,11 +463,58 @@ export const WEBVIEW_SCRIPT = `(function () {
   });
 
   els.toggleNavBtn.addEventListener('click', () => {
-    els.navSidebar.classList.toggle('collapsed');
+    navSidebarVisible = !navSidebarVisible;
+    applySidebarVisibility();
+    persistUiState();
+  });
+
+  els.navBackBtn.addEventListener('click', () => {
+    if (state.canGoBack) {
+      vscode.postMessage({ type: 'navigateBack' });
+    }
+  });
+
+  els.navForwardBtn.addEventListener('click', () => {
+    if (state.canGoForward) {
+      vscode.postMessage({ type: 'navigateForward' });
+    }
   });
 
   els.toggleRightBtn.addEventListener('click', () => {
-    els.rightPanel.classList.toggle('collapsed');
+    commentsSidebarVisible = commentsSidebarVisible === false ? true : false;
+    applySidebarVisibility();
+    persistUiState();
+  });
+
+  els.hideCommentsBtn.addEventListener('click', () => {
+    commentsSidebarVisible = false;
+    applySidebarVisibility();
+    persistUiState();
+  });
+
+  // Keyboard shortcuts (Alt+Left / Alt+Right) and mouse Back/Forward buttons
+  document.addEventListener('keydown', (e) => {
+    if (e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey) {
+      const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+      if (tag === 'input' || tag === 'textarea') return;
+      if (e.key === 'ArrowLeft' && state.canGoBack) {
+        e.preventDefault();
+        vscode.postMessage({ type: 'navigateBack' });
+      } else if (e.key === 'ArrowRight' && state.canGoForward) {
+        e.preventDefault();
+        vscode.postMessage({ type: 'navigateForward' });
+      }
+    }
+  });
+
+  document.addEventListener('mouseup', (e) => {
+    if (e.button === 3 && state.canGoBack) {
+      e.preventDefault();
+      vscode.postMessage({ type: 'navigateBack' });
+    } else if (e.button === 4 && state.canGoForward) {
+      e.preventDefault();
+      vscode.postMessage({ type: 'navigateForward' });
+    }
   });
 
   els.editSourceBtn.addEventListener('click', () => {
@@ -523,7 +604,9 @@ export const WEBVIEW_SCRIPT = `(function () {
     if (mark) {
       const id = mark.getAttribute('data-comment-id');
       if (id) {
-        els.rightPanel.classList.remove('collapsed');
+        commentsSidebarVisible = true;
+        applySidebarVisibility();
+        persistUiState();
         focusCommentInView(id);
       }
       return;
@@ -677,20 +760,30 @@ export const WEBVIEW_SCRIPT = `(function () {
       navTree: msg.navTree,
       currentDoc: msg.currentDoc,
       pageComments: msg.pageComments,
-      allCommentCounts: msg.allCommentCounts
+      allCommentCounts: msg.allCommentCounts,
+      canGoBack: Boolean(msg.canGoBack),
+      canGoForward: Boolean(msg.canGoForward)
     };
+
+    if (commentsSidebarVisible === null) {
+      commentsSidebarVisible = msg.defaultShowCommentsSidebar !== false;
+    }
 
     const nextPath = state.currentDoc ? state.currentDoc.page.relativePath : null;
     const keepScroll = Boolean(msg.preserveScroll && prevPath === nextPath);
 
     applyTheme(state.theme);
+    applySidebarVisibility();
+    renderHistoryButtons();
     renderBreadcrumbs();
     renderNavTree();
     renderDocument(keepScroll);
     renderComments();
 
     if (msg.focusCommentId) {
-      els.rightPanel.classList.remove('collapsed');
+      commentsSidebarVisible = true;
+      applySidebarVisibility();
+      persistUiState();
       setTimeout(() => focusCommentInView(msg.focusCommentId), 60);
     } else if (msg.anchor) {
       const target = document.getElementById(msg.anchor);
