@@ -1,0 +1,236 @@
+{
+  "title": "an-dr agents",
+  "keep": true,
+  "schemaVersion": 1,
+  "sections": {
+    "workflow": {
+      "schemaVersion": 1,
+      "flow": "Vibe",
+      "phase": "COMMIT",
+      "baseBranch": "main",
+      "baseCommit": "2540bac1ddc805081caae83863207930c96dd059",
+      "featureBranch": "feat/an-dr-documentation",
+      "requirements": {
+        "goal": "Create the an-dr-documentation VS Code extension: a documentation-focused rendered viewer with preferred theme, web-like navigation + file-based sidebar, text/image selection comments saved to .vscode/an-dr-documentation/comments.json (for AI) and comments-export.md (for humans), and switching to the VS Code editor to edit files in-place (without built-in editing).",
+        "constraints": null,
+        "done": null,
+        "outOfScope": null
+      },
+      "currentIncrementId": null,
+      "commitBaseline": null,
+      "increments": [],
+      "requests": [],
+      "questions": [],
+      "approvals": [],
+      "history": [
+        {
+          "at": "2026-12-28T13:26:35.2009150Z",
+          "action": "start",
+          "detail": "Started Vibe workflow."
+        },
+        {
+          "at": "2026-12-28T13:27:37.1681620Z",
+          "action": "set-handoff",
+          "detail": "Updated the handoff's files."
+        },
+        {
+          "at": "2026-12-28T13:28:20.0089800Z",
+          "action": "next-step",
+          "detail": "Finished step: Scaffold an-dr-documentation extension and core types"
+        },
+        {
+          "at": "2026-12-28T13:29:31.7340120Z",
+          "action": "next-step",
+          "detail": "Finished step: Implement document discovery, Markdown rendering, and sidebar navigation"
+        },
+        {
+          "at": "2026-12-28T13:31:41.7686870Z",
+          "action": "next-step",
+          "detail": "Finished step: Implement text and image commenting with JSON and Markdown storage"
+        },
+        {
+          "at": "2026-12-28T13:32:21.6925730Z",
+          "action": "next-step",
+          "detail": "Finished step: Wire webview UI, theme switching, and open-in-editor navigation"
+        },
+        {
+          "at": "2026-12-28T13:32:32.2952430Z",
+          "action": "next-step",
+          "detail": "Finished step: Add unit tests and update vscode-extensions docs"
+        },
+        {
+          "at": "2026-12-28T13:32:33.6203230Z",
+          "action": "advance",
+          "detail": "Advanced from BUILD to VERIFY."
+        },
+        {
+          "at": "2026-12-28T13:32:34.8033650Z",
+          "action": "add-note",
+          "detail": "Notebook #1 (hypothesis)."
+        },
+        {
+          "at": "2026-12-28T13:33:49.6444950Z",
+          "action": "add-note",
+          "detail": "Notebook #2 (result)."
+        },
+        {
+          "at": "2026-12-28T13:33:50.9479630Z",
+          "action": "advance",
+          "detail": "Advanced from VERIFY to COMMIT."
+        }
+      ],
+      "handoff": {
+        "files": [
+          "https://github.com/an-dr-vibe/vscode-extensions/pull/9",
+          "extensions/an-dr-documentation/"
+        ]
+      },
+      "notebook": [
+        {
+          "number": 1,
+          "at": "2026-12-28T13:32:34.8033650Z",
+          "kind": "hypothesis",
+          "text": "All TypeScript compilation and unit tests in an-dr-documentation pass and install.ps1 links the extension cleanly."
+        },
+        {
+          "number": 2,
+          "at": "2026-12-28T13:33:49.6444950Z",
+          "kind": "result",
+          "text": "tsc strict build passed, 13/13 unit tests passed, WEBVIEW_SCRIPT syntax verified, and install.ps1 linked an-dr.an-dr-documentation-0.1.0 cleanly.",
+          "tests": 1,
+          "evidence": [
+            "npm test",
+            "pwsh install.ps1"
+          ]
+        }
+      ],
+      "plan": [
+        {
+          "name": "Scaffold an-dr-documentation extension and core types",
+          "state": "done"
+        },
+        {
+          "name": "Implement document discovery, Markdown rendering, and sidebar navigation",
+          "state": "done"
+        },
+        {
+          "name": "Implement text and image commenting with JSON and Markdown storage",
+          "state": "done"
+        },
+        {
+          "name": "Wire webview UI, theme switching, and open-in-editor navigation",
+          "state": "done"
+        },
+        {
+          "name": "Add unit tests and update vscode-extensions docs",
+          "state": "done"
+        },
+        {
+          "name": "Verify and commit the result",
+          "stage": "verify",
+          "state": "current"
+        },
+        {
+          "name": "Request the final approval",
+          "stage": "approval",
+          "state": "next"
+        },
+        {
+          "name": "[TBD: The changes you ask for after seeing the result.]",
+          "stage": "changes",
+          "state": "next"
+        },
+        {
+          "name": "Clean up and hand over the work",
+          "stage": "handover",
+          "state": "next"
+        }
+      ],
+      "presented": false,
+      "proposalReport": null,
+      "finishedAt": null,
+      "createdAt": "2026-12-28T13:26:35.1538370Z",
+      "updatedAt": "2026-12-28T13:33:50.9479630Z"
+    }
+  },
+  "items": [
+    {
+      "kind": "flow",
+      "label": "Vibe",
+      "steps": [
+        {
+          "name": "Implement",
+          "state": "done"
+        },
+        {
+          "name": "Verify",
+          "state": "done"
+        },
+        {
+          "name": "Commit",
+          "state": "current"
+        },
+        {
+          "name": "Approval",
+          "state": "next"
+        },
+        {
+          "name": "Handover",
+          "state": "next"
+        }
+      ]
+    },
+    {
+      "label": "Branch",
+      "text": "feat/an-dr-documentation onto main"
+    },
+    {
+      "label": "File",
+      "text": "https://github.com/an-dr-vibe/vscode-extensions/pull/9"
+    },
+    {
+      "label": "File",
+      "text": "extensions/an-dr-documentation/"
+    },
+    {
+      "label": "Notebook",
+      "text": "hypothesis: All TypeScript compilation and unit tests in an-dr-documentation pass and install.ps1 links the extension cleanly."
+    },
+    {
+      "label": "Notebook",
+      "text": "result: tsc strict build passed, 13/13 unit tests passed, WEBVIEW_SCRIPT syntax verified, and install.ps1 linked an-dr.an-dr-documentation-0.1.0 cleanly."
+    },
+    {
+      "label": "Recent",
+      "text": "13:33 UTC Advanced from VERIFY to COMMIT."
+    },
+    {
+      "label": "Recent",
+      "text": "13:33 UTC Notebook #2 (result)."
+    },
+    {
+      "label": "Recent",
+      "text": "13:32 UTC Notebook #1 (hypothesis)."
+    },
+    {
+      "label": "Recent",
+      "text": "13:32 UTC Advanced from BUILD to VERIFY."
+    },
+    {
+      "label": "Recent",
+      "text": "13:32 UTC Finished step: Add unit tests and update vscode-extensions docs"
+    },
+    {
+      "label": "Recent",
+      "text": "13:32 UTC Finished step: Wire webview UI, theme switching, and open-in-editor navigation"
+    },
+    {
+      "label": "Recent",
+      "text": "13:31 UTC Finished step: Implement text and image commenting with JSON and Markdown storage"
+    },
+    {
+      "label": "Recent",
+      "text": "13:29 UTC Finished step: Implement document discovery, Markdown rendering, and sidebar navigation"
+    }
+  ]
+}
