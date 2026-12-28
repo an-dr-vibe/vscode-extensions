@@ -102,6 +102,66 @@
           "at": "2026-12-28T13:35:05.5305260Z",
           "action": "present",
           "detail": "Asked the user: Approve the result"
+        },
+        {
+          "at": "2026-12-28T14:58:55.0727880Z",
+          "action": "return-to-build",
+          "detail": "Returned from HANDOVER to BUILD."
+        },
+        {
+          "at": "2026-12-28T14:58:56.2059810Z",
+          "action": "set-plan",
+          "detail": "Planned the steps that are left."
+        },
+        {
+          "at": "2026-12-28T14:59:54.4676570Z",
+          "action": "next-step",
+          "detail": "Finished step: Add back/forward history navigation in documentation viewer"
+        },
+        {
+          "at": "2026-12-28T15:00:42.4434570Z",
+          "action": "next-step",
+          "detail": "Finished step: Add hidable comments sidebar with persisted state"
+        },
+        {
+          "at": "2026-12-28T15:00:43.6260380Z",
+          "action": "next-step",
+          "detail": "Finished step: Add unit tests, rebuild, and push updates"
+        },
+        {
+          "at": "2026-12-28T15:00:44.8860970Z",
+          "action": "advance",
+          "detail": "Advanced from BUILD to VERIFY."
+        },
+        {
+          "at": "2026-12-28T15:00:46.0388020Z",
+          "action": "add-note",
+          "detail": "Notebook #3 (hypothesis)."
+        },
+        {
+          "at": "2026-12-28T15:01:03.1970510Z",
+          "action": "add-note",
+          "detail": "Notebook #4 (result)."
+        },
+        {
+          "at": "2026-12-28T15:01:04.4832470Z",
+          "action": "advance",
+          "detail": "Advanced from VERIFY to COMMIT."
+        },
+        {
+          "at": "2026-12-28T15:01:18.0853520Z",
+          "action": "advance",
+          "detail": "Advanced from COMMIT to HANDOVER."
+        },
+        {
+          "at": "2026-12-28T15:01:19.2385740Z",
+          "action": "set-handoff",
+          "detail": "Updated the handoff's done."
+        },
+        {
+          "at": "2026-12-28T15:01:20.3613350Z",
+          "action": "present",
+          "detail": "Asked the user: Approve the result"
         }
       ],
       "handoff": {
@@ -111,9 +171,10 @@
         ],
         "done": [
           "Implemented an-dr-documentation extension under extensions/an-dr-documentation/",
-          "Added 13 unit tests (all passing)",
-          "Built and linked extension via install.ps1",
-          "Pushed 6 commits to feat/an-dr-documentation and opened draft PR #9"
+          "Added browser-style back/forward navigation (header buttons, Alt+Left/Right, mouse buttons, commands)",
+          "Made Comments sidebar hidable with header toggle, close button, and persisted UI state",
+          "16/16 unit tests passing",
+          "Pushed to feat/an-dr-documentation (PR #9)"
         ],
         "next": [
           "Wait for user to test and approve the extension in VS Code",
@@ -143,6 +204,22 @@
             "npm test",
             "pwsh install.ps1"
           ]
+        },
+        {
+          "number": 3,
+          "at": "2026-12-28T15:00:46.0388020Z",
+          "kind": "hypothesis",
+          "text": "All 16 unit tests (including NavigationHistory), strict tsc compile, and WEBVIEW_SCRIPT syntax pass after adding back/forward navigation and hidable comments sidebar."
+        },
+        {
+          "number": 4,
+          "at": "2026-12-28T15:01:03.1970510Z",
+          "kind": "result",
+          "text": "16/16 unit tests passed and WEBVIEW_SCRIPT syntax verified.",
+          "tests": 3,
+          "evidence": [
+            "npm test"
+          ]
         }
       ],
       "plan": [
@@ -164,6 +241,18 @@
         },
         {
           "name": "Add unit tests and update vscode-extensions docs",
+          "state": "done"
+        },
+        {
+          "name": "Add back/forward history navigation in documentation viewer",
+          "state": "done"
+        },
+        {
+          "name": "Add hidable comments sidebar with persisted state",
+          "state": "done"
+        },
+        {
+          "name": "Add unit tests, rebuild, and push updates",
           "state": "done"
         },
         {
@@ -191,7 +280,7 @@
       "proposalReport": null,
       "finishedAt": null,
       "createdAt": "2026-12-28T13:26:35.1538370Z",
-      "updatedAt": "2026-12-28T13:35:05.5305260Z"
+      "updatedAt": "2026-12-28T15:01:20.3613350Z"
     }
   },
   "items": [
@@ -232,15 +321,19 @@
     },
     {
       "label": "Done",
-      "text": "Added 13 unit tests (all passing)"
+      "text": "Added browser-style back/forward navigation (header buttons, Alt+Left/Right, mouse buttons, commands)"
     },
     {
       "label": "Done",
-      "text": "Built and linked extension via install.ps1"
+      "text": "Made Comments sidebar hidable with header toggle, close button, and persisted UI state"
     },
     {
       "label": "Done",
-      "text": "Pushed 6 commits to feat/an-dr-documentation and opened draft PR #9"
+      "text": "16/16 unit tests passing"
+    },
+    {
+      "label": "Done",
+      "text": "Pushed to feat/an-dr-documentation (PR #9)"
     },
     {
       "label": "Next",
@@ -267,36 +360,44 @@
       "text": "result: tsc strict build passed, 13/13 unit tests passed, WEBVIEW_SCRIPT syntax verified, and install.ps1 linked an-dr.an-dr-documentation-0.1.0 cleanly."
     },
     {
-      "label": "Recent",
-      "text": "13:35 UTC Asked the user: Approve the result"
+      "label": "Notebook",
+      "text": "hypothesis: All 16 unit tests (including NavigationHistory), strict tsc compile, and WEBVIEW_SCRIPT syntax pass after adding back/forward navigation and hidable comments sidebar."
+    },
+    {
+      "label": "Notebook",
+      "text": "result: 16/16 unit tests passed and WEBVIEW_SCRIPT syntax verified."
     },
     {
       "label": "Recent",
-      "text": "13:35 UTC Updated the handoff's ownDecisions."
+      "text": "15:01 UTC Asked the user: Approve the result"
     },
     {
       "label": "Recent",
-      "text": "13:35 UTC Updated the handoff's next."
+      "text": "15:01 UTC Updated the handoff's done."
     },
     {
       "label": "Recent",
-      "text": "13:35 UTC Updated the handoff's done."
+      "text": "15:01 UTC Advanced from COMMIT to HANDOVER."
     },
     {
       "label": "Recent",
-      "text": "13:35 UTC Advanced from COMMIT to HANDOVER."
+      "text": "15:01 UTC Advanced from VERIFY to COMMIT."
     },
     {
       "label": "Recent",
-      "text": "13:33 UTC Advanced from VERIFY to COMMIT."
+      "text": "15:01 UTC Notebook #4 (result)."
     },
     {
       "label": "Recent",
-      "text": "13:33 UTC Notebook #2 (result)."
+      "text": "15:00 UTC Notebook #3 (hypothesis)."
     },
     {
       "label": "Recent",
-      "text": "13:32 UTC Notebook #1 (hypothesis)."
+      "text": "15:00 UTC Advanced from BUILD to VERIFY."
+    },
+    {
+      "label": "Recent",
+      "text": "15:00 UTC Finished step: Add unit tests, rebuild, and push updates"
     }
   ]
 }
