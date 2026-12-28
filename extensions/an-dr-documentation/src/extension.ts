@@ -43,9 +43,12 @@ class DocumentationController implements vscode.Disposable {
     private navTree: DocNavNode[] = [];
     private currentRelativePath: string | null = null;
 
-    constructor(private readonly workspaceFolder: vscode.WorkspaceFolder) {
+    constructor(
+        private readonly workspaceFolder: vscode.WorkspaceFolder,
+        extensionUri: vscode.Uri
+    ) {
         this.commentStore = new CommentStore(workspaceFolder.uri.fsPath);
-        this.viewer = new DocViewerPanel(workspaceFolder.uri.fsPath, {
+        this.viewer = new DocViewerPanel(workspaceFolder.uri.fsPath, extensionUri, {
             onNavigatePage: (relativePath, anchor) => {
                 void this.openPage(relativePath, { anchor });
             },
@@ -500,7 +503,7 @@ export function activate(context: vscode.ExtensionContext): void {
         return;
     }
 
-    const controller = new DocumentationController(workspaceFolder);
+    const controller = new DocumentationController(workspaceFolder, context.extensionUri);
     context.subscriptions.push(controller);
     void controller.initialize();
 

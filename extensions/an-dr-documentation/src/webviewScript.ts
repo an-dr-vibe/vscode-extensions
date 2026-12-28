@@ -203,11 +203,54 @@ export const WEBVIEW_SCRIPT = `(function () {
     }
 
     applyCommentHighlights();
+    void renderMermaidDiagrams();
 
     if (preserveScroll) {
       els.docMain.scrollTop = prevScroll;
     } else {
       els.docMain.scrollTop = 0;
+    }
+  }
+
+  let mermaidRenderSeq = 0;
+
+  function resolveMermaidTheme() {
+    if (state.theme === 'dark') return 'dark';
+    if (state.theme === 'light') return 'default';
+    if (state.theme === 'sepia') return 'neutral';
+    const isDark = document.body.classList.contains('vscode-dark') ||
+      document.body.classList.contains('vscode-high-contrast');
+    return isDark ? 'dark' : 'default';
+  }
+
+  async function renderMermaidDiagrams() {
+    if (typeof window.mermaid === 'undefined') return;
+    const article = document.getElementById('docArticle');
+    if (!article) return;
+    const frames = Array.from(article.querySelectorAll('.doc-mermaid-frame'));
+    if (frames.length === 0) return;
+
+    window.mermaid.initialize({
+      startOnLoad: false,
+      theme: resolveMermaidTheme(),
+      securityLevel: 'strict'
+    });
+
+    for (let i = 0; i < frames.length; i++) {
+      const frame = frames[i];
+      const source = frame.getAttribute('data-mermaid-source') || '';
+      const canvas = frame.querySelector('.doc-mermaid-canvas');
+      if (!canvas || !source) continue;
+      const renderId = 'an-dr-mermaid-' + (++mermaidRenderSeq) + '-' + i;
+      try {
+        const result = await window.mermaid.render(renderId, source);
+        canvas.innerHTML = result.svg;
+      } catch (err) {
+        const msg = err && err.message ? err.message : String(err);
+        canvas.innerHTML =
+          '<pre class="doc-mermaid-fallback">' + escapeHtml(source) + '</pre>' +
+          '<div class="doc-mermaid-error">Mermaid render error: ' + escapeHtml(msg) + '</div>';
+      }
     }
   }
 
@@ -586,7 +629,9 @@ export const WEBVIEW_SCRIPT = `(function () {
 
   els.themeSelect.addEventListener('change', () => {
     const theme = els.themeSelect.value;
+    state.theme = theme;
     applyTheme(theme);
+    void renderMermaidDiagrams();
     vscode.postMessage({ type: 'setTheme', theme });
   });
 
@@ -704,6 +749,24 @@ export const WEBVIEW_SCRIPT = `(function () {
     const pager = e.target.closest('.pager-card[data-nav-path]');
     if (pager) {
       vscode.postMessage({ type: 'navigatePage', relativePath: pager.getAttribute('data-nav-path') });
+      return;
+    }
+
+    // Diagram comment button
+    const mermaidBtn = e.target.closest('.doc-mermaid-frame .doc-image-comment-btn');
+    if (mermaidBtn) {
+      const frame = mermaidBtn.closest('.doc-mermaid-frame');
+      if (frame) {
+        const sourceLine = findSourceLine(frame);
+        const { heading, headingId } = findNearestHeading(frame);
+        const diagId = 'mermaid-diagram' + (sourceLine ? '@line-' + sourceLine : '');
+        openComposer(
+          'Comment on Diagram',
+          'Mermaid diagram' + (sourceLine ? ' (line ' + sourceLine + ')' : ''),
+          '',
+          { type: 'image', imageSrc: diagId, imageAlt: 'Mermaid diagram', heading, headingId, sourceLine }
+        );
+      }
       return;
     }
 

@@ -67,7 +67,7 @@ export function renderMarkdownDocument(markdown: string, options: RenderOptions)
     const slugCounts = new Map<string, number>();
 
     const md = new MarkdownIt({
-        html: false,
+        html: true,
         linkify: true,
         typographer: true,
         breaks: false,
@@ -107,7 +107,7 @@ export function renderMarkdownDocument(markdown: string, options: RenderOptions)
         };
     }
 
-    // Fence / code blocks
+    // Fence / code blocks (with offline Mermaid diagram containers)
     const defaultFence = md.renderer.rules.fence ||
         ((tokens, idx, opts, _env, self) => self.renderToken(tokens, idx, opts));
     md.renderer.rules.fence = (tokens, idx, opts, env, self) => {
@@ -115,6 +115,17 @@ export function renderMarkdownDocument(markdown: string, options: RenderOptions)
         const line = token.map ? token.map[0] + lineOffset + 1 : null;
         if (line !== null) {
             currentBlockLine = line;
+        }
+        const infoLang = (token.info || '').trim().split(/\s+/)[0].toLowerCase();
+        if (infoLang === 'mermaid') {
+            const lineAttr = line !== null ? ` data-source-line="${line}"` : '';
+            const source = token.content.trim();
+            return (
+                `<div class="doc-mermaid-frame" data-mermaid-source="${escapeHtmlAttr(source)}"${lineAttr}>` +
+                `<div class="doc-mermaid-canvas"><pre class="doc-mermaid-fallback">${escapeHtmlAttr(source)}</pre></div>` +
+                `<button type="button" class="doc-image-comment-btn" title="Comment on this diagram" aria-label="Comment on this diagram">💬 Comment</button>` +
+                `</div>\n`
+            );
         }
         const rendered = defaultFence(tokens, idx, opts, env, self);
         if (line !== null) {
@@ -192,6 +203,7 @@ export function renderMarkdownDocument(markdown: string, options: RenderOptions)
     };
 
     let html = md.render(body);
+    html = sanitizeDocumentationHtml(html, options.resolveImageUri);
 
     // Transform GitHub-style alert blockquotes: > [!NOTE], > [!TIP], > [!IMPORTANT], > [!WARNING], > [!CAUTION]
     html = html.replace(
@@ -220,4 +232,34 @@ export function renderMarkdownDocument(markdown: string, options: RenderOptions)
     );
 
     return { html, headings };
+}
+
+/**
+ * Strips executable/unsafe HTML constructs while preserving standard documentation HTML
+ * (such as <div align="center">, <details>, <summary>, <br>, <img>, <table>, <kbd>, <sup>, <sub>).
+ * Also rewrites relative src attributes on raw HTML <img> elements to webview URIs.
+ */
+function sanitizeDocumentationHtml(
+    html: string,
+    resolveImageUri: (originalSrc: string) => string
+): string {
+    let safe = html
+        .replace(/<\s*(script|iframe|object|embed|style)\b[^>]*>[\s\S]*?<\s*\/\s*\1\s*>/gi, '')
+        .replace(/<\s*(script|iframe|object|embed|style)\b[^>]*\/?\s*>/gi, '')
+        .replace(/\s+on[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '')
+        .replace(/\b(href|src)\s*=\s*(["'])\s*javascript:[^"']*\2/gi, '$1=$2#$2');
+
+    // Resolve relative src on raw HTML <img> tags (skipping URIs that already have a scheme)
+    safe = safe.replace(
+        /<img\b([^>]*?)\bsrc=(["'])([^"']+)\2([^>]*?)>/gi,
+        (full, before: string, quote: string, src: string, after: string) => {
+            if (/^[a-z][a-z0-9+.-]*:/i.test(src) || src.startsWith('//')) {
+                return full;
+            }
+            const resolved = resolveImageUri(src);
+            return `<img${before}src=${quote}${escapeHtmlAttr(resolved)}${quote}${after}>`;
+        }
+    );
+
+    return safe;
 }

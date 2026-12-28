@@ -71,3 +71,45 @@ test('renderMarkdownDocument transforms GitHub callouts and task lists', () => {
     assert.match(result.html, /doc-task-checkbox" disabled checked/);
     assert.match(result.html, /doc-task-checkbox" disabled \/>/);
 });
+
+test('renderMarkdownDocument renders safe HTML blocks and sanitizes scripts', () => {
+    const md = [
+        '<div align="center">',
+        '',
+        'Centered text',
+        '',
+        '</div>',
+        '',
+        '<img src="assets/logo.png" width="120" onclick="alert(1)" />',
+        '<script>alert("xss")</script>',
+    ].join('\n');
+
+    const result = renderMarkdownDocument(md, {
+        relativePath: 'README.md',
+        resolveImageUri: (src) => `vscode-webview://host/${src}`,
+    });
+
+    assert.match(result.html, /<div align="center">/);
+    assert.match(result.html, /<\/div>/);
+    assert.match(result.html, /src="vscode-webview:\/\/host\/assets\/logo\.png"/);
+    assert.doesNotMatch(result.html, /<script/i);
+    assert.doesNotMatch(result.html, /onclick=/i);
+});
+
+test('renderMarkdownDocument turns mermaid fences into diagram containers', () => {
+    const md = [
+        '```mermaid',
+        'flowchart LR',
+        '  A --> B',
+        '```',
+    ].join('\n');
+
+    const result = renderMarkdownDocument(md, {
+        relativePath: 'docs/arch.md',
+        resolveImageUri: (src) => src,
+    });
+
+    assert.match(result.html, /class="doc-mermaid-frame"/);
+    assert.match(result.html, /data-mermaid-source="flowchart LR/);
+    assert.match(result.html, /data-source-line="1"/);
+});

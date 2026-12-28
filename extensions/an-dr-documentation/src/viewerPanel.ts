@@ -36,6 +36,7 @@ export class DocViewerPanel {
 
     constructor(
         private readonly workspaceRoot: string,
+        private readonly extensionUri: vscode.Uri,
         private readonly callbacks: ViewerCallbacks
     ) {}
 
@@ -49,6 +50,13 @@ export class DocViewerPanel {
             return;
         }
 
+        const mermaidDistDir = vscode.Uri.joinPath(
+            this.extensionUri,
+            'node_modules',
+            'mermaid',
+            'dist'
+        );
+
         const panel = vscode.window.createWebviewPanel(
             'anDrDocumentation.viewer',
             'Documentation',
@@ -56,13 +64,19 @@ export class DocViewerPanel {
             {
                 enableScripts: true,
                 retainContextWhenHidden: true,
-                localResourceRoots: [vscode.Uri.file(this.workspaceRoot)],
+                localResourceRoots: [
+                    vscode.Uri.file(this.workspaceRoot),
+                    mermaidDistDir,
+                ],
             }
         );
 
         this.panel = panel;
         this.isReady = false;
-        panel.webview.html = buildWebviewHtml(panel.webview);
+        const mermaidScriptUri = panel.webview
+            .asWebviewUri(vscode.Uri.joinPath(mermaidDistDir, 'mermaid.min.js'))
+            .toString();
+        panel.webview.html = buildWebviewHtml(panel.webview, mermaidScriptUri);
 
         panel.webview.onDidReceiveMessage((msg: WebviewToExtensionMessage) => {
             switch (msg.type) {

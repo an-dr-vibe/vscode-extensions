@@ -3,9 +3,12 @@ import * as vscode from 'vscode';
 import { WEBVIEW_SCRIPT } from './webviewScript';
 import { WEBVIEW_STYLES } from './webviewStyles';
 
-export function buildWebviewHtml(webview: vscode.Webview): string {
+export function buildWebviewHtml(webview: vscode.Webview, mermaidScriptUri?: string): string {
     const nonce = crypto.randomBytes(16).toString('hex');
     const cspSource = webview.cspSource;
+    const mermaidTag = mermaidScriptUri
+        ? `<script nonce="${nonce}" src="${mermaidScriptUri}"></script>\n`
+        : '';
 
     return `<!DOCTYPE html>
 <html lang="en" data-theme="vscode">
@@ -99,7 +102,7 @@ ${WEBVIEW_STYLES}
   </div>
 </div>
 
-<script nonce="${nonce}">
+${mermaidTag}<script nonce="${nonce}">
 ${WEBVIEW_SCRIPT}
 </script>
 </body>

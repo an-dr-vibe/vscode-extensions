@@ -9,8 +9,8 @@ export const WEBVIEW_STYLES = `  :root,
     --doc-accent: var(--vscode-textLink-foreground, #3794ff);
     --doc-accent-hover: var(--vscode-textLink-activeForeground, #58a6ff);
     --doc-code-bg: var(--vscode-textCodeBlock-background, rgba(128, 128, 128, 0.16));
-    --doc-highlight: rgba(255, 200, 61, 0.28);
-    --doc-highlight-active: rgba(255, 200, 61, 0.55);
+    --doc-highlight: rgba(255, 196, 0, 0.36);
+    --doc-highlight-active: rgba(255, 196, 0, 0.65);
     --doc-highlight-border: #eab308;
     --doc-btn-bg: var(--vscode-button-secondaryBackground, rgba(128, 128, 128, 0.2));
     --doc-btn-fg: var(--vscode-button-secondaryForeground, var(--doc-text));
@@ -655,8 +655,69 @@ export const WEBVIEW_STYLES = `  :root,
   }
 
   .doc-image-frame:hover .doc-image-comment-btn,
-  .doc-image-frame.has-comment .doc-image-comment-btn {
+  .doc-image-frame.has-comment .doc-image-comment-btn,
+  .doc-mermaid-frame:hover .doc-image-comment-btn,
+  .doc-mermaid-frame.has-comment .doc-image-comment-btn {
     opacity: 1;
+  }
+
+  /* Mermaid diagrams */
+  .doc-mermaid-frame {
+    position: relative;
+    margin: 1.2em 0;
+    padding: 16px;
+    border-radius: 8px;
+    background: var(--doc-surface);
+    border: 1px solid var(--doc-border);
+    overflow-x: auto;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .doc-mermaid-frame:hover {
+    border-color: var(--doc-accent);
+  }
+
+  .doc-mermaid-canvas {
+    display: flex;
+    justify-content: center;
+  }
+
+  .doc-mermaid-canvas svg {
+    max-width: 100%;
+    height: auto;
+  }
+
+  .doc-mermaid-fallback {
+    margin: 0;
+    width: 100%;
+  }
+
+  .doc-mermaid-error {
+    margin-top: 8px;
+    font-size: 12px;
+    color: var(--doc-danger);
+  }
+
+  .doc-article div[align="center"] {
+    text-align: center;
+  }
+
+  .doc-article div[align="center"] img {
+    display: inline-block;
+    vertical-align: middle;
+  }
+
+  .doc-article details {
+    margin: 1em 0;
+    padding: 8px 12px;
+    border: 1px solid var(--doc-border);
+    border-radius: 6px;
+    background: var(--doc-surface);
+  }
+
+  .doc-article details summary {
+    cursor: pointer;
+    font-weight: 600;
   }
 
   /* Inline text comment highlights */
