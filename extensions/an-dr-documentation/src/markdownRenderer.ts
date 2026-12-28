@@ -1,3 +1,4 @@
+import hljs from 'highlight.js';
 import MarkdownIt from 'markdown-it';
 import { resolveRelativeDocLink } from './docTree';
 import { TocHeading } from './types';
@@ -71,6 +72,22 @@ export function renderMarkdownDocument(markdown: string, options: RenderOptions)
         linkify: true,
         typographer: true,
         breaks: false,
+        highlight: (str: string, lang: string): string => {
+            const cleanLang = (lang || '').trim().split(/\s+/)[0].toLowerCase();
+            if (cleanLang && cleanLang !== 'mermaid' && hljs.getLanguage(cleanLang)) {
+                try {
+                    const highlighted = hljs.highlight(str, {
+                        language: cleanLang,
+                        ignoreIllegals: true,
+                    }).value;
+                    return `<pre class="hljs" data-lang="${escapeHtmlAttr(cleanLang)}"><code class="language-${escapeHtmlAttr(cleanLang)}">${highlighted}</code></pre>`;
+                } catch {
+                    // Fall back to escaped plain code block
+                }
+            }
+            const langAttr = cleanLang ? ` data-lang="${escapeHtmlAttr(cleanLang)}"` : '';
+            return `<pre class="hljs"${langAttr}><code>${md.utils.escapeHtml(str)}</code></pre>`;
+        },
     });
 
     const addSourceLine = (token: { map?: [number, number] | null; attrSet: (k: string, v: string) => void }): number | null => {
@@ -129,7 +146,7 @@ export function renderMarkdownDocument(markdown: string, options: RenderOptions)
         }
         const rendered = defaultFence(tokens, idx, opts, env, self);
         if (line !== null) {
-            return rendered.replace('<pre>', `<pre data-source-line="${line}">`);
+            return rendered.replace(/<pre\b/, `<pre data-source-line="${line}"`);
         }
         return rendered;
     };

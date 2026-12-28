@@ -113,3 +113,28 @@ test('renderMarkdownDocument turns mermaid fences into diagram containers', () =
     assert.match(result.html, /data-mermaid-source="flowchart LR/);
     assert.match(result.html, /data-source-line="1"/);
 });
+
+test('renderMarkdownDocument syntax-highlights fenced code blocks with highlight.js', () => {
+    const md = [
+        '```rust',
+        'fn main() {',
+        '    println!("hello");',
+        '}',
+        '```',
+        '',
+        '```unknownlang',
+        'plain <text>',
+        '```',
+    ].join('\n');
+
+    const result = renderMarkdownDocument(md, {
+        relativePath: 'docs/code.md',
+        resolveImageUri: (src) => src,
+    });
+
+    assert.match(result.html, /class="hljs" data-lang="rust"/);
+    assert.match(result.html, /hljs-keyword/);
+    assert.match(result.html, /hljs-string/);
+    assert.match(result.html, /data-source-line="1"/);
+    assert.match(result.html, /plain &lt;text&gt;/);
+});

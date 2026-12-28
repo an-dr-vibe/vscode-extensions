@@ -254,6 +254,7 @@
     "test": "tsc -p ./ && node --test out/test/*.test.js"
   },
   "dependencies": {
+    "highlight.js": "^11.13.0",
     "markdown-it": "^14.1.0",
     "mermaid": "^13.0.0"
   },

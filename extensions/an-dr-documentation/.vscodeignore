@@ -7,6 +7,7 @@ node_modules/**
 !node_modules/punycode.js/**
 !node_modules/uc.micro/**
 !node_modules/mermaid/dist/mermaid.min.js
+!node_modules/highlight.js/**
 tsconfig.json
 .vscodeignore
 out/test/**
