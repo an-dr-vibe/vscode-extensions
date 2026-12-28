@@ -665,9 +665,14 @@ export const WEBVIEW_STYLES = `  :root,
     color: inherit;
     border-bottom: 2px solid var(--doc-highlight-border);
     border-radius: 2px;
-    padding: 0 1px;
+    padding: 0 2px;
     cursor: pointer;
     transition: background 0.15s ease;
+  }
+
+  mark.doc-comment-mark.resolved {
+    background: rgba(128, 128, 128, 0.18);
+    border-bottom: 1px dashed var(--doc-muted);
   }
 
   mark.doc-comment-mark:hover,

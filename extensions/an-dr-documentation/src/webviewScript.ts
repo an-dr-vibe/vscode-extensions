@@ -237,43 +237,169 @@ export const WEBVIEW_SCRIPT = `(function () {
       }
     });
 
-    // Highlight text comments by locating their text inside article text nodes
+    // Highlight text comments across inline elements and block boundaries
     const textComments = visibleComments.filter((c) => c.target.type === 'text' && c.target.selectedText);
     for (const comment of textComments) {
-      highlightTextInElement(article, comment.target.selectedText, comment.id);
+      highlightTextInElement(article, comment);
     }
   }
 
-  function highlightTextInElement(root, searchText, commentId) {
-    const needle = searchText.trim();
+  function normalizeWs(value) {
+    return String(value || '').replace(/\\s+/g, ' ').trim();
+  }
+
+  function findEnclosingBlock(node, root) {
+    let el = node.nodeType === Node.ELEMENT_NODE ? node : node.parentElement;
+    while (el && el !== root) {
+      const tag = el.tagName;
+      if (
+        tag === 'P' || tag === 'LI' || tag === 'BLOCKQUOTE' || tag === 'PRE' ||
+        tag === 'TD' || tag === 'TH' || tag === 'DIV' ||
+        tag === 'H1' || tag === 'H2' || tag === 'H3' || tag === 'H4' || tag === 'H5' || tag === 'H6'
+      ) {
+        return el;
+      }
+      el = el.parentElement;
+    }
+    return root;
+  }
+
+  function highlightTextInElement(root, comment) {
+    const needle = normalizeWs(comment.target.selectedText);
     if (!needle) return;
 
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
       acceptNode(node) {
-        if (!node.nodeValue || !node.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
-        if (node.parentElement && node.parentElement.closest('mark.doc-comment-mark, button')) {
+        if (!node.nodeValue) return NodeFilter.FILTER_REJECT;
+        if (node.parentElement && node.parentElement.closest('button')) {
           return NodeFilter.FILTER_REJECT;
         }
         return NodeFilter.FILTER_ACCEPT;
       }
     });
 
+    const textNodes = [];
+    const blockMap = new Map();
+    let nextBlockId = 1;
     let node;
     while ((node = walker.nextNode())) {
-      const idx = node.nodeValue.indexOf(needle);
-      if (idx !== -1) {
-        try {
-          const range = document.createRange();
-          range.setStart(node, idx);
-          range.setEnd(node, idx + needle.length);
-          const mark = document.createElement('mark');
-          mark.className = 'doc-comment-mark';
-          mark.setAttribute('data-comment-id', commentId);
-          range.surroundContents(mark);
-          return;
-        } catch {
-          return;
+      const blockEl = findEnclosingBlock(node, root);
+      let blockId = blockMap.get(blockEl);
+      if (!blockId) {
+        blockId = nextBlockId++;
+        blockMap.set(blockEl, blockId);
+      }
+      textNodes.push({
+        node,
+        text: node.nodeValue,
+        blockId,
+        sourceLine: findSourceLine(node)
+      });
+    }
+
+    const chars = [];
+    const charMap = [];
+    let lastWasSpace = true;
+    let prevBlockId = null;
+
+    for (let segIdx = 0; segIdx < textNodes.length; segIdx++) {
+      const seg = textNodes[segIdx];
+      if (prevBlockId !== null && seg.blockId !== prevBlockId && !lastWasSpace) {
+        chars.push(' ');
+        charMap.push(null);
+        lastWasSpace = true;
+      }
+      prevBlockId = seg.blockId;
+
+      const text = seg.text;
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        if (/\\s/.test(ch)) {
+          if (!lastWasSpace) {
+            chars.push(' ');
+            charMap.push({ segIdx, offset: i });
+            lastWasSpace = true;
+          }
+        } else {
+          chars.push(ch);
+          charMap.push({ segIdx, offset: i });
+          lastWasSpace = false;
         }
+      }
+    }
+
+    const flatText = chars.join('');
+    const candidates = [];
+    let searchFrom = 0;
+    while (searchFrom <= flatText.length - needle.length) {
+      const idx = flatText.indexOf(needle, searchFrom);
+      if (idx === -1) break;
+      candidates.push(idx);
+      searchFrom = idx + 1;
+    }
+    if (candidates.length === 0) return;
+
+    const normBefore = normalizeWs(comment.target.contextBefore);
+    const normAfter = normalizeWs(comment.target.contextAfter);
+    const targetLine = comment.target.sourceLine;
+
+    let bestStart = candidates[0];
+    let bestScore = -Infinity;
+
+    for (const startIdx of candidates) {
+      let score = 0;
+      if (normBefore) {
+        const prefix = flatText.slice(Math.max(0, startIdx - normBefore.length - 4), startIdx).trim();
+        if (prefix.endsWith(normBefore)) score += 10;
+      }
+      if (normAfter) {
+        const endIdx = startIdx + needle.length;
+        const suffix = flatText.slice(endIdx, endIdx + normAfter.length + 4).trim();
+        if (suffix.startsWith(normAfter)) score += 10;
+      }
+      if (targetLine !== null && targetLine !== undefined) {
+        const entry = charMap[startIdx];
+        const segLine = entry ? textNodes[entry.segIdx].sourceLine : null;
+        if (segLine !== null && segLine !== undefined) {
+          const dist = Math.abs(segLine - targetLine);
+          if (dist === 0) score += 6;
+          else if (dist <= 3) score += 3;
+        }
+      }
+      if (score > bestScore) {
+        bestScore = score;
+        bestStart = startIdx;
+      }
+    }
+
+    const bySegment = new Map();
+    const bestEnd = bestStart + needle.length;
+    for (let i = bestStart; i < bestEnd; i++) {
+      const entry = charMap[i];
+      if (!entry) continue;
+      const existing = bySegment.get(entry.segIdx);
+      if (!existing) {
+        bySegment.set(entry.segIdx, { startOffset: entry.offset, endOffset: entry.offset + 1 });
+      } else {
+        existing.endOffset = Math.max(existing.endOffset, entry.offset + 1);
+      }
+    }
+
+    const slices = Array.from(bySegment.entries()).sort((a, b) => b[0] - a[0]);
+    const isResolved = comment.status === 'resolved';
+    for (const [segIdx, slice] of slices) {
+      const targetNode = textNodes[segIdx].node;
+      try {
+        const range = document.createRange();
+        range.setStart(targetNode, slice.startOffset);
+        range.setEnd(targetNode, slice.endOffset);
+        const mark = document.createElement('mark');
+        mark.className = isResolved ? 'doc-comment-mark resolved' : 'doc-comment-mark';
+        mark.setAttribute('data-comment-id', comment.id);
+        mark.title = comment.body;
+        range.surroundContents(mark);
+      } catch {
+        // Skip slices that cannot be wrapped cleanly
       }
     }
   }
@@ -421,11 +547,13 @@ export const WEBVIEW_SCRIPT = `(function () {
         setTimeout(() => frame.classList.remove('active-pulse'), 1800);
       }
     } else {
-      const mark = article.querySelector('mark.doc-comment-mark[data-comment-id="' + CSS.escape(commentId) + '"]');
-      if (mark) {
-        mark.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        mark.classList.add('active-pulse');
-        setTimeout(() => mark.classList.remove('active-pulse'), 1800);
+      const marks = Array.from(
+        article.querySelectorAll('mark.doc-comment-mark[data-comment-id="' + CSS.escape(commentId) + '"]')
+      );
+      if (marks.length > 0) {
+        marks[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
+        marks.forEach((m) => m.classList.add('active-pulse'));
+        setTimeout(() => marks.forEach((m) => m.classList.remove('active-pulse')), 1800);
       } else if (comment.target.headingId) {
         const headingEl = document.getElementById(comment.target.headingId);
         if (headingEl) headingEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
