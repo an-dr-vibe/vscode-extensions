@@ -6,7 +6,7 @@
     "workflow": {
       "schemaVersion": 1,
       "flow": "Vibe",
-      "phase": "COMMIT",
+      "phase": "HANDOVER",
       "baseBranch": "main",
       "baseCommit": "2540bac1ddc805081caae83863207930c96dd059",
       "featureBranch": "feat/an-dr-documentation",
@@ -77,12 +77,53 @@
           "at": "2026-12-28T13:33:50.9479630Z",
           "action": "advance",
           "detail": "Advanced from VERIFY to COMMIT."
+        },
+        {
+          "at": "2026-12-28T13:35:00.7799260Z",
+          "action": "advance",
+          "detail": "Advanced from COMMIT to HANDOVER."
+        },
+        {
+          "at": "2026-12-28T13:35:01.9596080Z",
+          "action": "set-handoff",
+          "detail": "Updated the handoff's done."
+        },
+        {
+          "at": "2026-12-28T13:35:03.1433400Z",
+          "action": "set-handoff",
+          "detail": "Updated the handoff's next."
+        },
+        {
+          "at": "2026-12-28T13:35:04.2372280Z",
+          "action": "set-handoff",
+          "detail": "Updated the handoff's ownDecisions."
+        },
+        {
+          "at": "2026-12-28T13:35:05.5305260Z",
+          "action": "present",
+          "detail": "Asked the user: Approve the result"
         }
       ],
       "handoff": {
         "files": [
           "https://github.com/an-dr-vibe/vscode-extensions/pull/9",
           "extensions/an-dr-documentation/"
+        ],
+        "done": [
+          "Implemented an-dr-documentation extension under extensions/an-dr-documentation/",
+          "Added 13 unit tests (all passing)",
+          "Built and linked extension via install.ps1",
+          "Pushed 6 commits to feat/an-dr-documentation and opened draft PR #9"
+        ],
+        "next": [
+          "Wait for user to test and approve the extension in VS Code",
+          "On approval, run handover cleanup, strip DO-NOT-MERGE commit, finish workflow, and mark PR #9 ready"
+        ],
+        "ownDecisions": [
+          "Used markdown-it with html:false for safe CommonMark/GFM rendering",
+          "Provided 4 built-in themes (vscode, light, dark, sepia) selectable in the viewer header",
+          "Split webview into webviewStyles.ts, webviewScript.ts, and webviewHtml.ts to keep commits reviewable",
+          "Used Node built-in node:test with zero extra test framework dependencies"
         ]
       },
       "notebook": [
@@ -128,12 +169,12 @@
         {
           "name": "Verify and commit the result",
           "stage": "verify",
-          "state": "current"
+          "state": "done"
         },
         {
           "name": "Request the final approval",
           "stage": "approval",
-          "state": "next"
+          "state": "current"
         },
         {
           "name": "[TBD: The changes you ask for after seeing the result.]",
@@ -146,11 +187,11 @@
           "state": "next"
         }
       ],
-      "presented": false,
+      "presented": true,
       "proposalReport": null,
       "finishedAt": null,
       "createdAt": "2026-12-28T13:26:35.1538370Z",
-      "updatedAt": "2026-12-28T13:33:50.9479630Z"
+      "updatedAt": "2026-12-28T13:35:05.5305260Z"
     }
   },
   "items": [
@@ -168,11 +209,12 @@
         },
         {
           "name": "Commit",
-          "state": "current"
+          "state": "done"
         },
         {
           "name": "Approval",
-          "state": "next"
+          "state": "current",
+          "status": "Waiting"
         },
         {
           "name": "Handover",
@@ -183,6 +225,30 @@
     {
       "label": "Branch",
       "text": "feat/an-dr-documentation onto main"
+    },
+    {
+      "label": "Done",
+      "text": "Implemented an-dr-documentation extension under extensions/an-dr-documentation/"
+    },
+    {
+      "label": "Done",
+      "text": "Added 13 unit tests (all passing)"
+    },
+    {
+      "label": "Done",
+      "text": "Built and linked extension via install.ps1"
+    },
+    {
+      "label": "Done",
+      "text": "Pushed 6 commits to feat/an-dr-documentation and opened draft PR #9"
+    },
+    {
+      "label": "Next",
+      "text": "Wait for user to test and approve the extension in VS Code"
+    },
+    {
+      "label": "Next",
+      "text": "On approval, run handover cleanup, strip DO-NOT-MERGE commit, finish workflow, and mark PR #9 ready"
     },
     {
       "label": "File",
@@ -202,6 +268,26 @@
     },
     {
       "label": "Recent",
+      "text": "13:35 UTC Asked the user: Approve the result"
+    },
+    {
+      "label": "Recent",
+      "text": "13:35 UTC Updated the handoff's ownDecisions."
+    },
+    {
+      "label": "Recent",
+      "text": "13:35 UTC Updated the handoff's next."
+    },
+    {
+      "label": "Recent",
+      "text": "13:35 UTC Updated the handoff's done."
+    },
+    {
+      "label": "Recent",
+      "text": "13:35 UTC Advanced from COMMIT to HANDOVER."
+    },
+    {
+      "label": "Recent",
       "text": "13:33 UTC Advanced from VERIFY to COMMIT."
     },
     {
@@ -211,26 +297,6 @@
     {
       "label": "Recent",
       "text": "13:32 UTC Notebook #1 (hypothesis)."
-    },
-    {
-      "label": "Recent",
-      "text": "13:32 UTC Advanced from BUILD to VERIFY."
-    },
-    {
-      "label": "Recent",
-      "text": "13:32 UTC Finished step: Add unit tests and update vscode-extensions docs"
-    },
-    {
-      "label": "Recent",
-      "text": "13:32 UTC Finished step: Wire webview UI, theme switching, and open-in-editor navigation"
-    },
-    {
-      "label": "Recent",
-      "text": "13:31 UTC Finished step: Implement text and image commenting with JSON and Markdown storage"
-    },
-    {
-      "label": "Recent",
-      "text": "13:29 UTC Finished step: Implement document discovery, Markdown rendering, and sidebar navigation"
     }
   ]
 }
