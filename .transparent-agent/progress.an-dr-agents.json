@@ -1,0 +1,119 @@
+{
+  "title": "an-dr agents",
+  "keep": true,
+  "schemaVersion": 1,
+  "sections": {
+    "workflow": {
+      "schemaVersion": 1,
+      "flow": "Vibe",
+      "phase": "BUILD",
+      "baseBranch": "main",
+      "baseCommit": "2540bac1ddc805081caae83863207930c96dd059",
+      "featureBranch": null,
+      "requirements": {
+        "goal": "Create the an-dr-documentation VS Code extension: a documentation-focused rendered viewer with preferred theme, web-like navigation + file-based sidebar, text/image selection comments saved to .vscode/an-dr-documentation/comments.json (for AI) and comments-export.md (for humans), and switching to the VS Code editor to edit files in-place (without built-in editing).",
+        "constraints": null,
+        "done": null,
+        "outOfScope": null
+      },
+      "currentIncrementId": null,
+      "commitBaseline": null,
+      "increments": [],
+      "requests": [],
+      "questions": [],
+      "approvals": [],
+      "history": [
+        {
+          "at": "2026-12-28T13:26:35.2009150Z",
+          "action": "start",
+          "detail": "Started Vibe workflow."
+        }
+      ],
+      "handoff": {},
+      "notebook": [],
+      "plan": [
+        {
+          "name": "Scaffold an-dr-documentation extension and core types",
+          "state": "current"
+        },
+        {
+          "name": "Implement document discovery, Markdown rendering, and sidebar navigation",
+          "state": "next"
+        },
+        {
+          "name": "Implement text and image commenting with JSON and Markdown storage",
+          "state": "next"
+        },
+        {
+          "name": "Wire webview UI, theme switching, and open-in-editor navigation",
+          "state": "next"
+        },
+        {
+          "name": "Add unit tests and update vscode-extensions docs",
+          "state": "next"
+        },
+        {
+          "name": "Verify and commit the result",
+          "stage": "verify",
+          "state": "next"
+        },
+        {
+          "name": "Request the final approval",
+          "stage": "approval",
+          "state": "next"
+        },
+        {
+          "name": "[TBD: The changes you ask for after seeing the result.]",
+          "stage": "changes",
+          "state": "next"
+        },
+        {
+          "name": "Clean up and hand over the work",
+          "stage": "handover",
+          "state": "next"
+        }
+      ],
+      "presented": false,
+      "proposalReport": null,
+      "finishedAt": null,
+      "createdAt": "2026-12-28T13:26:35.1538370Z",
+      "updatedAt": "2026-12-28T13:26:35.2009150Z"
+    }
+  },
+  "items": [
+    {
+      "kind": "flow",
+      "label": "Vibe",
+      "steps": [
+        {
+          "name": "Implement",
+          "state": "current"
+        },
+        {
+          "name": "Verify",
+          "state": "next"
+        },
+        {
+          "name": "Commit",
+          "state": "next"
+        },
+        {
+          "name": "Approval",
+          "state": "next"
+        },
+        {
+          "name": "Handover",
+          "state": "next"
+        }
+      ]
+    },
+    {
+      "label": "Branch",
+      "text": "none yet, starts from main"
+    },
+    {
+      "label": "Recent",
+      "text": "13:26 UTC Started Vibe workflow."
+    }
+  ]
+}
