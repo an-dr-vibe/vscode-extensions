@@ -1,0 +1,248 @@
+{
+  "name": "an-dr-documentation",
+  "displayName": "an-dr: Documentation",
+  "description": "Documentation-focused workspace viewer with website-style navigation, file-based sidebar, theme switching, and text/image comments exported for both humans and AI.",
+  "version": "0.1.0",
+  "publisher": "an-dr",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "keywords": [
+    "documentation",
+    "markdown",
+    "reader",
+    "viewer",
+    "comments",
+    "review"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "anDrDocumentation",
+          "icon": "./resources/activitybar.svg",
+          "title": "Documentation"
+        }
+      ]
+    },
+    "views": {
+      "anDrDocumentation": [
+        {
+          "id": "anDrDocumentationPages",
+          "name": "Pages"
+        },
+        {
+          "id": "anDrDocumentationComments",
+          "name": "Comments"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "an-dr-documentation.openViewer",
+        "title": "Documentation: Open Documentation View",
+        "category": "an-dr",
+        "icon": "$(book)"
+      },
+      {
+        "command": "an-dr-documentation.openFileInViewer",
+        "title": "Documentation: Open File in Documentation View",
+        "category": "an-dr",
+        "icon": "$(book)"
+      },
+      {
+        "command": "an-dr-documentation.openInEditor",
+        "title": "Documentation: Edit Source in Editor",
+        "category": "an-dr",
+        "icon": "$(edit)"
+      },
+      {
+        "command": "an-dr-documentation.refresh",
+        "title": "Documentation: Refresh",
+        "category": "an-dr",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "an-dr-documentation.openCommentInViewer",
+        "title": "Open Comment in Documentation View",
+        "category": "an-dr"
+      },
+      {
+        "command": "an-dr-documentation.openCommentInEditor",
+        "title": "Edit Source at Comment",
+        "category": "an-dr",
+        "icon": "$(go-to-file)"
+      },
+      {
+        "command": "an-dr-documentation.toggleResolveComment",
+        "title": "Toggle Resolve Comment",
+        "category": "an-dr",
+        "icon": "$(check)"
+      },
+      {
+        "command": "an-dr-documentation.deleteComment",
+        "title": "Delete Comment",
+        "category": "an-dr",
+        "icon": "$(trash)"
+      },
+      {
+        "command": "an-dr-documentation.openCommentsExport",
+        "title": "Documentation: Open Comments Markdown Export",
+        "category": "an-dr",
+        "icon": "$(markdown)"
+      },
+      {
+        "command": "an-dr-documentation.openCommentsJson",
+        "title": "Documentation: Open Comments JSON",
+        "category": "an-dr",
+        "icon": "$(json)"
+      }
+    ],
+    "menus": {
+      "editor/title": [
+        {
+          "command": "an-dr-documentation.openFileInViewer",
+          "when": "editorLangId == markdown",
+          "group": "navigation@1"
+        }
+      ],
+      "explorer/context": [
+        {
+          "command": "an-dr-documentation.openFileInViewer",
+          "when": "resourceExtname == .md || resourceExtname == .markdown",
+          "group": "navigation@1"
+        }
+      ],
+      "view/title": [
+        {
+          "command": "an-dr-documentation.openViewer",
+          "when": "view == anDrDocumentationPages",
+          "group": "navigation@1"
+        },
+        {
+          "command": "an-dr-documentation.refresh",
+          "when": "view == anDrDocumentationPages",
+          "group": "navigation@2"
+        },
+        {
+          "command": "an-dr-documentation.openCommentsExport",
+          "when": "view == anDrDocumentationComments",
+          "group": "navigation@1"
+        },
+        {
+          "command": "an-dr-documentation.openCommentsJson",
+          "when": "view == anDrDocumentationComments",
+          "group": "navigation@2"
+        },
+        {
+          "command": "an-dr-documentation.refresh",
+          "when": "view == anDrDocumentationComments",
+          "group": "navigation@3"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "an-dr-documentation.openInEditor",
+          "when": "view == anDrDocumentationPages && viewItem == docPage",
+          "group": "inline@1"
+        },
+        {
+          "command": "an-dr-documentation.openInEditor",
+          "when": "view == anDrDocumentationPages && viewItem == docPage",
+          "group": "1_open@1"
+        },
+        {
+          "command": "an-dr-documentation.openCommentInEditor",
+          "when": "view == anDrDocumentationComments && (viewItem == docCommentOpen || viewItem == docCommentResolved)",
+          "group": "inline@1"
+        },
+        {
+          "command": "an-dr-documentation.toggleResolveComment",
+          "when": "view == anDrDocumentationComments && (viewItem == docCommentOpen || viewItem == docCommentResolved)",
+          "group": "inline@2"
+        },
+        {
+          "command": "an-dr-documentation.deleteComment",
+          "when": "view == anDrDocumentationComments && (viewItem == docCommentOpen || viewItem == docCommentResolved)",
+          "group": "inline@3"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "an-dr: Documentation",
+      "properties": {
+        "anDrDocumentation.theme": {
+          "type": "string",
+          "enum": [
+            "vscode",
+            "light",
+            "dark",
+            "sepia"
+          ],
+          "enumDescriptions": [
+            "Follow the active VS Code color theme.",
+            "Clean light documentation website theme.",
+            "Clean dark documentation website theme.",
+            "Warm sepia reading theme."
+          ],
+          "default": "vscode",
+          "description": "Preferred visual theme for rendered documentation pages."
+        },
+        "anDrDocumentation.include": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [
+            "**/*.md",
+            "**/*.markdown"
+          ],
+          "description": "Glob patterns for documentation files to include in the Pages navigation."
+        },
+        "anDrDocumentation.exclude": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [
+            "**/node_modules/**",
+            "**/.git/**",
+            "**/.vscode/**",
+            "**/.tmp-*/**",
+            "**/.transparent-agent/**",
+            "**/dist/**",
+            "**/out/**",
+            "**/build/**"
+          ],
+          "description": "Glob patterns for folders and files excluded from the Pages navigation."
+        },
+        "anDrDocumentation.showResolvedComments": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show resolved comments in the Documentation Comments sidebar and viewer."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "test": "tsc -p ./ && node --test out/test/*.test.js"
+  },
+  "dependencies": {
+    "markdown-it": "^14.1.0"
+  },
+  "devDependencies": {
+    "@types/markdown-it": "^14.1.2",
+    "@types/node": "^20.0.0",
+    "@types/vscode": "^1.85.0",
+    "typescript": "^5.3.0"
+  }
+}
