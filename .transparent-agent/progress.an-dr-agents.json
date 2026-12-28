@@ -332,6 +332,61 @@
           "at": "2026-12-28T15:09:03.3130500Z",
           "action": "present",
           "detail": "Asked the user: Approve the result"
+        },
+        {
+          "at": "2026-12-28T15:10:33.0622550Z",
+          "action": "return-to-build",
+          "detail": "Returned from HANDOVER to BUILD."
+        },
+        {
+          "at": "2026-12-28T15:10:34.1938080Z",
+          "action": "set-plan",
+          "detail": "Planned the steps that are left."
+        },
+        {
+          "at": "2026-12-28T15:11:33.7103810Z",
+          "action": "next-step",
+          "detail": "Finished step: Treat folders containing index.md as collapsible document pages with nested children"
+        },
+        {
+          "at": "2026-12-28T15:11:34.9101990Z",
+          "action": "next-step",
+          "detail": "Finished step: Update tests, rebuild, and push"
+        },
+        {
+          "at": "2026-12-28T15:11:36.2086370Z",
+          "action": "advance",
+          "detail": "Advanced from BUILD to VERIFY."
+        },
+        {
+          "at": "2026-12-28T15:11:37.3889270Z",
+          "action": "add-note",
+          "detail": "Notebook #11 (hypothesis)."
+        },
+        {
+          "at": "2026-12-28T15:11:38.5033230Z",
+          "action": "add-note",
+          "detail": "Notebook #12 (result)."
+        },
+        {
+          "at": "2026-12-28T15:11:39.7664470Z",
+          "action": "advance",
+          "detail": "Advanced from VERIFY to COMMIT."
+        },
+        {
+          "at": "2026-12-28T15:11:41.7374550Z",
+          "action": "advance",
+          "detail": "Advanced from COMMIT to HANDOVER."
+        },
+        {
+          "at": "2026-12-28T15:11:43.0271440Z",
+          "action": "set-handoff",
+          "detail": "Updated the handoff's done."
+        },
+        {
+          "at": "2026-12-28T15:11:44.1850550Z",
+          "action": "present",
+          "detail": "Asked the user: Approve the result"
         }
       ],
       "handoff": {
@@ -341,9 +396,7 @@
         ],
         "done": [
           "Implemented an-dr-documentation extension",
-          "Added back/forward navigation and hidable comments sidebar",
-          "Fixed cross-node text highlighting",
-          "Added sanitized HTML, offline Mermaid diagrams, and highlight.js syntax highlighting",
+          "Added back/forward navigation, hidable comments sidebar, cross-node text highlighting, sanitized HTML, offline Mermaid diagrams, highlight.js syntax highlighting, and index-folder nested pages",
           "23/23 unit tests passing",
           "Pushed to feat/an-dr-documentation (PR #9)"
         ],
@@ -439,6 +492,22 @@
           "evidence": [
             "npm test"
           ]
+        },
+        {
+          "number": 11,
+          "at": "2026-12-28T15:11:37.3889270Z",
+          "kind": "hypothesis",
+          "text": "All 23 unit tests pass with folders containing index.md promoted to document pages with nested children."
+        },
+        {
+          "number": 12,
+          "at": "2026-12-28T15:11:38.5028190Z",
+          "kind": "result",
+          "text": "23/23 unit tests passed including index-folder tree promotion and flattened page ordering.",
+          "tests": 11,
+          "evidence": [
+            "npm test"
+          ]
         }
       ],
       "plan": [
@@ -503,6 +572,14 @@
           "state": "done"
         },
         {
+          "name": "Treat folders containing index.md as collapsible document pages with nested children",
+          "state": "done"
+        },
+        {
+          "name": "Update tests, rebuild, and push",
+          "state": "done"
+        },
+        {
           "name": "Verify and commit the result",
           "stage": "verify",
           "state": "done"
@@ -527,7 +604,7 @@
       "proposalReport": null,
       "finishedAt": null,
       "createdAt": "2026-12-28T13:26:35.1538370Z",
-      "updatedAt": "2026-12-28T15:09:03.3130500Z"
+      "updatedAt": "2026-12-28T15:11:44.1860720Z"
     }
   },
   "items": [
@@ -568,15 +645,7 @@
     },
     {
       "label": "Done",
-      "text": "Added back/forward navigation and hidable comments sidebar"
-    },
-    {
-      "label": "Done",
-      "text": "Fixed cross-node text highlighting"
-    },
-    {
-      "label": "Done",
-      "text": "Added sanitized HTML, offline Mermaid diagrams, and highlight.js syntax highlighting"
+      "text": "Added back/forward navigation, hidable comments sidebar, cross-node text highlighting, sanitized HTML, offline Mermaid diagrams, highlight.js syntax highlighting, and index-folder nested pages"
     },
     {
       "label": "Done",
@@ -604,14 +673,6 @@
     },
     {
       "label": "Notebook",
-      "text": "hypothesis: All 16 unit tests (including NavigationHistory), strict tsc compile, and WEBVIEW_SCRIPT syntax pass after adding back/forward navigation and hidable comments sidebar."
-    },
-    {
-      "label": "Notebook",
-      "text": "result: 16/16 unit tests passed and WEBVIEW_SCRIPT syntax verified."
-    },
-    {
-      "label": "Notebook",
       "text": "hypothesis: All 20 unit tests (including cross-node text highlight matching and WEBVIEW_SCRIPT regex escape check) pass."
     },
     {
@@ -635,36 +696,44 @@
       "text": "result: 23/23 unit tests passed including Rust syntax highlighting and unknown-language fallback."
     },
     {
-      "label": "Recent",
-      "text": "15:09 UTC Asked the user: Approve the result"
+      "label": "Notebook",
+      "text": "hypothesis: All 23 unit tests pass with folders containing index.md promoted to document pages with nested children."
+    },
+    {
+      "label": "Notebook",
+      "text": "result: 23/23 unit tests passed including index-folder tree promotion and flattened page ordering."
     },
     {
       "label": "Recent",
-      "text": "15:09 UTC Updated the handoff's done."
+      "text": "15:11 UTC Asked the user: Approve the result"
     },
     {
       "label": "Recent",
-      "text": "15:09 UTC Advanced from COMMIT to HANDOVER."
+      "text": "15:11 UTC Updated the handoff's done."
     },
     {
       "label": "Recent",
-      "text": "15:08 UTC Advanced from VERIFY to COMMIT."
+      "text": "15:11 UTC Advanced from COMMIT to HANDOVER."
     },
     {
       "label": "Recent",
-      "text": "15:08 UTC Notebook #10 (result)."
+      "text": "15:11 UTC Advanced from VERIFY to COMMIT."
     },
     {
       "label": "Recent",
-      "text": "15:08 UTC Notebook #9 (hypothesis)."
+      "text": "15:11 UTC Notebook #12 (result)."
     },
     {
       "label": "Recent",
-      "text": "15:08 UTC Advanced from BUILD to VERIFY."
+      "text": "15:11 UTC Notebook #11 (hypothesis)."
     },
     {
       "label": "Recent",
-      "text": "15:08 UTC Finished step: Add unit tests, build, and push"
+      "text": "15:11 UTC Advanced from BUILD to VERIFY."
+    },
+    {
+      "label": "Recent",
+      "text": "15:11 UTC Finished step: Update tests, rebuild, and push"
     }
   ]
 }
